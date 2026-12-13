@@ -28,7 +28,7 @@
   function getPreferred() {
     const stored = safeGet(STORAGE_KEY);
     if (stored === DARK || stored === LIGHT) return stored;
-    return DARK;
+    return LIGHT;
   }
   function applyWithoutSaving(theme) {
     document.documentElement.setAttribute('data-theme', theme);

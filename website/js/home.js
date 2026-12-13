@@ -1,44 +1,61 @@
-// The illustration stays static if scripts or motion are disabled.
+// React Bits runs only inside the homepage illustration. Keep a still image
+// until WebGL is ready and whenever the visitor requests less motion.
 (() => {
   const scene = document.querySelector(".visual");
+  const host = document.getElementById("antigravity");
   const control = scene.querySelector(".motion-control");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  let paused = false;
 
-  function resetTilt() {
-    scene.style.removeProperty("--rx");
-    scene.style.removeProperty("--ry");
-  }
-  function update() {
-    resetTilt();
-    control.hidden = motion.matches;
-    scene.classList.toggle("animated", !motion.matches);
-    scene.classList.toggle("paused", paused);
-    control.title = paused ? "Play animation" : "Pause animation";
-    control.setAttribute("aria-label", control.title);
-  }
+  async function start() {
+    if (!window.WebGL2RenderingContext || !window.ResizeObserver || !window.IntersectionObserver) return;
+    await import("../vendor/react/react.production.min.js");
+    const [, component] = await Promise.all([
+      import("../vendor/react/react-dom.production.min.js"),
+      import("./antigravity.generated.js")
+    ]);
+    const Antigravity = component.default;
+    const root = ReactDOM.createRoot(host);
 
-  control.addEventListener("click", () => {
-    paused = !paused;
-    update();
-  });
-  motion.addEventListener("change", update);
-  update();
+    let ready = false;
+    let paused = false;
 
-  if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver(([entry]) => {
-      scene.classList.toggle("offscreen", !entry.isIntersecting);
+    function render() {
+      const active = !motion.matches && !paused;
+      control.hidden = motion.matches || !ready;
+      control.title = paused ? "Play animation" : "Pause animation";
+      control.setAttribute("aria-label", control.title);
+      scene.classList.toggle("paused", paused);
+      if (!active) scene.classList.remove("running");
+      root.render(active ? React.createElement(Antigravity, {
+        lightMode: document.documentElement.dataset.theme === "light"
+      }) : null);
+    }
+
+    // The component sizes its canvas after a successful WebGL setup.
+    new MutationObserver(() => {
+      const sized = !!host.querySelector("canvas[width]");
+      if (sized) ready = true;
+      scene.classList.toggle("running", sized);
+      control.hidden = motion.matches || !ready;
+    }).observe(host, { childList: true, subtree: true, attributeFilter: ["width"] });
+    new MutationObserver(render).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+    host.addEventListener("webglcontextlost", () => scene.classList.remove("running"), true);
+    host.addEventListener("webglcontextrestored", () => scene.classList.add("running"), true);
+    control.addEventListener("click", () => {
+      paused = !paused;
+      render();
     });
-    observer.observe(scene);
+    motion.addEventListener("change", render);
+    render();
   }
 
-  scene.addEventListener("pointermove", event => {
-    if (paused || motion.matches || event.pointerType !== "mouse") return;
-    const rect = scene.getBoundingClientRect();
-    scene.style.setProperty("--rx", (0.5 - (event.clientY - rect.top) / rect.height) * 8 + "deg");
-    scene.style.setProperty("--ry", ((event.clientX - rect.left) / rect.width - 0.5) * 12 + "deg");
-  });
-  scene.addEventListener("pointerleave", resetTilt);
+  function enableMotion() {
+    if (motion.matches) return;
+    motion.removeEventListener("change", enableMotion);
+    start().catch(() => { control.hidden = true; });
+  }
+  motion.addEventListener("change", enableMotion);
+  enableMotion();
 
   // The examples remain readable in document order without JavaScript.
   const list = document.querySelector(".feature-tabs");

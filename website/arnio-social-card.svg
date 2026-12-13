@@ -1,126 +1,59 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
-  <rect width="1200" height="630" fill="#07121d"/>
-  <g transform="translate(80 106) scale(2.1)"><path d="M2.5 13.3 18 5l15.5 8.3L18 21.6Z" fill="#66f6d7"/>
-  <path d="M2.5 19.7 7 17.3 18 23.2l11-5.9 4.5 2.4L18 28Z" fill="#21d9c3"/>
-  <path d="M2.5 26.1 7 23.7 18 29.6l11-5.9 4.5 2.4L18 34.4Z" fill="#22a8d7"/></g>
-  <g font-family="Arial, sans-serif" fill="#eff7ff" font-weight="bold">
-    <text x="170" y="166" font-size="61">Arnio</text>
-    <text x="80" y="316" font-size="92" letter-spacing="-5">Data quality</text>
-    <text x="80" y="414" font-size="92" letter-spacing="-5">for <tspan fill="#55e5c2">pandas.</tspan></text>
+  <title>Arnio — Data quality for pandas</title>
+  <defs>
+    <linearGradient id="spectrum" x1="0" x2="0.85" y2="0.9">
+      <stop stop-color="#5426ff"/><stop offset=".48" stop-color="#aa7bff"/><stop offset="1" stop-color="#ed87e6"/>
+    </linearGradient>
+    <g id="orbit" fill="none" stroke="url(#spectrum)" stroke-linecap="round">
+      <ellipse rx="209" ry="123" stroke-width="3" stroke-dasharray="1 14 4 20 1 7 2 30"/>
+      <ellipse rx="234" ry="152" stroke-width="2" stroke-dasharray="2 29 1 40 1 21"/>
+      <ellipse rx="265" ry="106" stroke-width="1.7" stroke-dasharray="1 50 3 36"/>
+    </g>
+    <g id="field">
+      <use href="#orbit" transform="rotate(0)"/>
+      <use href="#orbit" transform="rotate(7.5)"/>
+      <use href="#orbit" transform="rotate(15)"/>
+      <use href="#orbit" transform="rotate(22.5)"/>
+      <use href="#orbit" transform="rotate(30)"/>
+      <use href="#orbit" transform="rotate(37.5)"/>
+      <use href="#orbit" transform="rotate(45)"/>
+      <use href="#orbit" transform="rotate(52.5)"/>
+      <use href="#orbit" transform="rotate(60)"/>
+      <use href="#orbit" transform="rotate(67.5)"/>
+      <use href="#orbit" transform="rotate(75)"/>
+      <use href="#orbit" transform="rotate(82.5)"/>
+      <use href="#orbit" transform="rotate(90)"/>
+      <use href="#orbit" transform="rotate(97.5)"/>
+      <use href="#orbit" transform="rotate(105)"/>
+      <use href="#orbit" transform="rotate(112.5)"/>
+      <use href="#orbit" transform="rotate(120)"/>
+      <use href="#orbit" transform="rotate(127.5)"/>
+      <use href="#orbit" transform="rotate(135)"/>
+      <use href="#orbit" transform="rotate(142.5)"/>
+      <use href="#orbit" transform="rotate(150)"/>
+      <use href="#orbit" transform="rotate(157.5)"/>
+      <use href="#orbit" transform="rotate(165)"/>
+      <use href="#orbit" transform="rotate(172.5)"/>
+    </g>
+  </defs>
+  <rect width="1200" height="630" fill="#fff"/>
+  <g transform="translate(72 72) scale(1.25)">
+  <path d="M2.5 13.3 18 5l15.5 8.3L18 21.6Z" fill="#aa7bff"/>
+  <path d="M2.5 19.7 7 17.3 18 23.2l11-5.9 4.5 2.4L18 28Z" fill="#794bfc"/>
+  <path d="M2.5 26.1 7 23.7 18 29.6l11-5.9 4.5 2.4L18 34.4Z" fill="#4e26ea"/>
+  <g fill="#18162a" fill-rule="evenodd">
+    <path d="M40 33 49 8h7l9 25h-5.8l-1.8-5.5h-10L45.7 33Zm9-10h7l-3.5-10Z"/>
+    <path d="M67 33V14h5v3.5q1.6-4 6-3.8v5.2q-5.7-.7-5.7 5V33Z"/>
+    <path d="M81 33V14h5v2.6a7 7 0 0 1 5.9-3q6.6 0 6.6 7.6V33H93V22q0-4-3.3-4-3.5 0-3.5 4.5V33Z"/>
+    <path d="M102 14h5.3v19H102Z"/>
+    <circle cx="104.6" cy="8.8" r="3"/>
+    <path d="M110.5 23.5q0-9.9 9.7-9.9 9.7 0 9.7 9.9 0 9.9-9.7 9.9-9.7 0-9.7-9.9Zm5.3 0q0 5.5 4.4 5.5 4.4 0 4.4-5.5 0-5.5-4.4-5.5-4.4 0-4.4 5.5Z"/>
   </g>
-  <text x="85" y="519" font-family="monospace" font-size="27" fill="#b5ccdc">$ python -m pip install arnio</text>
-  <g fill="none" transform="translate(572 30)">      <defs>
-        <linearGradient id="cap" x1="0" y1="0" x2=".85" y2="1">
-          <stop stop-color="#abfff1"/><stop offset=".25" stop-color="#19c8c7"/>
-          <stop offset=".56" stop-color="#158797"/><stop offset=".86" stop-color="#125774"/><stop offset="1" stop-color="#0d2b48"/>
-        </linearGradient>
-        <linearGradient id="glass" x1="0" y1="0" x2=".28" y2="1">
-          <stop stop-color="#167185"/><stop offset=".51" stop-color="#0f263e"/><stop offset="1" stop-color="#06597d"/>
-        </linearGradient>
-        <linearGradient id="edge">
-          <stop stop-color="#d2fff3"/><stop offset=".18" stop-color="#41e7cf"/><stop offset=".45" stop-color="#31c3dd"/>
-          <stop offset=".5" stop-color="#c0fcff"/><stop offset=".63" stop-color="#63edff"/><stop offset=".9" stop-color="#1398bb"/><stop offset="1" stop-color="#78e7ff"/>
-        </linearGradient>
-        <linearGradient id="wall">
-          <stop stop-color="#2ab6c4"/><stop offset=".03" stop-color="#08798a"/><stop offset=".26" stop-color="#0e4d67"/>
-          <stop offset=".47" stop-color="#0b7183"/><stop offset=".5" stop-color="#43deea"/><stop offset=".535" stop-color="#085383"/>
-          <stop offset=".79" stop-color="#04264f"/><stop offset=".94" stop-color="#074268"/><stop offset="1" stop-color="#0da8dc"/>
-        </linearGradient>
-        <linearGradient id="chip" x1=".25" y1="0" x2=".65" y2=".95">
-          <stop stop-color="#0f7579"/><stop offset=".46" stop-color="#063547"/><stop offset="1" stop-color="#071c30"/>
-        </linearGradient>
-        <linearGradient id="tick" x1="0" y1="0" x2=".8" y2=".85">
-          <stop stop-color="#fff"/><stop offset=".55" stop-color="#abffeb"/><stop offset="1" stop-color="#3fefcb"/>
-        </linearGradient>
-        <radialGradient id="light">
-          <stop stop-color="#53ffe7" stop-opacity=".7"/><stop offset=".58" stop-color="#12c7cb" stop-opacity=".18"/><stop offset="1" stop-color="#11a2da" stop-opacity="0"/>
-        </radialGradient>
-        <linearGradient id="ray" x1="0" y1="0" x2="0" y2="1">
-          <stop stop-color="#24ffcd" stop-opacity="0"/><stop offset=".5" stop-color="#33ddeb" stop-opacity=".25"/><stop offset="1" stop-color="#117abc" stop-opacity="0"/>
-        </linearGradient>
-        <pattern id="matrix" width="70" height="35" patternUnits="userSpaceOnUse">
-          <path d="M0 0 70 35M70 0 0 35" stroke="#57ced8" stroke-width=".8" opacity=".18"/>
-          <circle cx="35" cy="17.5" r="1.2" fill="#54eee4" opacity=".55"/>
-        </pattern>
-        <pattern id="cells" width="34" height="34" patternUnits="userSpaceOnUse" x="-17" y="-17">
-          <rect x="1.7" y="1.7" width="30.6" height="30.6" rx="4" fill="#062039" fill-opacity=".35" stroke="#cbfff8" stroke-opacity=".5"/>
-        </pattern>
-        <pattern id="points" width="13" height="13" patternUnits="userSpaceOnUse">
-          <circle cx="6" cy="6" r="1.55" fill="#8df2ff" opacity=".62"/>
-        </pattern>
-        <pattern id="bits" width="93" height="24" patternUnits="userSpaceOnUse">
-          <path d="M4 6H48M57 6H68M4 17H13M22 17H40M49 17H85" stroke="#60efee" stroke-width="2.7" stroke-linecap="round" opacity=".65"/>
-        </pattern>
-        <path id="surface" d="M-222-8 -16-111Q0-119 16-111L222-8Q238 0 222 8L16 111Q0 119-16 111L-222 8Q-238 0-222-8Z"/>
-        <g id="sheet">
-          <use href="#surface" y="19" fill="#06182b" stroke="url(#edge)" stroke-width="1.3"/>
-          <path d="M-230 0V18Q-230 23-222 27L-16 130Q0 138 16 130L222 27Q230 23 230 18V0L0 109Z" fill="url(#wall)" stroke="url(#edge)" stroke-width="1"/>
-          <use href="#surface" y="14" stroke="#62fffa" stroke-opacity=".48" fill="none"/>
-          <use href="#surface" fill="url(#glass)" stroke="url(#edge)" stroke-width="1.8"/>
-        </g>
-        <path id="mark" d="M-59-8Q-64-15-56-18L-40-24Q-35-26-30-21L-14-3 42-39Q48-42 52-39L68-32Q76-28 69-23L-8 27Q-15 31-21 26Z"/>
-        <g id="cube" stroke="#6ef5ee" stroke-linejoin="round" stroke-width=".7">
-          <path d="M-11 0 0-5.5 11 0 0 5.5Z" fill="#4dffe0"/>
-          <path d="M-11 0 0 5.5V18L-11 12.5Z" fill="#147c85"/>
-          <path d="M11 0 0 5.5V18L11 12.5Z" fill="#0a3a58"/>
-        </g>
-        <g id="pin"><circle r="13" fill="url(#light)"/><circle r="3" fill="#acffed"/></g>
-      </defs>
-      <g transform="translate(340 357)">
-        <ellipse rx="325" ry="190" cy="32" fill="url(#light)" opacity=".52"/>
-        <g stroke="#58c8e3" stroke-opacity=".35" stroke-width=".95">
-          <use href="#surface" transform="translate(0 48) scale(1.09)" stroke-dasharray="3 7"/>
-          <use href="#surface" transform="translate(0 66) scale(1.15)" opacity=".45"/>
-        </g>
-        <path d="M-202-206V26L0 132 202 26V-206Z" fill="url(#ray)"/>
-        <g class="plate base-plate">
-          <use href="#sheet"/>
-          <rect x="-120" y="-120" width="240" height="240" rx="10" fill="url(#points)" transform="matrix(.9 .45 -.9 .45 0 0)"/>
-          <use href="#surface" transform="scale(.96)" stroke="#4cc3ff" stroke-width="1.5"/>
-          <path d="M-201 19-148 45.5M-137 51-129 55M-120 59.5-98 70.5" stroke="#7deaff" stroke-width="4" stroke-linecap="round"/>
-        </g>
-        <g stroke="#66fcf3" opacity=".56" stroke-dasharray="2 5">
-          <path d="M-216-170V6M216-170V6M-120-109V53M120-109V53M0-60V108"/>
-        </g>
-        <g transform="translate(0 -86)">
-          <g class="plate middle-plate">
-            <ellipse rx="265" ry="134" cy="32" fill="url(#light)" opacity=".52"/>
-            <use href="#sheet"/>
-            <rect x="-118" y="-118" width="236" height="236" rx="11" fill="url(#bits)" transform="matrix(.9 .45 -.9 .45 0 0)"/>
-            <use href="#surface" transform="scale(.955)" stroke="#58ecf4" stroke-width="1.25"/>
-            <path d="M82 78 95 71.5M106 66 118 60M129 54.5 170 34" stroke="#99ffe9" stroke-linecap="round" stroke-width="3"/>
-          </g>
-        </g>
-        <g transform="translate(0 -172)">
-          <g class="plate top-plate">
-            <ellipse rx="265" ry="160" cy="33" fill="url(#light)"/>
-            <use href="#sheet"/>
-            <use href="#surface" fill="url(#cap)" stroke="url(#edge)" stroke-width="2.2"/>
-            <g transform="matrix(.9 .45 -.9 .45 0 0)">
-              <rect x="-119" y="-119" width="238" height="238" rx="9" fill="url(#cells)"/>
-              <g fill="#72ffe0" stroke="#c9fff6" stroke-opacity=".8">
-                <rect class="cell" width="30" height="30" x="-117" y="19" rx="4"/>
-                <rect class="cell" width="30" height="30" x="-83" y="-83" rx="4"/>
-                <rect class="cell" width="30" height="30" x="-15" y="87" rx="4"/>
-                <rect class="cell" width="30" height="30" x="87" y="53" rx="4"/>
-                <rect class="cell" width="30" height="30" x="53" y="-83" rx="4"/>
-              </g>
-              <rect x="-59" y="-59" width="118" height="118" rx="16" fill="#021523" opacity=".6"/>
-              <rect x="-63" y="-63" width="114" height="114" rx="14" fill="url(#chip)" stroke="#37bed1" stroke-width="2"/>
-              <rect x="-70" y="-70" width="114" height="114" rx="14" fill="url(#chip)" stroke="#8dffe1" stroke-width="2"/>
-            </g>
-            <g class="check-mark" transform="translate(0 -10)">
-              <use href="#mark" y="8" fill="#0b7775"/><use href="#mark" y="4" fill="#20c7ad"/>
-              <use href="#mark" fill="url(#tick)" stroke="#e1fff7" stroke-width="1.4"/>
-            </g>
-            <path d="M-223-7-17-110Q0-119 17-110L223-7" stroke="#dbfff9" stroke-width="1.6"/>
-            <use href="#pin" x="-208" y="-15"/><use href="#pin" x="147" y="45"/>
-          </g>
-        </g>
-      </g>
-      <g class="satellites">
-        <use href="#cube" x="100" y="291"/><use href="#cube" x="572" y="117"/>
-        <use href="#cube" transform="translate(416 519) scale(.65)"/>
-        <use href="#cube" transform="translate(170 107) scale(.63)"/>
-      </g></g>
+  </g>
+  <g fill="#18162a" font-family="Arial, sans-serif" font-weight="bold" font-size="88" letter-spacing="-4">
+    <text x="72" y="290">Data quality</text>
+    <text x="72" y="381">for <tspan fill="#5932ed" font-family="Georgia,serif" font-weight="normal" font-style="italic" font-size="100">pandas.</tspan></text>
+  </g>
+  <text x="72" y="529" font-family="monospace" font-size="25" fill="#5e5b72">$ python -m pip install arnio</text>
+  <use href="#field" transform="translate(865 315) scale(1.22)"/>
 </svg>

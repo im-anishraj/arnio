@@ -56,7 +56,7 @@ html:has(dialog[open]) { overflow: hidden; }
   overflow: auto;
   overscroll-behavior: contain;
 }
-#mobile-navigation::backdrop { background: #020913a6; }
+#mobile-navigation::backdrop { background: #120d28a6; }
 .menu-top { min-height: 76px; justify-content: space-between; }
 .menu-links { display: grid; margin: 12px 0 28px; border-top: 1px solid var(--color-border); }
 .menu-links a { border-bottom: 1px solid var(--color-border); padding: 13px 0; font-size: clamp(1.1rem, 3.1vh, 1.4rem); font-weight: 520; line-height: 1.25; }
@@ -76,7 +76,7 @@ html:has(dialog[open]) { overflow: hidden; }
   width: 56%;
   background: url("../steps.svg") no-repeat center / cover;
   mask-image: linear-gradient(90deg, transparent, #000 70%);
-  opacity: .68;
+  opacity: .52;
 }
 .page-hero { padding: clamp(44px, 5vw, 72px) 0; }
 .page-hero h1, .not-found h1 { font-size: clamp(1.8rem, 4.8vw, 4rem); letter-spacing: -.044em; line-height: 1.06; }
@@ -107,16 +107,17 @@ html:has(dialog[open]) { overflow: hidden; }
 .docs-content ul, .community main ul { padding-left: 1.3rem; }
 .docs-content h2:target { color: var(--color-accent); }
 
-.site-footer { background: #050e16; color: white; border-top: 1px solid #203340; padding: 64px 0 30px; }
+.site-footer { background: var(--color-bg-alt); border-top: 1px solid var(--color-border); padding: 64px 0 30px; }
 .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 36px; }
-.footer-heading { color: #91a9bb; padding: 6px 0 20px; }
-.footer-brand p { margin-top: 20px; max-width: 25ch; color: #9db1c3; }
+.footer-heading { color: var(--muted); padding: 6px 0 20px; }
+.footer-brand a { width: fit-content; }
+.footer-brand p { margin-top: 20px; max-width: 25ch; color: var(--muted); }
 .footer-links { padding: 0; list-style: none; }
 .footer-links li + li { margin-top: 8px; }
-.footer-links a { color: white; text-decoration: none; }
+.footer-links a { color: var(--ink); text-decoration: none; }
 .footer-socials { display: flex; gap: 14px; padding-top: 8px; }
 .footer-socials svg { width: 19px; height: 19px; }
-.footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: .875rem; color: #a0b5c4; margin-top: 60px; padding-top: 26px; border-top: 1px solid #ffffff24; }
+.footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: .875rem; color: var(--muted); margin-top: 60px; padding-top: 26px; border-top: 1px solid var(--color-border); }
 .site-footer a:hover { color: var(--action); }
 
 

@@ -1,20 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 300">
   <defs>
-    <pattern id="grid" width="76" height="38" patternUnits="userSpaceOnUse">
-      <path d="M0 0 76 38M0 38 76 0" stroke="#41c7db" stroke-opacity=".17" stroke-width=".75"/>
-      <circle cx="38" cy="19" r="1.3" fill="#59decf" fill-opacity=".52"/>
-    </pattern>
-    <linearGradient id="glint">
-      <stop stop-color="#1f8eee" stop-opacity="0"/>
-      <stop offset=".65" stop-color="#1dc9da"/>
-      <stop offset="1" stop-color="#54edc9" stop-opacity=".18"/>
+    <linearGradient id="spectrum" x1="0" x2="0.85" y2="0.9">
+      <stop stop-color="#5426ff"/><stop offset=".48" stop-color="#aa7bff"/><stop offset="1" stop-color="#ed87e6"/>
     </linearGradient>
+    <g id="orbit" fill="none" stroke="url(#spectrum)" stroke-linecap="round">
+      <ellipse rx="209" ry="123" stroke-width="3" stroke-dasharray="1 14 4 20 1 7 2 30"/>
+      <ellipse rx="234" ry="152" stroke-width="2" stroke-dasharray="2 29 1 40 1 21"/>
+      <ellipse rx="265" ry="106" stroke-width="1.7" stroke-dasharray="1 50 3 36"/>
+    </g>
+    <g id="field">
+      <use href="#orbit" transform="rotate(0)"/>
+      <use href="#orbit" transform="rotate(7.5)"/>
+      <use href="#orbit" transform="rotate(15)"/>
+      <use href="#orbit" transform="rotate(22.5)"/>
+      <use href="#orbit" transform="rotate(30)"/>
+      <use href="#orbit" transform="rotate(37.5)"/>
+      <use href="#orbit" transform="rotate(45)"/>
+      <use href="#orbit" transform="rotate(52.5)"/>
+      <use href="#orbit" transform="rotate(60)"/>
+      <use href="#orbit" transform="rotate(67.5)"/>
+      <use href="#orbit" transform="rotate(75)"/>
+      <use href="#orbit" transform="rotate(82.5)"/>
+      <use href="#orbit" transform="rotate(90)"/>
+      <use href="#orbit" transform="rotate(97.5)"/>
+      <use href="#orbit" transform="rotate(105)"/>
+      <use href="#orbit" transform="rotate(112.5)"/>
+      <use href="#orbit" transform="rotate(120)"/>
+      <use href="#orbit" transform="rotate(127.5)"/>
+      <use href="#orbit" transform="rotate(135)"/>
+      <use href="#orbit" transform="rotate(142.5)"/>
+      <use href="#orbit" transform="rotate(150)"/>
+      <use href="#orbit" transform="rotate(157.5)"/>
+      <use href="#orbit" transform="rotate(165)"/>
+      <use href="#orbit" transform="rotate(172.5)"/>
+    </g>
   </defs>
-  <path d="M0 0H720V320H0Z" fill="url(#grid)"/>
-  <g stroke="url(#glint)" stroke-width="1.3">
-    <path d="m38 209 152-76 152 76 114-57 76 38 190-95"/>
-    <path d="m114 247 76-38 76 38 152-76 228 114"/>
-    <path d="m228 38 152 76 152-76 190 95"/>
-  </g>
-  <g fill="#6ffae0"><circle cx="342" cy="209" r="3"/><circle cx="456" cy="152" r="3"/><circle cx="380" cy="114" r="3"/></g>
+  <use href="#field" transform="translate(460 160) scale(1.24)"/>
 </svg>
