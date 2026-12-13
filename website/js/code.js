@@ -53,7 +53,8 @@
         });
       });
 
-      pre.style.position = 'relative';
+      // Anchor buttons to the outer header so horizontal scrolling keeps them visible.
+      if (!pre.closest('.code-block')) pre.style.position = 'relative';
       pre.appendChild(btn);
     });
 

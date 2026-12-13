@@ -24,6 +24,27 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
             page.goto(f"{origin}/{path.name}")
             expect(page.locator("h1")).to_have_count(1)
             expect(page.locator("main")).to_be_visible()
+            page.evaluate("document.fonts.ready")
+            assert page.evaluate("document.fonts.check('16px Geist')"), path.name
+            for width in (320, 390, 768, 1024, 1600):
+                page.set_viewport_size({"width": width, "height": 900})
+                assert page.evaluate(
+                    "document.documentElement.scrollWidth <= window.innerWidth"
+                ), (path.name, width)
+
+        page.goto(origin + "/index.html")
+        page.locator(".hero .btn-primary").click()
+        page.wait_for_url("**/docs.html#install")
+        page.goto(origin + "/index.html")
+        page.locator(".hero .btn-secondary").click()
+        page.wait_for_url("**/docs.html")
+        previous = page.locator("html").get_attribute("data-theme")
+        page.locator(".theme-toggle").click()
+        theme = page.locator("html").get_attribute("data-theme")
+        assert theme in {"light", "dark"} and theme != previous
+        page.reload()
+        expect(page.locator("html")).to_have_attribute("data-theme", theme)
+        print("All pages fit five viewport widths. Both homepage links and theme persistence passed.")
 
         page.goto(origin + "/docs.html")
         search = page.locator("#docs-search")
@@ -47,13 +68,17 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
         snippet.locator("..").locator(".copy-btn").click(timeout=5000)
         expect(snippet.locator("..").locator(".copy-btn")).to_have_text("Copied!")
         copied = page.evaluate("navigator.clipboard.readText()")
-        assert copied == snippet.text_content()
+        assert copied.replace("\r\n", "\n") == snippet.text_content()
         assert 'orders = pd.DataFrame({"quantity": [2, -1, 4]})' in copied
 
         page.set_viewport_size({"width": 390, "height": 844})
         page.goto(origin + "/index.html")
         page.locator(".nav-hamburger").click(timeout=5000)
         expect(page.locator("#mobile-navigation")).to_be_visible()
+        page.keyboard.press("Escape")
+        expect(page.locator("#mobile-navigation")).not_to_be_visible()
+        expect(page.locator(".nav-hamburger")).to_be_focused()
+        page.locator(".nav-hamburger").click(timeout=5000)
         page.locator('#mobile-navigation a[href="docs.html"]').click(timeout=5000)
         page.wait_for_url("**/docs.html", timeout=5000)
         assert not errors, errors

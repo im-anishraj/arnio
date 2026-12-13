@@ -3,6 +3,8 @@
 Serve the static site from the repository root with `python -m http.server 8000 --directory website`.
 Vercel serves this directory directly. Keep the published examples separate from the development preview.
 
+The shared styles live in `css/`. The wordmark, icon and stepped pattern are local SVGs. The display font is [Geist](https://github.com/google/fonts/tree/main/ofl/geist), distributed with its [SIL Open Font License](fonts/OFL.txt). The site uses no remote font requests or frontend build step.
+
 Run the checks from the repository root in a fresh Python environment with Node.js available.
 
 ```sh

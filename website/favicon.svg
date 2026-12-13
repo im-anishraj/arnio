@@ -1,9 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Arnio">
-  <rect width="64" height="64" rx="14" fill="#0d1117"/>
-  <path fill="#2dd4bf" d="M17 17h13l-3 12H14z"/>
-  <path fill="#6d5bd0" d="M32 17h13l-3 12H29z"/>
-  <path fill="#ff6b4a" d="M47 17h8l-3 12h-8z"/>
-  <path fill="#6d5bd0" d="M24 32h13l-3 12H21z"/>
-  <path fill="#2dd4bf" d="M39 32h13l-3 12H36z"/>
-  <path fill="#ff6b4a" d="M35 47h13l-3 12H32z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 46 46" fill="#d2ff53">
+  <rect width="46" height="46" rx="8" fill="#30173d"/>
+  <g transform="translate(7 7)"><path fill-rule="evenodd" d="M0 3Q0 0 3 0H29Q32 0 32 3V32H18V23H14V32H0ZM12 12V15H20V12Z"/></g>
 </svg>
