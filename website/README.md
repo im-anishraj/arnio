@@ -10,6 +10,9 @@ python -m pip install . pytest
 python scripts/check_website.py
 node --test website/js/code.test.js website/js/tests/page-transition.test.js
 python -m pytest website_tests/
+# With Google Chrome or Chromium installed
+python -m pip install playwright
+python website_tests/browser_smoke.py
 ```
 
 The website workflow also runs the published examples against the 2.0.0 wheel from PyPI.
