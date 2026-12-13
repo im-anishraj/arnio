@@ -87,3 +87,7 @@ jobs:
           python -I "$GITHUB_WORKSPACE/examples/quickstart.py"
           python -I "$GITHUB_WORKSPACE/examples/key_preview.py"
           python -I -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests" -q
+      - name: Measure key preview on deterministic data
+        if: matrix.python == '3.13'
+        working-directory: ${{ runner.temp }}
+        run: python -I "$GITHUB_WORKSPACE/tools/benchmark_keys.py"

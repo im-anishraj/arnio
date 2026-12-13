@@ -1,0 +1,61 @@
+name: Verify published Arnio 2.0.0
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [v2]
+    paths:
+      - '.github/workflows/verify-published-v2.yml'
+      - 'tools/verify_published_v2.py'
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Check out the historical V2 source separately
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: 9637ec31157420b195c6a16a411336acaae6d295
+          path: reference
+          persist-credentials: false
+      - uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548 # v6.1.0
+        with:
+          python-version: "3.12"
+      - name: Verify pinned downloads and compare every runtime file
+        run: python -I tools/verify_published_v2.py reference "$RUNNER_TEMP/release"
+      - name: Run the historical suite against the matching published wheel
+        working-directory: ${{ runner.temp }}
+        run: |
+          python -m pip install release/arnio-2.0.0-py3-none-any.whl pytest PyYAML
+          python -m pip check
+          python -I -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/reference/tests" -q
+      - name: Record historical behavior on the regression fixtures
+        working-directory: ${{ runner.temp }}
+        run: |
+          python -I - <<'PY'
+          import arnio as ar
+          import pandas as pd
+
+          print("Installed baseline", ar.__version__, "pandas", pd.__version__)
+          for index in ([7, 7], ["A", "B"]):
+              data = pd.DataFrame({"age": [-1, 24]}, index=index)
+              try:
+                  result = ar.validate(data, {"age": ar.Int(min=0)})
+                  print("Failures", index, [(i.row_index, i.value) for i in result.issues])
+              except ValueError as exc:
+                  print("Index conversion", type(exc).__name__, str(exc))
+          try:
+              result = ar.validate({"code": ["AB"]}, {"code": ar.String(pattern=r"^[A-Z]{3}$")})
+              print("Pattern issues", result.issue_count)
+          except (KeyError, IndexError) as exc:
+              print("Pattern formatting", type(exc).__name__, str(exc))
+          mixed = pd.DataFrame({"id": pd.Series([" x ", 7, None], dtype=object)})
+          print("Stripped values", ar.clean(mixed, ["strip_whitespace"])["id"].tolist())
+          print("Passed when capped", ar.validate({"age": ["invalid"]}, {"age": ar.Int(min=0)}, max_errors=1).passed)
+          PY
