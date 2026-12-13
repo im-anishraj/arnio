@@ -30,6 +30,8 @@ class StepPreview:
     removed_columns: tuple[str, ...]
     renamed_columns: tuple[tuple[str, str], ...]
     dtype_changes: tuple[str, ...]
+    index_reset: bool = False
+    new_missing_positions: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True, eq=False)
@@ -53,6 +55,7 @@ class CleaningPreview:
         return self.blocked or any(
             step.removed_positions or step.removed_columns
             or step.dtype_changes or step.new_duplicates
+            or step.index_reset or step.new_missing_positions
             for step in self.steps
         )
 
@@ -61,22 +64,44 @@ class CleaningPreview:
         """Zero-based input positions removed anywhere in the pipeline."""
         return tuple(sorted(i for step in self.steps for i in step.removed_positions))
 
+    def summary(self) -> dict[str, int | str | None]:
+        """JSON-compatible counts with no column names, input values or row labels."""
+        return {
+            "rows_in": len(self._source),
+            "rows_out": len(self._result),
+            "cell_edits": sum(s.cell_edits for s in self.steps),
+            "new_duplicate_rows": sum(len(s.new_duplicates) for s in self.steps),
+            "collision_events": len(self.collisions) if self.key is not None else None,
+            "rows_removed": len(self._source) - len(self._result),
+            "columns_removed": sum(len(s.removed_columns) for s in self.steps),
+            "columns_renamed": sum(len(s.renamed_columns) for s in self.steps),
+            "dtype_changes": sum(len(s.dtype_changes) for s in self.steps),
+            "index_resets": sum(s.index_reset for s in self.steps),
+            "rows_with_new_nulls": len({i for s in self.steps for i in s.new_missing_positions}),
+            "recommendation": "BLOCKED" if self.blocked else "REVIEW" if self.requires_review else "READY",
+        }
+
     def report(self) -> str:
         """Return aggregate counts. A cell edited twice contributes two edits."""
-        keys = str(len(self.collisions)) if self.key is not None else "not checked"
-        action = "BLOCKED" if self.blocked else "REVIEW" if self.requires_review else "READY"
-        return "\n".join((
-            f"Rows analyzed: {len(self._source)}",
-            f"Rows remaining: {len(self._result)}",
-            f"Cell edits: {sum(s.cell_edits for s in self.steps)}",
-            f"New duplicate rows: {sum(len(s.new_duplicates) for s in self.steps)}",
-            f"Key collision events: {keys}",
-            f"Rows removed: {len(self._source) - len(self._result)}",
-            f"Columns removed: {sum(len(s.removed_columns) for s in self.steps)}",
-            f"Columns renamed: {sum(len(s.renamed_columns) for s in self.steps)}",
-            f"Column type changes: {sum(len(s.dtype_changes) for s in self.steps)}",
-            f"Recommendation: {action}",
-        ))
+        counts = self.summary()
+        labels = (
+            ("Rows analyzed", "rows_in"),
+            ("Rows remaining", "rows_out"),
+            ("Cell edits", "cell_edits"),
+            ("New duplicate rows", "new_duplicate_rows"),
+            ("Key collision events", "collision_events"),
+            ("Rows removed", "rows_removed"),
+            ("Columns removed", "columns_removed"),
+            ("Columns renamed", "columns_renamed"),
+            ("Column type changes", "dtype_changes"),
+            ("Index resets", "index_resets"),
+            ("Rows with new nulls", "rows_with_new_nulls"),
+            ("Recommendation", "recommendation"),
+        )
+        return "\n".join(
+            f"{label}: {counts[key] if counts[key] is not None else 'not checked'}"
+            for label, key in labels
+        )
 
     def apply(self, frame: pd.DataFrame, *, confirm: bool = False) -> pd.DataFrame:
         """Return an independent copy of the reviewed result for unchanged input."""
@@ -128,72 +153,102 @@ def _unchanged(frame: pd.DataFrame, source: pd.DataFrame) -> bool:
 def _identifiers(frame: pd.DataFrame, key: str) -> tuple[str, ...]:
     if key not in frame:
         raise KeyError(key)
-    values = tuple(frame[key])
+    values = tuple(frame[key].tolist())
     if any(not isinstance(value, str) or not value.strip() for value in values):
         raise ValueError("The protected key must contain nonblank text throughout the preview")
     return values
 
 
-def _duplicate_rows(frame: pd.DataFrame) -> list[bool]:
-    # pandas returns an empty Series on zero-column frames, regardless of row count.
-    return list(frame.duplicated()) if len(frame.columns) else [False] * len(frame)
+def _duplicate_rows(frame: pd.DataFrame) -> pd.Series:
+    # Masks use a RangeIndex throughout. Duplicate input labels must never align rows.
+    if not len(frame.columns):
+        return pd.Series(False, index=pd.RangeIndex(len(frame)), dtype=bool)
+    return frame.duplicated().reset_index(drop=True)
 
 
-def _removed_mask(before: pd.DataFrame, name: str, params: dict[str, Any]) -> list[bool]:
-    # The two filtering steps reset labels. Derive their masks before resetting
-    # the index, without adding a column that would affect row equality.
+def _filter_mask(
+    before: pd.DataFrame, name: str, params: dict[str, Any], duplicates: pd.Series | None
+) -> pd.Series:
     if name == "drop_duplicates":
-        return _duplicate_rows(before)
-    if name == "drop_nulls":
-        cols = params.get("columns")
-        subset = before if cols is None else before[cols]
-        missing = subset.isna()
-        if params.get("how", "any") == "all":
-            return list(missing.all(axis=1))
-        return list(missing.any(axis=1))
-    raise ValueError("Expected a row filtering operation")
+        return _duplicate_rows(before) if duplicates is None else duplicates
+    cols = params.get("columns")
+    if isinstance(cols, str):
+        cols = [cols]
+    subset = before if cols is None else before[cols]
+    missing = subset.isna()
+    mask = missing.all(axis=1) if params.get("how") == "all" else missing.any(axis=1)
+    return mask.reset_index(drop=True)
 
 
-def _different(a: Any, b: Any) -> bool:
-    if pd.isna(a):
-        return not bool(pd.isna(b))
-    return bool(pd.isna(b)) or bool(a != b)
+def _positions(positions: pd.Index, mask: pd.Series) -> tuple[int, ...]:
+    return tuple(positions[mask.to_numpy(dtype=bool)].tolist())
+
+
+def _edit_mask(left: pd.Series, right: pd.Series) -> pd.Series:
+    # Use pandas kernels for homogeneous columns. Mixed object columns require
+    # scalar type checks so a transition between True and 1 remains visible.
+    if left.dtype == right.dtype and not is_object_dtype(left.dtype):
+        delta = left.ne(right).fillna(False) | (left.isna() ^ right.isna())
+        return delta.astype(bool).reset_index(drop=True)
+
+    mixed = is_object_dtype(left.dtype) and is_object_dtype(right.dtype)
+
+    def different(a: Any, b: Any) -> bool:
+        if pd.isna(a):
+            return not bool(pd.isna(b))
+        if pd.isna(b):
+            return True
+        if mixed and type(a) is not type(b):
+            return True
+        return bool(a != b)
+
+    return pd.Series(
+        [different(a, b) for a, b in zip(left, right, strict=True)], dtype=bool
+    )
 
 
 def _describe(
     before: pd.DataFrame,
     after: pd.DataFrame,
     name: str,
-    positions: list[int],
-    removed: tuple[int, ...],
+    positions: pd.Index,
+    new_duplicates: tuple[int, ...],
 ) -> StepPreview:
-    if name in {"drop_duplicates", "drop_nulls"}:
-        return StepPreview(name, 0, (), removed, (), (), (), ())
-    # Both frames have already passed the string column name check.
     columns = [c for c in before if isinstance(c, str)]
     dropped = tuple(c for c in columns if name == "drop_columns" and c not in after)
     pairs = list(zip((c for c in columns if c not in dropped), after.columns, strict=True))
     renamed = tuple((a, b) for a, b in pairs if a != b)
     types = tuple(b for a, b in pairs if before[a].dtype != after[b].dtype)
-    changes: set[int] = set()
+    changes = pd.Series(False, index=pd.RangeIndex(len(before)), dtype=bool)
+    new_missing = changes.copy()
     count = 0
     for a, b in pairs:
-        is_object = is_object_dtype(before[a].dtype) and is_object_dtype(after[b].dtype)
-        if not is_object and before[a].equals(after[b]):
+        left, right = before[a], after[b]
+        if not is_object_dtype(left.dtype) and left.equals(right):
             continue
-        for pos, left, right in zip(positions, before[a], after[b], strict=True):
-            if _different(left, right) or (
-                is_object and type(left) is not type(right) and not pd.isna(left)
-            ):
-                count += 1
-                changes.add(pos)
-    new = tuple(
-        pos for pos, old, now in zip(
-            positions, _duplicate_rows(before), _duplicate_rows(after), strict=True
-        )
-        if now and not old
+        mask = _edit_mask(left, right)
+        count += int(mask.sum())
+        changes |= mask
+        new_missing |= (left.notna() & right.isna()).reset_index(drop=True)
+    return StepPreview(
+        name, count, _positions(positions, changes), (), new_duplicates, dropped,
+        renamed, types, new_missing_positions=_positions(positions, new_missing),
     )
-    return StepPreview(name, count, tuple(sorted(changes)), (), new, dropped, renamed, types)
+
+
+def _key_conflicts(
+    frame: pd.DataFrame, key: str, previous: tuple[str, ...], updated: tuple[str, ...],
+    positions: pd.Index, number: int, operation: str,
+) -> list[Collision]:
+    # Most identifiers are unique. Only group repeated values in Python.
+    repeated = frame[key].duplicated(keep=False).to_numpy().nonzero()[0].tolist()
+    conflicts = []
+    for group in _duplicates(tuple(updated[i] for i in repeated)):
+        first = previous[repeated[group[0]]]
+        if any(previous[repeated[i]] != first for i in group):
+            rows = tuple(int(positions[repeated[i]]) for i in group)
+            conflicts.append(Collision(number, operation, rows))
+    return conflicts
 
 
 def preview(
@@ -217,14 +272,14 @@ def preview(
         raise ValueError("Only built-in cleaning steps can be previewed")
     source = _snapshot(frame)
     current = source
-    positions = list(range(len(source)))
+    positions: pd.Index = pd.RangeIndex(len(source))
+    duplicates: pd.Series | None = None
     results: list[StepPreview] = []
     collisions: list[Collision] = []
     original_key = key
     if key is not None and (not isinstance(key, str) or not key):
         raise ValueError("Pass one protected text column name")
-    if key is not None:
-        _identifiers(source, key)
+    previous = _identifiers(source, key) if key is not None else ()
     for index, (name, params) in enumerate(operations):
         try:
             after: pd.DataFrame = clean(current, [(name, params)])
@@ -232,27 +287,40 @@ def preview(
             cause = error.__cause__ if isinstance(error.__cause__, Exception) else error
             raise PipelineError(name, index, cause) from cause
         _check_frame(after)
-        removed: tuple[int, ...] = ()
-        kept = positions
         if name in {"drop_nulls", "drop_duplicates"}:
-            mask = _removed_mask(current, name, params)
-            removed = tuple(i for i, drop in zip(positions, mask, strict=True) if drop)
-            kept = [i for i, drop in zip(positions, mask, strict=True) if not drop]
-        if len(kept) != len(after):
-            raise ValueError("Could not trace row positions for this step")
-        step = _describe(current, after, name, positions, removed)
-        if key is not None:
-            if key in step.removed_columns:
-                raise ValueError("Cannot remove the protected key")
-            previous = _identifiers(current, key)
-            key = dict(step.renamed_columns).get(key, key)
-            updated = _identifiers(after, key)
-            if not removed and previous != updated:
-                for group in _duplicates(updated):
-                    if any(previous[i] != previous[group[0]] for i in group):
-                        rows = tuple(positions[i] for i in group)
-                        collisions.append(Collision(index + 1, name, rows))
+            mask = _filter_mask(current, name, params, duplicates)
+            removed = _positions(positions, mask)
+            keep = ~mask.to_numpy(dtype=bool)
+            retained_index = current.index[keep] if removed else current.index
+            if removed:
+                positions = positions[keep]
+            if len(positions) != len(after):
+                raise ValueError("Could not trace row positions for this step")
+            step = StepPreview(
+                name, 0, (), removed, (), (), (), (),
+                index_reset=not retained_index.identical(after.index),
+            )
+            # Filtering can promote a later duplicate to first occurrence.
+            duplicates = None
+            if key is not None and removed:
+                previous = _identifiers(after, key)
+        else:
+            if duplicates is None:
+                duplicates = _duplicate_rows(current)
+            updated_mask = _duplicate_rows(after)
+            newly_duplicated = _positions(positions, updated_mask & ~duplicates)
+            duplicates = updated_mask
+            step = _describe(current, after, name, positions, newly_duplicated)
+            if key is not None:
+                if key in step.removed_columns:
+                    raise ValueError("Cannot remove the protected key")
+                key = dict(step.renamed_columns).get(key, key)
+                updated = _identifiers(after, key)
+                if previous != updated:
+                    collisions.extend(
+                        _key_conflicts(after, key, previous, updated, positions, index + 1, name)
+                    )
+                previous = updated
         results.append(step)
-        positions = kept
         current = after
     return CleaningPreview(tuple(results), original_key, tuple(collisions), source, current)
