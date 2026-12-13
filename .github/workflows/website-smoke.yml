@@ -38,3 +38,7 @@ jobs:
         run: |
           python -m pip install --no-deps --force-reinstall arnio==2.0.0
           python -I -m pytest -q --import-mode=importlib website_tests/test_examples.py -k published
+      - name: Check all 2.1 examples against the published wheel
+        run: |
+          python -m pip install --no-deps --force-reinstall arnio==2.1.0
+          python -I -m pytest -q --import-mode=importlib website_tests/test_examples.py

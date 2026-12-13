@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/layout.css?v=20260522">
   <link rel="stylesheet" href="css/components.css?v=20260522">
   <link rel="stylesheet" href="css/pages.css?v=20260522">
+  <link rel="stylesheet" href="css/preview.css">
   <script src="js/theme.js"></script>
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://arniolib.vercel.app/docs.html">
@@ -60,6 +61,7 @@
           <a href="#quickstart" class="sidebar-nav-link">Quick start</a>
           <a href="#clean" class="sidebar-nav-link">Cleaning and profiling</a>
           <a href="#keys" class="sidebar-nav-link">Preview key collisions</a>
+          <a href="#preview" class="sidebar-nav-link">Try a cleaning plan</a>
           <a href="#migration" class="sidebar-nav-link">Migrating from V1</a>
           <a href="#troubleshooting" class="sidebar-nav-link">Troubleshooting</a>
         </div>
@@ -127,6 +129,35 @@ else:
         <p>Positions 0 and 1 conflict after lowercasing. Inspect <code>customers.iloc[[0, 1]]</code> and decide how to handle those customers. The plan blocks the edit. Calling <code>apply</code> on it raises <code>ar.KeyConflict</code>.</p>
         <p>For a safe plan, try only <code>steps=["strip"]</code>. Existing duplicate keys stay in the data. If every key must be unique, check that rule separately. <a href="api.html#keys">See the full behavior</a>.</p>
 
+        <h2 id="preview">Try a cleaning plan</h2>
+        <p><strong>Development example.</strong> Four sample IDs show what the proposed <code>ar.preview</code> API checks. The first ID starts with a space. Two records already have ID <code>B2</code>. Turn off lowercasing to see why a duplicate and a new collision need different decisions.</p>
+        <div id="clean-demo" hidden>
+          <fieldset>
+            <legend>Apply steps in order</legend>
+            <label><input type="checkbox" value="strip_whitespace" checked> Trim spaces</label>
+            <label><input type="checkbox" value="normalize_case" checked> Lowercase</label>
+            <label><input type="checkbox" value="drop_duplicates" checked> Drop duplicates</label>
+            <label><input type="checkbox" value="key" checked> Protect the ID</label>
+          </fieldset>
+          <div class="demo-output" role="status" aria-live="polite" aria-atomic="true">
+            <strong id="demo-decision"></strong>
+            <span id="demo-reason"></span>
+            <div id="demo-counts"></div>
+          </div>
+          <table aria-label="Proposed changes by original row position">
+            <thead><tr><th>Row</th><th>Original</th><th>Proposed</th><th>Row action</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <p>The table shows the proposed edits before applying the plan. Blocked plans leave every row intact.</p>
+          <div class="code-block">
+            <div class="code-block-header">Python · current selection</div>
+            <pre><code id="demo-code"></code></pre>
+          </div>
+        </div>
+        <noscript>Enable JavaScript to try the controls or use the identifier example above.</noscript>
+        <p>This browser example uses fixed sample data. To run the <a href="https://github.com/im-anishraj/arnio/pull/3313">development version</a> in a separate environment, install the PR checkout with <code>python -m pip install .</code>. The <a href="#keys">2.1.0 example</a> checks a single key.</p>
+        <p><a href="api.html#preview">Interpret a cleaning preview</a> · <a href="benchmarks.html#preview">See measured costs</a></p>
+
         <h2 id="migration">Migrating from V1</h2>
         <p>V2 uses pandas directly. Replace <code>ar.read_csv</code> with <code>pd.read_csv</code> and keep the resulting DataFrame. Pass it to <code>ar.validate</code>, <code>ar.profile</code> or <code>ar.clean</code>. Replace implicit cleaning with an explicit list of steps.</p>
         <p>Before switching, compare row counts, column types, nulls and identifier values on a representative input. Keep existing V1 projects in their own environment while migrating. Refer to the <a href="https://github.com/im-anishraj/arnio/blob/legacy/native-v1/API_REFERENCE.md">archived V1 API</a> and <a href="https://github.com/im-anishraj/arnio/blob/legacy/native-v1/README.md">native setup guide</a>.</p>
@@ -166,6 +197,7 @@ else:
     </div>
   </footer>
   <script src="js/main.js" defer></script>
+  <script src="js/preview.js" defer></script>
   <script src="js/code.js" defer></script>
   <script src="js/search.js" defer></script>
   <script src="js/page-transition.js"></script>

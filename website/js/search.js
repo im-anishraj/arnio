@@ -10,6 +10,8 @@ if (searchInput && resultsBox) {
   resultsBox.id = "search-results";
 
   const searchIndex = [
+    { title: "Try a cleaning plan · ar.preview", page: "docs.html#preview" },
+    { title: "CleaningPreview.summary and apply", page: "api.html#preview" },
     { title: "Install Arnio", page: "docs.html#install" },
     { title: "Quick start", page: "docs.html#quickstart" },
     { title: "Cleaning and profiling", page: "docs.html#clean" },

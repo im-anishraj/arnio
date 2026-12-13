@@ -15,4 +15,4 @@ python -m pip install playwright
 python website_tests/browser_smoke.py
 ```
 
-The website workflow also runs the published examples against the 2.0.0 wheel from PyPI.
+The website workflow checks core examples with PyPI 2.0.0 and identifier previews with 2.1.0. The browser tests compare all 16 settings in the cleaning demo against the installed development build.

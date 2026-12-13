@@ -36,7 +36,7 @@ def test_published_cleaning():
 
 
 @pytest.mark.parametrize("page", ["index.html", "docs.html"])
-def test_development_preview(page):
+def test_identifier_preview(page):
     run_example(
         page,
         "development-keys",
