@@ -59,13 +59,24 @@ dev = [
 
 [project.urls]
 Homepage = "https://github.com/im-anishraj/arnio"
-Documentation = "https://github.com/im-anishraj/arnio#readme"
+Documentation = "https://github.com/im-anishraj/arnio/tree/v2#readme"
 Repository = "https://github.com/im-anishraj/arnio"
 Issues = "https://github.com/im-anishraj/arnio/issues"
-Changelog = "https://github.com/im-anishraj/arnio/blob/main/CHANGELOG.md"
+Changelog = "https://github.com/im-anishraj/arnio/blob/v2/CHANGELOG.md"
 
 [tool.hatch.build.targets.wheel]
 packages = ["arnio"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/arnio",
+    "/tests",
+    "/examples",
+    "/LICENSE",
+    "/README.md",
+    "/CHANGELOG.md",
+    "/pyproject.toml",
+]
 
 [tool.ruff]
 line-length = 88

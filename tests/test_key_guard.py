@@ -120,7 +120,7 @@ def test_refuse_blank_ids(invalid):
         preview_keys(pd.DataFrame({"id": [invalid]}), key="id", steps=["strip"])
 
 
-@pytest.mark.parametrize("invalid", ["1.2", "x", "+7", " 5", "０１"])
+@pytest.mark.parametrize("invalid", ["1.2", "x", "+7", " 5", "\uff10\uff11"])
 def test_unpad_is_explicit_and_strict(invalid):
     with pytest.raises(ValueError, match="ASCII digits"):
         preview_keys(pd.DataFrame({"id": [invalid]}), key="id", steps=["unpad_digits"])
