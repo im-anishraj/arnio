@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Protect a text ID column with `key="id"`. Newly merged IDs block application. Review row or column removals, index resets, new duplicates, new missing values and dtype changes before confirming. A preview keeps input and output snapshots in memory.
 - Use `summary()` for aggregate counts and `report()` for a readable summary. See the [guide](docs/cleaning-preview.md) and [benchmark limitations](docs/preview-benchmarks.md).
 - Run `arnio --version`, `arnio -v`, `arnio --help`, `arnio steps` or `arnio info`. The last two support `--json`. Use `python -m arnio` with the same arguments.
-- Try the [interactive cleaning example](https://arniolib.vercel.app/docs.html#preview) and search the documentation for CLI commands. Existing `clean` and `preview_keys` callers can keep their current APIs.
+- Existing `clean` and `preview_keys` calls keep their current behavior. The full cleaning preview is opt-in.
 
 ## [2.1.0]
 

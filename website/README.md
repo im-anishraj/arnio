@@ -1,7 +1,7 @@
 # Arnio website
 
 Serve the static site from the repository root with `python -m http.server 8000 --directory website`.
-Vercel serves this directory directly. Label the minimum version for each example.
+Vercel serves this directory directly. Keep the published examples separate from the development preview.
 
 The shared styles live in `css/`. Light mode is the default. The theme switch saves the visitor's choice locally. Native page transitions leave link handling to the browser. All three examples remain readable without JavaScript. The display font is [Geist](https://github.com/google/fonts/tree/main/ofl/geist), distributed with its [SIL Open Font License](fonts/OFL.txt).
 
@@ -33,4 +33,4 @@ python -m pip install playwright
 python website_tests/browser_smoke.py
 ```
 
-The website workflow checks core examples with PyPI 2.0.0 and identifier previews with 2.1.0. The browser tests compare all 16 settings in the cleaning demo against the installed build.
+The website workflow checks core examples with PyPI 2.0.0 and identifier previews with 2.1.0. The browser tests compare all 16 settings in the cleaning demo against the installed development build.
