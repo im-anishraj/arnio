@@ -5,11 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## [2.1.0]
 
 - Preview text key edits with `preview_keys`. Detect new collisions, identify the first operation responsible and block conflicting edits.
-- Report invalid values by row position, prioritize errors in capped reports and check numeric constraints consistently.
-- Preserve mixed column values when applying text cleaning steps.
+- Report value errors by zero-based row position, including on duplicate or non-numeric indexes. Use `df.index[issue.row_index]` to retrieve the original label.
+- Keep validation failures visible when limiting the issue count. Check `passed` and `errors_hidden` even when `max_errors=0`.
+- Reject fractional integers and non-finite numbers consistently. Handle braces in regex diagnostics.
+- Preserve non-string values when applying text cleaning steps to mixed columns. For text edits, an empty column list selects nothing and unknown columns produce an error.
 - Test source distributions, installed wheels, website examples and the original 2.0.0 package independently.
 
 ## [2.0.0] — 2026-07-15

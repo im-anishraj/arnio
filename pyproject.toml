@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "arnio"
-version = "2.1.0.dev0"
-description = "Data trust for Python. Validate, clean, and profile DataFrames before everything else."
+version = "2.1.0"
+description = "Validate pandas DataFrames, profile data quality and preview identifier collisions before cleaning."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
@@ -18,8 +18,8 @@ keywords = [
     "data-cleaning",
     "data-profiling",
     "schema-validation",
+    "duplicate-detection",
     "pandas",
-    "polars",
     "dataframe",
 ]
 classifiers = [

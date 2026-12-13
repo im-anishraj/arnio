@@ -5,13 +5,13 @@ Check a pandas DataFrame and preview changes to its identifiers.
 
 [![PyPI](https://img.shields.io/pypi/v/arnio)](https://pypi.org/project/arnio/)
 [![Python](https://img.shields.io/pypi/pyversions/arnio)](https://pypi.org/project/arnio/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/im-anishraj/arnio/blob/main/LICENSE)
 
 </div>
 
 ---
 
-[Quick start](#quick-start) · [Documentation](https://arniolib.vercel.app/docs.html) · [API](https://arniolib.vercel.app/api.html) · [Contributing](CONTRIBUTING.md)
+[Quick start](#quick-start) · [Documentation](https://arniolib.vercel.app/docs.html) · [API](https://arniolib.vercel.app/api.html) · [Contributing](https://github.com/im-anishraj/arnio/blob/main/CONTRIBUTING.md)
 
 **Moving from V1?** V2 uses pandas DataFrames directly. The [migration guide](https://arniolib.vercel.app/docs.html#migration) covers the change. The [native V1 source and docs](https://github.com/im-anishraj/arnio/tree/legacy/native-v1) remain available.
 
@@ -21,14 +21,14 @@ Two customer IDs can become identical after trimming spaces and lowercasing.
 A later deduplication on that key could discard a real customer. Arnio shows
 the first operation that creates each conflict and the original row positions.
 
-**Development preview.** The key preview API requires a source install. PyPI 2.0.0
-provides the validation, cleaning and profiling APIs in the quick start below.
-
-With Git installed, run this command in a fresh Python 3.10+ environment.
+**Requires Arnio 2.1.0 or newer.** Use Python 3.10 or newer. In a fresh environment, install the latest available version and check the version number.
 
 ```bash
-python -m pip install "arnio @ git+https://github.com/im-anishraj/arnio.git@main"
+python -m pip install --upgrade arnio
+python -c "import arnio; print(arnio.__version__)"
 ```
+
+If your package index still lists 2.0.0, run `python -m pip install .` from a checkout of the 2.1.0 source. The [quick start](#quick-start) also works on 2.0.0.
 
 ```python
 import pandas as pd
@@ -62,14 +62,7 @@ import to preserve leading zeros. Only explicitly previewed edits are checked.
 Ordinary pandas operations and `ar.clean` run independently.
 
 The plan stores the key and index in memory. Avoid serializing the whole object
-to logs. Use `summary()` for aggregate counts. Run `python examples/key_preview.py`
-for a blocked plan and a safe alternative.
-
-## Install the published version
-
-```bash
-python -m pip install arnio
-```
+to logs. Use `summary()` for aggregate counts. See [the complete example](https://github.com/im-anishraj/arnio/blob/main/examples/key_preview.py) for a blocked plan and a safe alternative.
 
 ## Quick Start
 
@@ -83,7 +76,7 @@ df = pd.DataFrame({
     "name": ["Alice", "Bob", "Charlie"],
 })
 
-# Profile — instant data quality overview
+# Profile the data
 report = ar.profile(df)
 print(report.quality_score)  # 0–100
 
@@ -104,7 +97,7 @@ cleaned = ar.clean(df, [
     ("normalize_case", {"case": "lower"}),
 ])
 
-# Suggest — intelligent cleaning suggestions
+# Review suggested operations
 suggestions = ar.suggest(df)
 ```
 
@@ -203,7 +196,7 @@ df.arnio.is_valid(schema)  # Returns bool
 - **pandas** DataFrames (primary)
 - **dict** and **list of dicts** for validation, profiling and cleaning through pandas
 
-## Development branch compatibility notes
+## Upgrading from 2.0.0
 
 - `Issue.row_index` is a zero-based position for value-level errors. Read the
   corresponding label with `df.index[issue.row_index]`. Previously some integer
@@ -228,5 +221,5 @@ Arnio stays in its lane. It does not:
 
 ## License
 
-[MIT](LICENSE) — Anish Raj
+[MIT](https://github.com/im-anishraj/arnio/blob/main/LICENSE) — Anish Raj
 

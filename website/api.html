@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>API reference — Arnio</title>
-  <meta name="description" content="Import arnio as ar. The core examples work with version 2.0.0. Key previews require the development version.">
+  <meta name="description" content="Import arnio as ar. The core examples work with version 2.0.0. Key previews require version 2.1 or newer.">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="css/variables.css?v=20260522">
   <link rel="stylesheet" href="css/base.css?v=20260522">
@@ -16,11 +16,11 @@
   <meta property="og:url" content="https://arniolib.vercel.app/api.html">
   <link rel="canonical" href="https://arniolib.vercel.app/api.html">
   <meta property="og:title" content="API reference — Arnio">
-  <meta property="og:description" content="Import arnio as ar. The core examples work with version 2.0.0. Key previews require the development version.">
+  <meta property="og:description" content="Import arnio as ar. The core examples work with version 2.0.0. Key previews require version 2.1 or newer.">
   <meta property="og:image" content="https://arniolib.vercel.app/arnio-social-card.svg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="API reference — Arnio">
-  <meta name="twitter:description" content="Import arnio as ar. The core examples work with version 2.0.0. Key previews require the development version.">
+  <meta name="twitter:description" content="Import arnio as ar. The core examples work with version 2.0.0. Key previews require version 2.1 or newer.">
   <meta name="twitter:image" content="https://arniolib.vercel.app/arnio-social-card.svg">
 </head>
 <body>
@@ -49,7 +49,7 @@
   <header class="page-hero">
     <div class="container">
       <h1>API reference</h1>
-      <p>Import arnio as ar. The core examples work with version 2.0.0. Key previews require the development version.</p>
+      <p>Import arnio as ar. The core examples work with version 2.0.0. Key previews require version 2.1 or newer.</p>
     </div>
   </header>
   <main id="main-content" class="main-content">
@@ -78,7 +78,7 @@
         <p><code>ar.Schema({"id": ar.String(nullable=False, unique=True)})</code> requires unique, non-null text IDs. Numeric fields include <code>Int</code> and <code>Float</code>. Use <code>Bool</code>, <code>Date</code>, <code>DateTime</code>, <code>Email</code>, <code>URL</code>, <code>PhoneNumber</code>, <code>IPAddress</code>, <code>UUID</code> or <code>Regex</code> for more specific rules.</p><p>Review a starting schema with <code>ar.infer_schema(df)</code>, compare changes with <code>ar.diff_schemas(a, b)</code>, and serialize with <code>ar.schema_to_json(schema)</code>. Load a saved JSON string with <code>ar.schema_from_json(text)</code>.</p>
 
         <h2 id="validate">validate and check</h2>
-        <p><code>ar.validate(df, schema)</code> returns a <code>ValidationResult</code>. Read <code>passed</code> before interpreting individual <code>issues</code>. On the development branch, value issues give a zero-based row position. Use <code>df.iloc</code> to retrieve that record.</p><p><code>ar.check(df, schema)</code> raises <code>ValidationError</code> for a failed schema check. <a href="docs.html#quickstart">Try an example</a>.</p>
+        <p><code>ar.validate(df, schema)</code> returns a <code>ValidationResult</code>. Read <code>passed</code> before interpreting individual <code>issues</code>. Starting in 2.1, value issues give a zero-based row position. Use <code>df.iloc</code> to retrieve that record.</p><p><code>ar.check(df, schema)</code> raises <code>ValidationError</code> for a failed schema check. <a href="docs.html#quickstart">Try an example</a>.</p>
 
         <h2 id="quality">profile and suggest</h2>
         <p><code>ar.profile(df)</code> returns a <code>ProfileReport</code> with column statistics and a quality score from 0 to 100. <code>ar.suggest(df)</code> offers candidate cleaning steps for review.</p>
@@ -87,10 +87,10 @@
         <p><code>ar.clean(df, steps)</code> runs operations in order. <code>ar.list_steps()</code> lists registered operations. Use a <code>Pipeline</code> for a repeatable sequence. See <a href="docs.html#clean">cleaning and profiling</a>.</p>
 
         <h2 id="keys">preview_keys and KeyPreview</h2>
-        <p><strong>Development preview.</strong> <code>ar.preview_keys(df, key="id", steps=["strip", "lower"])</code> checks one nonblank text key. Available operations are <code>strip</code>, <code>lower</code>, <code>casefold</code> and <code>unpad_digits</code> for ASCII digits.</p><p><code>existing_duplicates</code> records original groups. Each new collision records its first operation, one-based step and zero-based row positions. <code>blocked</code> indicates a new collision. <code>summary()</code> provides counts for logs. The full plan holds identifiers and the index in memory.</p><p>On an allowed plan, <code>plan.apply(df)</code> returns a copy. Preview again after changes to key values, key dtype or index. Ordinary pandas operations and <code>ar.clean</code> run independently. <a href="docs.html#keys">Try the example</a>.</p>
+        <p><strong>Requires Arnio 2.1+.</strong> <code>ar.preview_keys(df, key="id", steps=["strip", "lower"])</code> checks one nonblank text key. Available operations are <code>strip</code>, <code>lower</code>, <code>casefold</code> and <code>unpad_digits</code> for ASCII digits.</p><p><code>existing_duplicates</code> records original groups. Each new collision records its first operation, one-based step and zero-based row positions. <code>blocked</code> indicates a new collision. <code>summary()</code> provides counts for logs. The full plan holds identifiers and the index in memory.</p><p>On an allowed plan, <code>plan.apply(df)</code> returns a copy. Preview again after changes to key values, key dtype or index. Ordinary pandas operations and <code>ar.clean</code> run independently. <a href="docs.html#keys">Try the example</a>.</p>
 
         <h2 id="exceptions">Exceptions</h2>
-        <p>Catch <code>ar.ValidationError</code> around <code>ar.check</code> when the caller can handle a failed contract. Schema and cleaning errors use <code>ar.SchemaError</code> and <code>ar.CleaningError</code>. A blocked key plan raises <code>ar.KeyConflict</code> when applied in the development version.</p>
+        <p>Catch <code>ar.ValidationError</code> around <code>ar.check</code> when the caller can handle a failed contract. Schema and cleaning errors use <code>ar.SchemaError</code> and <code>ar.CleaningError</code>. A blocked key plan raises <code>ar.KeyConflict</code> when applied in Arnio 2.1+.</p>
       </article>
     </div>
   </main>
