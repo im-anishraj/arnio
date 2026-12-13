@@ -117,71 +117,29 @@
       }, 1800);
     }
 
-    // ── Minimal syntax highlighting ──────────────────────────
-    //
-    // The previous implementation read block.innerHTML and ran keyword regexes
-    // over it.  Because the injected <span> tags contain attributes like
-    // class="token-keyword", subsequent keyword passes (e.g. "class", "in")
-    // matched inside those attribute strings, producing malformed HTML such as:
-    //
-    //   <span <span class="token-keyword">class</span>="token-keyword">import</span>
-    //
-    // The browser then exposed the broken attribute text ("class=\"token-keyword\">")
-    // as DOM text nodes, so code.textContent — used by the copy button — returned
-    // corrupted content instead of valid Python code.  By always starting from the original raw text, we avoid this problem.
-    function escapeHTML(str) {
-      return str
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function applyToTextOnly(html, re, replacement) {
-      // Split into alternating [text, tag, text, tag, ...] segments.
-      // Even indices are plain text; odd indices are tag strings like "<span ...>".
-      var parts = html.split(/(<[^>]*>)/);
-      for (var i = 0; i < parts.length; i += 2) {
-        parts[i] = parts[i].replace(re, replacement);
+    // Consume each token once, before creating any markup. The displayed and
+    // copied text must be identical to the source, including quotes and hashes.
+    const python = /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(#[^\n]*)|\b(import|from|as|def|return|if|else|elif|for|in|while|class|with|try|except|raise|True|False|None|and|or|not|is|pass|lambda|yield|assert)\b|\b(\d+(?:\.\d+)?)\b/g;
+    const shell = /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(#[^\n]*)/g;
+    const styles = ['string', 'comment', 'keyword', 'number'];
+    function highlight(block, tokens) {
+      const source = block.textContent;
+      const parts = [];
+      let start = 0;
+      for (const match of source.matchAll(tokens)) {
+        parts.push(source.slice(start, match.index));
+        const span = document.createElement('span');
+        const kind = match.slice(1).findIndex(group => group !== undefined);
+        span.className = 'token-' + styles[kind];
+        span.textContent = match[0];
+        parts.push(span);
+        start = match.index + match[0].length;
       }
-      return parts.join('');
+      parts.push(source.slice(start));
+      block.replaceChildren(...parts);
     }
 
-    document.querySelectorAll('pre code.language-python').forEach(function (block) {
-      var raw = block.textContent;
-      var html = escapeHTML(raw);
-
-      // Comments — must run first so later passes don't highlight inside them.
-      html = applyToTextOnly(html, /(#[^\n]*)/g, '<span class="token-comment">$1</span>');
-
-      // Strings: after escapeHTML, double-quotes are &quot; and single-quotes are &#39;.
-      html = applyToTextOnly(html, /(&quot;(?:[^&]|&(?!quot;))*&quot;)/g, '<span class="token-string">$1</span>');
-      html = applyToTextOnly(html, /(&#39;(?:[^&]|&(?!#39;))*&#39;)/g, '<span class="token-string">$1</span>');
-
-      // Keywords — \b anchors prevent partial-word matches.
-      var keywords = ['import', 'from', 'as', 'def', 'return', 'if', 'else', 'elif', 'for', 'in', 'while', 'class', 'with', 'try', 'except', 'raise', 'True', 'False', 'None', 'and', 'or', 'not', 'is', 'pass', 'lambda', 'yield', 'assert'];
-      keywords.forEach(function (kw) {
-        var re = new RegExp('\\b(' + kw + ')\\b', 'g');
-        html = applyToTextOnly(html, re, '<span class="token-keyword">$1</span>');
-      });
-
-      // Numbers.
-      html = applyToTextOnly(html, /\b(\d+\.?\d*)\b/g, '<span class="token-number">$1</span>');
-
-      block.innerHTML = html;
-    });
-
-    document.querySelectorAll('pre code.language-bash').forEach(function (block) {
-      var raw = block.textContent;
-      var html = escapeHTML(raw);
-
-      // Comments.
-      html = applyToTextOnly(html, /(#[^\n]*)/g, '<span class="token-comment">$1</span>');
-      // Strings.
-      html = applyToTextOnly(html, /(&quot;(?:[^&]|&(?!quot;))*&quot;)/g, '<span class="token-string">$1</span>');
-
-      block.innerHTML = html;
-    });
+    document.querySelectorAll('pre code.language-python').forEach(block => highlight(block, python));
+    document.querySelectorAll('pre code.language-bash').forEach(block => highlight(block, shell));
   });
 })();
