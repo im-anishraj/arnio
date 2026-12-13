@@ -1,0 +1,623 @@
+{
+  "platform": "Ubuntu 24.04, GitHub Actions",
+  "python": "3.13.18",
+  "pandas": "3.1.2",
+  "polars": "1.35.2",
+  "arnio": "2.2.0.dev0",
+  "reference": "1d922cee36a35141a09dba0c3df5c4a9f1f221ed",
+  "trials_per_case": 3,
+  "runs": [
+    {
+      "commit": "5080a330fb4984c117bb5c3f6a17a56e43bb0475",
+      "log": "https://github.com/im-anishraj/arnio/actions/runs/49098000897/job/151029358657",
+      "results": [
+        {
+          "method": "pandas",
+          "rows": 1000,
+          "median_ms": 1.219,
+          "median_peak_mib": 75.08,
+          "samples": [
+            {
+              "ms": 1.244,
+              "peak_mib": 75.15
+            },
+            {
+              "ms": 1.201,
+              "peak_mib": 74.9
+            },
+            {
+              "ms": 1.219,
+              "peak_mib": 75.08
+            }
+          ]
+        },
+        {
+          "method": "polars",
+          "rows": 1000,
+          "median_ms": 1.019,
+          "median_peak_mib": 80.07,
+          "samples": [
+            {
+              "ms": 1.019,
+              "peak_mib": 80.03
+            },
+            {
+              "ms": 1.13,
+              "peak_mib": 80.07
+            },
+            {
+              "ms": 0.965,
+              "peak_mib": 80.1
+            }
+          ]
+        },
+        {
+          "method": "arnio",
+          "rows": 1000,
+          "median_ms": 1.438,
+          "median_peak_mib": 77.01,
+          "samples": [
+            {
+              "ms": 1.448,
+              "peak_mib": 76.92
+            },
+            {
+              "ms": 1.438,
+              "peak_mib": 77.01
+            },
+            {
+              "ms": 1.403,
+              "peak_mib": 77.21
+            }
+          ]
+        },
+        {
+          "method": "preview",
+          "rows": 1000,
+          "median_ms": 5.376,
+          "median_peak_mib": 77.27,
+          "samples": [
+            {
+              "ms": 5.374,
+              "peak_mib": 77.25
+            },
+            {
+              "ms": 5.413,
+              "peak_mib": 77.3
+            },
+            {
+              "ms": 5.376,
+              "peak_mib": 77.27
+            }
+          ]
+        },
+        {
+          "method": "baseline",
+          "rows": 1000,
+          "median_ms": 6.14,
+          "median_peak_mib": 76.61,
+          "samples": [
+            {
+              "ms": 6.281,
+              "peak_mib": 76.98
+            },
+            {
+              "ms": 6.14,
+              "peak_mib": 76.47
+            },
+            {
+              "ms": 6.127,
+              "peak_mib": 76.61
+            }
+          ]
+        },
+        {
+          "method": "pandas",
+          "rows": 100000,
+          "median_ms": 28.855,
+          "median_peak_mib": 96.78,
+          "samples": [
+            {
+              "ms": 28.855,
+              "peak_mib": 96.79
+            },
+            {
+              "ms": 28.938,
+              "peak_mib": 96.71
+            },
+            {
+              "ms": 28.712,
+              "peak_mib": 96.78
+            }
+          ]
+        },
+        {
+          "method": "polars",
+          "rows": 100000,
+          "median_ms": 18.905,
+          "median_peak_mib": 99.7,
+          "samples": [
+            {
+              "ms": 19.04,
+              "peak_mib": 99.7
+            },
+            {
+              "ms": 18.905,
+              "peak_mib": 99.72
+            },
+            {
+              "ms": 18.744,
+              "peak_mib": 99.61
+            }
+          ]
+        },
+        {
+          "method": "arnio",
+          "rows": 100000,
+          "median_ms": 28.926,
+          "median_peak_mib": 98.79,
+          "samples": [
+            {
+              "ms": 28.95,
+              "peak_mib": 98.6
+            },
+            {
+              "ms": 28.926,
+              "peak_mib": 99.02
+            },
+            {
+              "ms": 28.692,
+              "peak_mib": 98.79
+            }
+          ]
+        },
+        {
+          "method": "preview",
+          "rows": 100000,
+          "median_ms": 131.858,
+          "median_peak_mib": 106.3,
+          "samples": [
+            {
+              "ms": 131.858,
+              "peak_mib": 106.21
+            },
+            {
+              "ms": 132.049,
+              "peak_mib": 106.4
+            },
+            {
+              "ms": 131.326,
+              "peak_mib": 106.3
+            }
+          ]
+        },
+        {
+          "method": "baseline",
+          "rows": 100000,
+          "median_ms": 389.773,
+          "median_peak_mib": 113.04,
+          "samples": [
+            {
+              "ms": 391.864,
+              "peak_mib": 113.12
+            },
+            {
+              "ms": 386.855,
+              "peak_mib": 113.04
+            },
+            {
+              "ms": 389.773,
+              "peak_mib": 112.94
+            }
+          ]
+        },
+        {
+          "method": "pandas",
+          "rows": 1000000,
+          "median_ms": 309.544,
+          "median_peak_mib": 325.04,
+          "samples": [
+            {
+              "ms": 309.544,
+              "peak_mib": 325.04
+            },
+            {
+              "ms": 311.329,
+              "peak_mib": 325.14
+            },
+            {
+              "ms": 299.091,
+              "peak_mib": 325.03
+            }
+          ]
+        },
+        {
+          "method": "polars",
+          "rows": 1000000,
+          "median_ms": 217.208,
+          "median_peak_mib": 263.52,
+          "samples": [
+            {
+              "ms": 213.436,
+              "peak_mib": 263.52
+            },
+            {
+              "ms": 223.96,
+              "peak_mib": 263.71
+            },
+            {
+              "ms": 217.208,
+              "peak_mib": 263.46
+            }
+          ]
+        },
+        {
+          "method": "arnio",
+          "rows": 1000000,
+          "median_ms": 311.504,
+          "median_peak_mib": 319.42,
+          "samples": [
+            {
+              "ms": 292.137,
+              "peak_mib": 319.34
+            },
+            {
+              "ms": 311.504,
+              "peak_mib": 319.42
+            },
+            {
+              "ms": 317.001,
+              "peak_mib": 319.61
+            }
+          ]
+        },
+        {
+          "method": "preview",
+          "rows": 1000000,
+          "median_ms": 1445.639,
+          "median_peak_mib": 395.1,
+          "samples": [
+            {
+              "ms": 1448.738,
+              "peak_mib": 395.1
+            },
+            {
+              "ms": 1445.639,
+              "peak_mib": 395.22
+            },
+            {
+              "ms": 1417.459,
+              "peak_mib": 395.03
+            }
+          ]
+        },
+        {
+          "method": "baseline",
+          "rows": 1000000,
+          "median_ms": 4198.505,
+          "median_peak_mib": 461.79,
+          "samples": [
+            {
+              "ms": 4163.455,
+              "peak_mib": 461.79
+            },
+            {
+              "ms": 4288.949,
+              "peak_mib": 461.92
+            },
+            {
+              "ms": 4198.505,
+              "peak_mib": 461.57
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "commit": "579105c865ac1c3aa4e686def8acf08aefc4573b",
+      "log": "https://github.com/im-anishraj/arnio/actions/runs/49098238473/job/151030119306",
+      "results": [
+        {
+          "method": "pandas",
+          "rows": 1000,
+          "median_ms": 2.012,
+          "median_peak_mib": 75.12,
+          "samples": [
+            {
+              "ms": 1.945,
+              "peak_mib": 75.09
+            },
+            {
+              "ms": 2.039,
+              "peak_mib": 75.18
+            },
+            {
+              "ms": 2.012,
+              "peak_mib": 75.12
+            }
+          ]
+        },
+        {
+          "method": "polars",
+          "rows": 1000,
+          "median_ms": 1.558,
+          "median_peak_mib": 80.02,
+          "samples": [
+            {
+              "ms": 1.558,
+              "peak_mib": 79.94
+            },
+            {
+              "ms": 1.624,
+              "peak_mib": 80.02
+            },
+            {
+              "ms": 1.534,
+              "peak_mib": 80.12
+            }
+          ]
+        },
+        {
+          "method": "arnio",
+          "rows": 1000,
+          "median_ms": 2.296,
+          "median_peak_mib": 77.19,
+          "samples": [
+            {
+              "ms": 2.296,
+              "peak_mib": 77.18
+            },
+            {
+              "ms": 2.223,
+              "peak_mib": 77.19
+            },
+            {
+              "ms": 2.299,
+              "peak_mib": 77.3
+            }
+          ]
+        },
+        {
+          "method": "preview",
+          "rows": 1000,
+          "median_ms": 8.788,
+          "median_peak_mib": 77.36,
+          "samples": [
+            {
+              "ms": 8.605,
+              "peak_mib": 77.36
+            },
+            {
+              "ms": 8.788,
+              "peak_mib": 77.35
+            },
+            {
+              "ms": 8.811,
+              "peak_mib": 77.41
+            }
+          ]
+        },
+        {
+          "method": "baseline",
+          "rows": 1000,
+          "median_ms": 9.955,
+          "median_peak_mib": 76.55,
+          "samples": [
+            {
+              "ms": 10.063,
+              "peak_mib": 77.15
+            },
+            {
+              "ms": 9.812,
+              "peak_mib": 76.55
+            },
+            {
+              "ms": 9.955,
+              "peak_mib": 76.52
+            }
+          ]
+        },
+        {
+          "method": "pandas",
+          "rows": 100000,
+          "median_ms": 50.257,
+          "median_peak_mib": 96.84,
+          "samples": [
+            {
+              "ms": 51.978,
+              "peak_mib": 96.84
+            },
+            {
+              "ms": 48.141,
+              "peak_mib": 96.82
+            },
+            {
+              "ms": 50.257,
+              "peak_mib": 97.11
+            }
+          ]
+        },
+        {
+          "method": "polars",
+          "rows": 100000,
+          "median_ms": 27.806,
+          "median_peak_mib": 99.62,
+          "samples": [
+            {
+              "ms": 27.837,
+              "peak_mib": 99.62
+            },
+            {
+              "ms": 27.668,
+              "peak_mib": 99.66
+            },
+            {
+              "ms": 27.806,
+              "peak_mib": 99.46
+            }
+          ]
+        },
+        {
+          "method": "arnio",
+          "rows": 100000,
+          "median_ms": 49.639,
+          "median_peak_mib": 98.29,
+          "samples": [
+            {
+              "ms": 48.414,
+              "peak_mib": 98.25
+            },
+            {
+              "ms": 49.666,
+              "peak_mib": 98.35
+            },
+            {
+              "ms": 49.639,
+              "peak_mib": 98.29
+            }
+          ]
+        },
+        {
+          "method": "preview",
+          "rows": 100000,
+          "median_ms": 239.756,
+          "median_peak_mib": 106.39,
+          "samples": [
+            {
+              "ms": 239.756,
+              "peak_mib": 106.33
+            },
+            {
+              "ms": 244.879,
+              "peak_mib": 106.39
+            },
+            {
+              "ms": 236.314,
+              "peak_mib": 106.44
+            }
+          ]
+        },
+        {
+          "method": "baseline",
+          "rows": 100000,
+          "median_ms": 641.456,
+          "median_peak_mib": 112.92,
+          "samples": [
+            {
+              "ms": 641.456,
+              "peak_mib": 112.92
+            },
+            {
+              "ms": 643.05,
+              "peak_mib": 113.04
+            },
+            {
+              "ms": 638.211,
+              "peak_mib": 112.76
+            }
+          ]
+        },
+        {
+          "method": "pandas",
+          "rows": 1000000,
+          "median_ms": 503.349,
+          "median_peak_mib": 325.01,
+          "samples": [
+            {
+              "ms": 506.858,
+              "peak_mib": 325.27
+            },
+            {
+              "ms": 503.349,
+              "peak_mib": 325.01
+            },
+            {
+              "ms": 481.953,
+              "peak_mib": 325
+            }
+          ]
+        },
+        {
+          "method": "polars",
+          "rows": 1000000,
+          "median_ms": 321.532,
+          "median_peak_mib": 263.73,
+          "samples": [
+            {
+              "ms": 321.532,
+              "peak_mib": 263.73
+            },
+            {
+              "ms": 311.737,
+              "peak_mib": 263.25
+            },
+            {
+              "ms": 324.405,
+              "peak_mib": 263.84
+            }
+          ]
+        },
+        {
+          "method": "arnio",
+          "rows": 1000000,
+          "median_ms": 490.684,
+          "median_peak_mib": 319.65,
+          "samples": [
+            {
+              "ms": 490.684,
+              "peak_mib": 319.65
+            },
+            {
+              "ms": 474.977,
+              "peak_mib": 319.71
+            },
+            {
+              "ms": 492.727,
+              "peak_mib": 319.51
+            }
+          ]
+        },
+        {
+          "method": "preview",
+          "rows": 1000000,
+          "median_ms": 2548.595,
+          "median_peak_mib": 395.29,
+          "samples": [
+            {
+              "ms": 2572.824,
+              "peak_mib": 395.33
+            },
+            {
+              "ms": 2535.243,
+              "peak_mib": 395.24
+            },
+            {
+              "ms": 2548.595,
+              "peak_mib": 395.29
+            }
+          ]
+        },
+        {
+          "method": "baseline",
+          "rows": 1000000,
+          "median_ms": 6763.744,
+          "median_peak_mib": 461.72,
+          "samples": [
+            {
+              "ms": 6685.22,
+              "peak_mib": 461.7
+            },
+            {
+              "ms": 6763.744,
+              "peak_mib": 461.85
+            },
+            {
+              "ms": 6800.141,
+              "peak_mib": 461.72
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

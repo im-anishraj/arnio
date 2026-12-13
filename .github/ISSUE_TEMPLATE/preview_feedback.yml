@@ -1,0 +1,51 @@
+name: Cleaning preview feedback
+description: Tell us about a decision made with the development preview.
+title: "Preview feedback — "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Use synthetic values only. Omit real identifiers, data files, credentials, and private logs.
+        For security concerns, please follow the repository security policy.
+  - type: input
+    id: versions
+    attributes:
+      label: Environment
+      description: Include the Arnio commit or version, pandas version, Python version and operating system.
+    validations:
+      required: true
+  - type: dropdown
+    id: context
+    attributes:
+      label: Where did you use the preview?
+      options:
+        - Browser example
+        - Notebook or local trial
+        - Import or reporting pipeline
+        - Automated validation or CI
+        - Another workflow
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: Which decision were you trying to make?
+      description: Describe the steps, approximate size and data types. Use a tiny synthetic reproduction when helpful.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect and what happened?
+      description: Did you change your cleaning steps, prevent a mistake, or encounter an unclear warning?
+    validations:
+      required: true
+  - type: input
+    id: time
+    attributes:
+      label: Approximate time to a first useful result
+  - type: textarea
+    id: repeat
+    attributes:
+      label: Have you used it more than once?
+      description: What would make you keep or stop using it?

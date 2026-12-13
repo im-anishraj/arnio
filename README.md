@@ -86,6 +86,8 @@ cleaned_orders = safe.apply(orders)
 
 A blocked preview refuses to apply the transformation even with confirmation. When the report says `REVIEW`, inspect the original rows with `orders.iloc[list(plan.removed_positions)]` before calling `plan.apply(orders, confirm=True)`. See the [guide](docs/cleaning-preview.md) for counts, data handling and memory use.
 
+Try the [Palmer Penguins walkthrough](docs/cleaning-preview.md#which-penguin-observations-can-we-keep) to see why a targeted null filter keeps nine additional observations. Review [the benchmark and its limitations](docs/preview-benchmarks.md) before estimating memory for larger frames.
+
 ## Quick Start
 
 ```python

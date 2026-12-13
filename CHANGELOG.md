@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Unreleased
 
 - Preview built-in cleaning steps on pandas frames. Inspect row removals and duplicate creation by original position. Optionally protect a text key from collisions.
+- Report index resets and newly missing values before applying a plan. Export aggregate counts with `summary()`.
+- Reduce repeated duplicate scans and memory used to track row positions. See [measurements](docs/preview-benchmarks.md).
 
 ## [2.1.0]
 
