@@ -189,7 +189,7 @@ class UUID(Field):
 
 @dataclass(frozen=True)
 class Regex(Field):
-    """Custom regex pattern field.
+    r"""Custom regex pattern field.
 
     Validates that string values fully match the given regex pattern.
 

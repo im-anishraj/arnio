@@ -205,7 +205,13 @@ class PandasAdapter:
 
     def numeric_stats(self, column: str) -> NumericStats:
         series = self._df[column].dropna()
+        # pandas 1.5 cannot describe an empty nullable Float64 series.
+        if series.empty:
+            return NumericStats(
+                min=0.0, max=0.0, mean=0.0, std=0.0, q1=0.0, median=0.0, q3=0.0
+            )
         desc = series.describe()
+
         def _to_float(val: Any, default: float = 0.0) -> float:
             if pd.isna(val):
                 return default

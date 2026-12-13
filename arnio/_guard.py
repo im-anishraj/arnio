@@ -124,11 +124,14 @@ class KeyPreview:
         actual = _checked_column(frame, self.key)
         if not actual.index.identical(self._source.index) or not actual.equals(self._source):
             raise ValueError("Key or index changed since preview. Preview again.")
-        out = frame.copy(deep=True)
+        out: pd.DataFrame = frame.copy(deep=True)
         if self.changed:
-            # Assign the array positionally, even if multiple rows share a label.
-            out[self.key] = pd.array(self._result, dtype=actual.dtype)
-            if tuple(out[self.key]) != self._result:
+            # Keep a typed Series. A bare array can be re-inferred as str
+            # on pandas 3, and whole-column loc assignment differs on 1.5.
+            updated = actual.copy(deep=True)
+            updated.iloc[:] = list(self._result)
+            out[self.key] = updated
+            if out[self.key].dtype != actual.dtype or tuple(out[self.key]) != self._result:
                 raise ValueError("Column dtype cannot represent the previewed identifiers")
         return out
 
