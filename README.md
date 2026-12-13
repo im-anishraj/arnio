@@ -21,14 +21,17 @@ Two customer IDs can become identical after trimming spaces and lowercasing.
 A later deduplication on that key could discard a real customer. Arnio shows
 the first operation that creates each conflict and the original row positions.
 
-**Requires Arnio 2.1.0 or newer.** Use Python 3.10 or newer. In a fresh environment, install the latest available version and check the version number.
+Use Python 3.10 or newer in a fresh virtual environment. The key check below
+requires Arnio 2.1+. Full cleaning previews and the CLI require Arnio 2.2+.
 
 ```bash
 python -m pip install --upgrade arnio
 python -c "import arnio; print(arnio.__version__)"
 ```
 
-If your package index still lists 2.0.0, run `python -m pip install .` from a checkout of the 2.1.0 source. The [quick start](#quick-start) also works on 2.0.0.
+If your index does not yet offer 2.2, run `python -m pip install .` from the
+2.2 source checkout to try the new features. The [quick start](#quick-start)
+also works on 2.0.0.
 
 ```python
 import pandas as pd
@@ -66,7 +69,8 @@ to logs. Use `summary()` for aggregate counts. See [the complete example](https:
 
 ## Preview an entire cleaning pipeline
 
-**Development API.** This requires a checkout with `ar.preview` installed via `python -m pip install .`. Arnio 2.1.0 includes the narrower `preview_keys` API.
+**Requires Arnio 2.2+.** Use `ar.preview` to inspect changes before applying
+a pipeline. On 2.1, use `ar.preview_keys` to check a single identifier column.
 
 ```python
 import arnio as ar
@@ -84,9 +88,9 @@ safe = ar.preview(orders, ["strip_whitespace"], key="id")
 cleaned_orders = safe.apply(orders)
 ```
 
-A blocked preview refuses to apply the transformation even with confirmation. When the report says `REVIEW`, inspect the original rows with `orders.iloc[list(plan.removed_positions)]` before calling `plan.apply(orders, confirm=True)`. See the [guide](docs/cleaning-preview.md) for counts, data handling and memory use.
+A blocked preview refuses to apply the transformation even with confirmation. When the report says `REVIEW`, inspect the original rows with `orders.iloc[list(plan.removed_positions)]` before calling `plan.apply(orders, confirm=True)`. See the [guide](https://github.com/im-anishraj/arnio/blob/main/docs/cleaning-preview.md) for counts, data handling and memory use.
 
-Try the [Palmer Penguins walkthrough](docs/cleaning-preview.md#which-penguin-observations-can-we-keep) to see why a targeted null filter keeps nine additional observations. Review [the benchmark and its limitations](docs/preview-benchmarks.md) before estimating memory for larger frames.
+Try the [Palmer Penguins walkthrough](https://github.com/im-anishraj/arnio/blob/main/docs/cleaning-preview.md#which-penguin-observations-can-we-keep) to see why a targeted null filter keeps nine additional observations. Review [the benchmark and its limitations](https://github.com/im-anishraj/arnio/blob/main/docs/preview-benchmarks.md) before estimating memory for larger frames.
 
 ## Quick Start
 
@@ -127,12 +131,9 @@ suggestions = ar.suggest(df)
 
 ## Command line
 
-**Development version.** The CLI is available from this checkout. The published
-2.1.0 wheel predates these commands. In a virtual environment, run the following
-from the repository root.
+**Requires Arnio 2.2+.** After installation, run these commands in the same environment.
 
 ```bash
-python -m pip install .
 arnio --version
 arnio -v
 arnio --help

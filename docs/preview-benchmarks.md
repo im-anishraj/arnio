@@ -30,6 +30,24 @@ The 1,000-row case used slightly more memory in the updated preview. Setup domin
 - Inputs start in the native table type of each library. pandas uses Python-backed strings. There is no I/O, conversion benchmark, warm service, arbitrary Unicode workload or inference about production capacity. The updated preview reuses duplicate masks, tracks original positions with an index and limits Python key grouping to repeated identifiers.
 - A run with wider frames, null-heavy data, mixed object columns or many overlapping collisions may behave differently. Avoid universal speed claims. The preview retains the input and output and may require substantial memory. Measure representative data on the target machine.
 
+## Wide tables with missing values
+
+The benchmark also runs a separate 32-column workload. An ID column has
+one padded value in five. Each of 31 nullable integer columns has 50% missing
+values. Row labels repeat in pairs. The pipeline trims IDs, fills gaps in
+`m1` and removes only rows missing `m0`. At 100,000 input rows the expected
+outcome is 70,000 cell edits, 50,000 retained rows and no key collisions.
+A preview must require review and report every removal by original position.
+
+The three `wide-` measurements time pandas, Arnio cleaning and protected
+preview separately. Each result must match a reference constructed from
+the row numbers, including the missing values and dtypes. Applying the
+preview and comparing results happen after timing and peak memory sampling.
+These measurements use a different workload from the two-column runs above.
+
+The wide trial defaults to the largest requested size capped at 100,000
+rows. Adjust it with `--wide-rows` or use `--wide-rows 0` to skip it.
+
 ## Reproduce on Linux
 
 Use a fresh Python 3.13 environment from the root of this checkout. For matching dependency versions use Python 3.13.18.
@@ -50,6 +68,6 @@ Omit `--reference` to measure only the current checkout and cleaning alternative
 | Clean a table with known rules | Use [pandas duplicate masks](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.duplicated.html) for a pandas workflow or [Polars unique](https://docs.pola.rs/api/python/stable/reference/dataframe/api/polars.DataFrame.unique.html) when already using Polars. |
 | Validate a contract | [Pandera schemas](https://pandera.readthedocs.io/en/stable/dataframe_schemas.html) cover column and multi-column uniqueness. [Lazy validation](https://pandera.readthedocs.io/en/stable/lazy_validation.html) collects failure cases. We did not time schema validation. |
 | Inspect one identifier before editing | Use `ar.preview_keys` in Arnio 2.1.0 to identify the first operation that combines previously distinct text IDs. |
-| Review multiple cleaning steps and locate affected original rows | Try the development [cleaning preview](cleaning-preview.md) when tracking transformations is worth the extra time and memory. |
+| Review multiple cleaning steps and locate affected original rows | Try the [cleaning preview](cleaning-preview.md) when tracking transformations is worth the extra time and memory. |
 
 The comparison covers these specific operations. It establishes no claim of feature exclusivity.
