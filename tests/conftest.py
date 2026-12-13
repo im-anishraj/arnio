@@ -1,87 +1,48 @@
-"""
-Test fixtures for arnio.
-"""
+"""Shared fixtures for arnio tests."""
 
+from __future__ import annotations
+
+import pandas as pd
 import pytest
 
 
 @pytest.fixture
-def sample_csv(tmp_path):
-    """Create a basic CSV file for testing."""
-    csv_content = "name,age,email,active\nAlice,30,alice@test.com,true\nBob,25,bob@test.com,false\nCharlie,35,charlie@test.com,true\n"
-    path = tmp_path / "sample.csv"
-    path.write_text(csv_content)
-    return str(path)
+def sample_df() -> pd.DataFrame:
+    """A small DataFrame with mixed types for testing."""
+    return pd.DataFrame({
+        "name": ["Alice", "Bob", "Charlie", None],
+        "age": [25, 30, 35, None],
+        "email": ["alice@example.com", "bob@example.com", "invalid", None],
+        "score": [95.5, 87.3, 76.1, None],
+        "active": [True, False, True, None],
+    })
 
 
 @pytest.fixture
-def csv_with_nulls(tmp_path):
-    """CSV with empty/null values."""
-    csv_content = "name,age,score\nAlice,30,95.5\n,25,\nCharlie,,88.0\nDiana,28,92.3\n"
-    path = tmp_path / "nulls.csv"
-    path.write_text(csv_content)
-    return str(path)
+def clean_df() -> pd.DataFrame:
+    """A clean DataFrame with no quality issues."""
+    return pd.DataFrame({
+        "id": [1, 2, 3],
+        "name": ["Alice", "Bob", "Charlie"],
+        "email": ["alice@test.com", "bob@test.com", "charlie@test.com"],
+    })
 
 
 @pytest.fixture
-def csv_with_duplicates(tmp_path):
-    """CSV with duplicate rows."""
-    csv_content = "name,age\nAlice,30\nBob,25\nAlice,30\nCharlie,35\nBob,25\n"
-    path = tmp_path / "dupes.csv"
-    path.write_text(csv_content)
-    return str(path)
+def messy_df() -> pd.DataFrame:
+    """A messy DataFrame for testing cleaning operations."""
+    return pd.DataFrame({
+        "Name ": ["  Alice  ", "bob", "CHARLIE", "  Alice  "],
+        "Age": [25, None, 35, 25],
+        "Email Address": ["alice@test.com", "N/A", "bad-email", "alice@test.com"],
+    })
 
 
 @pytest.fixture
-def csv_with_whitespace(tmp_path):
-    """CSV with whitespace in values."""
-    csv_content = (
-        "name,city\n  Alice  , New York  \n Bob ,  London\n  Charlie ,Tokyo  \n"
-    )
-    path = tmp_path / "whitespace.csv"
-    path.write_text(csv_content)
-    return str(path)
-
-
-@pytest.fixture
-def csv_no_header(tmp_path):
-    """CSV without header."""
-    csv_content = "Alice,30,alice@test.com\nBob,25,bob@test.com\n"
-    path = tmp_path / "noheader.csv"
-    path.write_text(csv_content)
-    return str(path)
-
-
-@pytest.fixture
-def csv_with_duplicate_columns(tmp_path):
-    """CSV with duplicate column names."""
-    csv_content = "col,col,age\n1,2,3\n4,5,6\n"
-    path = tmp_path / "duplicate_cols.csv"
-    path.write_text(csv_content)
-    return str(path)
-
-
-@pytest.fixture
-def large_csv(tmp_path):
-    """Generate a larger CSV for performance sanity checks."""
-    lines = ["id,value,label"]
-    for i in range(1000):
-        lines.append(f"{i},{i * 1.5},item_{i}")
-    path = tmp_path / "large.csv"
-    path.write_text("\n".join(lines))
-    return str(path)
-
-
-@pytest.fixture
-def unicode_csv():
-    """CSV content for Unicode file path testing."""
-    return "name,value\nAlice,1\nBob,2\n"
-
-
-@pytest.fixture
-def csv_with_empty_columns(tmp_path):
-    """CSV with some columns that are completely empty."""
-    csv_content = "name,age,empty_num,empty_text\nAlice,30,,\nBob,25,,\nCharlie,35,,\n"
-    path = tmp_path / "empty_columns.csv"
-    path.write_text(csv_content)
-    return str(path)
+def sample_dicts() -> list[dict]:
+    """A list of dicts for testing the dict adapter."""
+    return [
+        {"name": "Alice", "age": 25},
+        {"name": "Bob", "age": 30},
+        {"name": "Charlie", "age": 35},
+    ]

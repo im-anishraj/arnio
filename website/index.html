@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Arnio — Production Data Preparation for Python</title>
-  <meta name="description" content="Arnio is a C++ accelerated Python library for CSV parsing, data cleaning, quality profiling, schema validation, and pandas/Arrow/DuckDB workflows.">
+  <title>Arnio — Data quality checks for pandas</title>
+  <meta name="description" content="Validate, profile and clean pandas data with Arnio. Preview changes to identifiers before applying them.">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="css/variables.css?v=20260618-7">
   <link rel="stylesheet" href="css/base.css?v=20260618-7">
@@ -15,12 +15,12 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://arniolib.vercel.app/">
   <link rel="canonical" href="https://arniolib.vercel.app/">
-  <meta property="og:title" content="Arnio — Production Data Preparation for Python">
-  <meta property="og:description" content="Arnio combines a native C++ CSV engine with Python APIs for cleaning, quality profiling, and schema validation.">
+  <meta property="og:title" content="Arnio — Data quality checks for pandas">
+  <meta property="og:description" content="Validate, profile and clean pandas data with Arnio. Preview changes to identifiers before applying them.">
   <meta property="og:image" content="https://arniolib.vercel.app/arnio-social-card.svg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Arnio — Production Data Preparation for Python">
-  <meta name="twitter:description" content="Arnio combines a native C++ CSV engine with Python APIs for cleaning, quality profiling, and schema validation.">
+  <meta name="twitter:title" content="Arnio — Data quality checks for pandas">
+  <meta name="twitter:description" content="Validate, profile and clean pandas data with Arnio. Preview changes to identifiers before applying them.">
   <meta name="twitter:image" content="https://arniolib.vercel.app/arnio-social-card.svg">
 </head>
 <body>
@@ -55,15 +55,15 @@
     <section class="hero">
       <div class="container">
         <img src="arnio-icon.svg" alt="" width="92" height="92">
-        <h1>Production data preparation before pandas does the analysis</h1>
-        <p class="hero-subtitle">Arnio combines a native C++ CSV engine with Python APIs for cleaning, quality profiling, schema validation, and data-stack interop.</p>
+        <h1>Catch data errors before they reach your analysis</h1>
+        <p class="hero-subtitle">Check a pandas DataFrame against your rules, find the rows that failed, and see what cleaning would change.</p>
         <div class="hero-actions">
-          <a href="docs.html" class="btn btn-secondary btn-lg">Read the docs</a>
-          <a href="api.html" class="btn btn-secondary btn-lg">View API</a>
-          <a href="https://pypi.org/project/arnio/" class="btn btn-secondary btn-lg" target="_blank" rel="noopener">PyPI v1.20.0</a>
+          <a href="docs.html#quickstart" class="btn btn-primary btn-lg">Try the quick start</a>
+          <a href="api.html" class="btn btn-secondary btn-lg">Explore the API</a>
+          <a href="https://pypi.org/project/arnio/" class="btn btn-secondary btn-lg" target="_blank" rel="noopener">PyPI v2.0.0</a>
         </div>
-        <div class="hero-install" data-cmd="pip install arnio" role="button" tabindex="0" aria-label="Copy install command">
-          <span class="dollar">$</span><span>pip install arnio</span><span class="copy-hint">click to copy</span>
+        <div class="hero-install" data-cmd="python -m pip install arnio" role="button" tabindex="0" aria-label="Copy install command">
+          <span class="dollar">$</span><span>python -m pip install arnio</span><span class="copy-hint">click to copy</span>
         </div>
         <div class="hero-badges">
           <a href="https://pypi.org/project/arnio/" target="_blank" rel="noopener"><img src="https://img.shields.io/pypi/v/arnio?style=flat-square&logo=pypi&logoColor=white&color=0969da" alt="PyPI version" height="22"></a>
@@ -76,118 +76,62 @@
     <section class="section">
       <div class="container">
         <div class="release-strip">
-          <div><span class="release-kicker">Latest release</span><span class="release-value">v1.20.0</span></div>
-          <div><span class="release-kicker">Runtime</span><span class="release-value">Python 3.9+</span></div>
-          <div><span class="release-kicker">Core</span><span class="release-value">C++ + pybind11</span></div>
-          <div><span class="release-kicker">Current main</span><span class="release-value">Unreleased updates</span></div>
+          <div><span class="release-kicker">Available on PyPI</span><span class="release-value">2.0.0</span></div>
+          <div><span class="release-kicker">Python</span><span class="release-value">3.10+</span></div>
+          <div><span class="release-kicker">DataFrames</span><span class="release-value">pandas 1.5+</span></div>
+          <div><span class="release-kicker">Source preview</span><span class="release-value"><a href="docs.html#keys">Key collisions</a></span></div>
         </div>
-        <h2>What Arnio ships today</h2>
-        <p class="section-lede">The website now reflects the release train through v1.20.0 and the merged work currently on main after that release.</p>
-        <div class="feature-list">
-          <article class="card">
-            <h3>Hardened CSV I/O</h3>
-            <p>Read whole files or chunks with delimiter sniffing, explicit dtypes, decimal separators, encoding error policy, skip rows, and configurable bad-line handling.</p>
-          </article>
-          <article class="card">
-            <h3>Quality reports</h3>
-            <p>Profile nulls, duplicates, uniqueness, string cleanliness, high-cardinality columns, near-constant columns, quality score, drift, and CI quality gates.</p>
-          </article>
-          <article class="card">
-            <h3>Schema contracts</h3>
-            <p>Validate types, ranges, regexes, emails, URLs, dates, datetimes, country and currency codes, custom validators, and row-level failures with max-error limits.</p>
-          </article>
-          <article class="card">
-            <h3>Interop built in</h3>
-            <p>Move between ArFrame, pandas, Arrow, DuckDB, JSONL, CSV, and Parquet without scattering glue code across notebooks and pipelines.</p>
-          </article>
-        </div>
+        <h2>Check an order before accepting it</h2>
+        <p class="section-lede">A negative quantity can pass a type check and still change your sales totals. Set a minimum and inspect the result before writing the batch.</p>
+        <div class="code-block">
+            <div class="code-block-header">Python</div>
+            <pre><code class="language-python" data-example="published-validate">import arnio as ar
+import pandas as pd
+
+orders = pd.DataFrame({"quantity": [2, -1, 4]})
+schema = ar.Schema({"quantity": ar.Int(min=1)})
+result = ar.validate(orders, schema)
+print(result.passed)  # False
+print(result.issues)  # The second order has a negative quantity.</code></pre>
+          </div>
       </div>
     </section>
-
     <section class="workflow-section">
       <div class="container">
-        <h2 class="text-center" style="border-bottom:none;">A current Arnio workflow</h2>
+        <h2>Will two customer IDs become one?</h2>
+        <p class="section-lede"><strong>Development preview.</strong> Trimming and lowercasing turn “ AC7” and “ac7” into the same ID. Arnio identifies the step that caused the collision and separates it from the two existing B2 records. <a href="docs.html#keys">Install the preview from source</a> to try it.</p>
         <div class="code-block">
-          <div class="code-block-header">Python</div>
-          <pre><code class="language-python">import arnio as ar
+            <div class="code-block-header">Python</div>
+            <pre><code class="language-python" data-example="development-keys">import arnio as ar
+import pandas as pd
 
-frame = ar.read_csv(
-    "sales.csv",
-    dtype={"id": "string"},
-)
+customers = pd.DataFrame({"id": [" AC7", "ac7", "B2", "B2"]})
+plan = ar.preview_keys(customers, key="id", steps=["strip", "lower"])
+print(plan.existing_duplicates)  # ((2, 3),)
+print(plan.collisions)  # Step 2 merges positions 0 and 1.
 
-report = ar.profile(frame)
-clean, explanation = ar.auto_clean(frame, mode="safe", explain=True)
-
-schema = ar.Schema({
-    "id": ar.String(nullable=False, unique=True),
-    "email": ar.Email(nullable=True),
-    "homepage": ar.URL(allowed_schemes=["https"]),
-})
-
-result = ar.validate(clean, schema, max_errors=100)
-table = ar.to_arrow(clean)
-ar.write_parquet(clean, "sales.parquet", compression="zstd")</code></pre>
-        </div>
+if plan.blocked:
+    print(plan.summary())
+else:
+    cleaned = plan.apply(customers)</code></pre>
+          </div>
       </div>
     </section>
-
     <section class="section">
       <div class="container">
-        <h2>Current main / unreleased</h2>
-        <p class="section-lede">These changes are already merged after v1.20.0 and should be treated as upcoming release notes.</p>
-        <div class="grid grid-3">
-          <div class="card home-card"><h3>Frame ergonomics</h3><p><code>ArFrame.__getitem__</code> column selection, <code>ArFrame.drop_columns</code>, and stronger tuple-key replacement handling.</p></div>
-          <div class="card home-card"><h3>Quality exports</h3><p><code>profile(exclude_columns=...)</code>, <code>DataQualityReport.to_dict(exclude_columns=...)</code>, and <code>DataQualityReport.to_json()</code>.</p></div>
-          <div class="card home-card"><h3>Docs and CI polish</h3><p>Benchmark regression smoke checks, duplicate-header hardening, and extra dry-run coverage for the pandas accessor.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section comparison-section">
-      <div class="container">
-        <h2>The Problem Arnio Solves</h2>
-        <p class="section-lede">Stop writing brittle pandas glue code. Arnio handles the messy parts.</p>
-        <div class="comparison-grid">
-          <div class="comparison-card comparison-old">
-            <div class="comparison-label">❌ The Old Way (Pandas)</div>
-            <ul>
-              <li>Manual null handling scattered across notebooks</li>
-              <li>No schema validation before processing</li>
-              <li>Silent type coercion bugs in production</li>
-              <li>CSV encoding errors crash pipelines</li>
-            </ul>
-          </div>
-          <div class="comparison-card comparison-new">
-            <div class="comparison-label">⚡ The Arnio Way</div>
-            <ul>
-              <li>Auto-clean with <code>ar.auto_clean()</code> in one line</li>
-              <li>Schema contracts catch bad data early</li>
-              <li>Quality reports surface issues before they bite</li>
-              <li>Hardened CSV engine handles encoding gracefully</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="quick-links">
-      <div class="container">
-        <h2>Explore Arnio</h2>
-        <div class="grid grid-4">
-          <a href="docs.html" class="quick-link-card"><div><h4 class="card-title">Documentation</h4><p class="card-desc">Install, read, clean, validate, export, and integrate.</p></div></a>
-          <a href="api.html" class="quick-link-card"><div><h4 class="card-title">API Reference</h4><p class="card-desc">Current public functions, classes, and options.</p></div></a>
-          <a href="benchmarks.html" class="quick-link-card"><div><h4 class="card-title">Benchmarks</h4><p class="card-desc">Reproducible benchmark commands and CI checks.</p></div></a>
-          <a href="changelog.html" class="quick-link-card"><div><h4 class="card-title">Changelog</h4><p class="card-desc">v1.20.0 plus current-main changes.</p></div></a>
+        <h2>Work with the data you already have</h2>
+        <div class="feature-list">
+          <article class="card"><h3><a href="api.html#schema">Define a schema</a></h3><p>Set limits, check email addresses and flag missing fields.</p></article>
+          <article class="card"><h3><a href="docs.html#clean">Review cleaning steps</a></h3><p>Run changes in order and check the resulting rows.</p></article>
+          <article class="card"><h3><a href="docs.html#migration">Move from V1</a></h3><p>Map your CSV and ArFrame workflow to pandas and Arnio V2.</p></article>
         </div>
       </div>
     </section>
   </main>
-
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
-        <div class="footer-brand"><img src="arnio-logo.svg" alt="Arnio" height="32" loading="lazy" decoding="async"><p>C++ accelerated data preparation for pandas and the Python data stack.</p></div>
+        <div class="footer-brand"><img src="arnio-logo.svg" alt="Arnio" height="32" loading="lazy" decoding="async"><p>Data quality checks for pandas, from import to analysis.</p></div>
         <div><h4 class="footer-heading">Project</h4><ul class="footer-links"><li><a href="docs.html">Docs</a></li><li><a href="api.html">API</a></li><li><a href="about.html">About</a></li><li><a href="changelog.html">Changelog</a></li></ul></div>
         <div><h4 class="footer-heading">Engineering</h4><ul class="footer-links"><li><a href="architecture.html">Architecture</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="roadmap.html">Roadmap</a></li></ul></div>
         <div><h4 class="footer-heading">Community</h4><ul class="footer-links"><li><a href="contributing.html">Contributing</a></li><li><a href="community.html">Community</a></li>
@@ -205,7 +149,7 @@ ar.write_parquet(clean, "sales.parquet", compression="zstd")</code></pre>
             </a>
           </li></ul></div>
       </div>
-      <div class="footer-bottom"><span>© 2026 Anish Raj. MIT License.</span><span>Latest release: v1.20.0</span></div>
+      <div class="footer-bottom"><span>© 2026 Anish Raj. MIT License.</span><span><a href="docs.html#migration">Migrating from V1</a></span></div>
     </div>
   </footer>
   <script src="js/main.js" defer></script>

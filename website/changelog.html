@@ -4,129 +4,85 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Changelog — Arnio</title>
-  <meta name="description" content="Arnio changelog covering current main, v1.20.0, v1.19.0, v1.18.0, v1.17.1, and v1.17.0.">
+  <meta name="description" content="Check which features are published and what changes when you install the development branch.">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="css/variables.css?v=20260522">
-  <link rel="stylesheet" href="css/base.css?v=20260522">
-  <link rel="stylesheet" href="css/layout.css?v=20260522">
-  <link rel="stylesheet" href="css/components.css?v=20260522">
-  <link rel="stylesheet" href="css/pages.css?v=20260522">
+  <link rel="stylesheet" href="css/variables.css?v=20260618-7">
+  <link rel="stylesheet" href="css/base.css?v=20260618-7">
+  <link rel="stylesheet" href="css/layout.css?v=20260618-7">
+  <link rel="stylesheet" href="css/components.css?v=20260618-7">
+  <link rel="stylesheet" href="css/pages.css?v=20260618-7">
   <script src="js/theme.js"></script>
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://arniolib.vercel.app/changelog.html">
   <link rel="canonical" href="https://arniolib.vercel.app/changelog.html">
-  <meta property="og:title" content="Arnio — Production Data Preparation for Python">
-  <meta property="og:description" content="Arnio combines a native C++ CSV engine with Python APIs for cleaning, quality profiling, and schema validation.">
+  <meta property="og:title" content="Changelog — Arnio">
+  <meta property="og:description" content="Check which features are published and what changes when you install the development branch.">
   <meta property="og:image" content="https://arniolib.vercel.app/arnio-social-card.svg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Arnio — Production Data Preparation for Python">
-  <meta name="twitter:description" content="Arnio combines a native C++ CSV engine with Python APIs for cleaning, quality profiling, and schema validation.">
+  <meta name="twitter:title" content="Changelog — Arnio">
+  <meta name="twitter:description" content="Check which features are published and what changes when you install the development branch.">
   <meta name="twitter:image" content="https://arniolib.vercel.app/arnio-social-card.svg">
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to content</a>
-  <nav class="top-nav" aria-label="Main navigation"><div class="container container--wide"><a href="index.html" class="nav-brand" aria-label="Arnio home"><img src="arnio-logo.svg" alt="Arnio" height="32"></a><ul class="nav-links"><li><a href="docs.html">Docs</a></li><li><a href="api.html">API</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="contributing.html">Contributing</a></li><li><a href="architecture.html">Architecture</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="community.html">Community</a></li><li><a href="changelog.html">Changelog</a></li></ul><div class="nav-actions"><a href="https://discord.gg/xsEw7r78M" class="nav-discord" target="_blank" rel="noopener" aria-label="Join Discord">Discord</a><a href="https://github.com/im-anishraj/arnio" class="nav-github" target="_blank" rel="noopener" aria-label="View on GitHub">GitHub</a><button class="theme-toggle" aria-label="Toggle theme">Theme</button><button class="nav-hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-navigation">☰</button></div></div></nav>
-  <div id="mobile-navigation" class="mobile-menu" role="navigation" aria-label="Mobile navigation"><a href="index.html">Home</a><a href="docs.html">Documentation</a><a href="api.html">API Reference</a><a href="benchmarks.html">Benchmarks</a><a href="contributing.html">Contributing</a><a href="architecture.html">Architecture</a><a href="roadmap.html">Roadmap</a><a href="community.html">Community</a><a href="https://discord.gg/xsEw7r78M" target="_blank" rel="noopener">Discord</a><a href="changelog.html">Changelog</a></div>
+  <nav class="top-nav" aria-label="Main navigation">
+    <div class="container container--wide">
+      <a href="index.html" class="nav-brand" aria-label="Arnio home"><img src="arnio-logo.svg" alt="Arnio" height="32"></a>
+      <ul class="nav-links">
+        <li><a href="docs.html">Docs</a></li>
+        <li><a href="api.html">API</a></li>
+        <li><a href="benchmarks.html">Benchmarks</a></li>
+        <li><a href="contributing.html">Contributing</a></li>
+        <li><a href="architecture.html">Architecture</a></li>
+        <li><a href="roadmap.html">Roadmap</a></li>
+        <li><a href="community.html">Community</a></li>
+        <li><a href="changelog.html">Changelog</a></li>
+        <li><a href="about.html">About Us</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="https://discord.gg/xsEw7r78M" class="nav-discord" target="_blank" rel="noopener" aria-label="Join Discord">Discord</a>
+        <a href="https://github.com/im-anishraj/arnio" class="nav-github" target="_blank" rel="noopener" aria-label="View on GitHub">GitHub</a>
+        <button class="theme-toggle" aria-label="Toggle theme">Theme</button>
+        <button class="nav-hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-navigation">☰</button>
+      </div>
+    </div>
+  </nav>
+  <div id="mobile-navigation" class="mobile-menu" role="navigation" aria-label="Mobile navigation">
+    <a href="index.html">Home</a><a href="docs.html">Documentation</a><a href="api.html">API Reference</a><a href="benchmarks.html">Benchmarks</a><a href="contributing.html">Contributing</a><a href="architecture.html">Architecture</a><a href="roadmap.html">Roadmap</a><a href="community.html">Community</a><a href="https://discord.gg/xsEw7r78M" target="_blank" rel="noopener">Discord</a><a href="changelog.html">Changelog</a>
+  </div>
 
-  <header class="page-hero"><div class="container"><h1>Changelog</h1><p>Latest published release: v1.20.0. Current main also contains unreleased documentation, quality, frame, and benchmark updates.</p></div></header>
-
-  <main id="main-content" class="main-content">
+  <header class="page-hero">
     <div class="container">
-      <article class="changelog-entry">
-        <div class="changelog-entry-header"><span class="changelog-entry-version">Current main</span><span class="badge badge-warning">Unreleased</span><span class="changelog-entry-date">after v1.20.0</span></div>
-        <div class="changelog-entry-body">
-          <h2 class="changelog-section-heading">Added</h2>
-          <ul>
-            <li><code>DataQualityReport.to_json()</code> for JSON report export.</li>
-            <li><code>profile(exclude_columns=...)</code> and <code>DataQualityReport.to_dict(exclude_columns=...)</code> for privacy-aware quality exports.</li>
-            <li><code>ArFrame.__getitem__</code> column selection and <code>ArFrame.drop_columns</code>.</li>
-            <li>Lightweight benchmark regression checks and dry-run coverage for the pandas accessor.</li>
-          </ul>
-          <h2 class="changelog-section-heading">Fixed</h2>
-          <ul>
-            <li>Reject headers that differ only by whitespace.</li>
-            <li>Safely handle tuple mapping keys in <code>replace_values</code>.</li>
-          </ul>
+      <h1>Changelog</h1>
+      <p>Check which features are published and what changes when you install the development branch.</p>
+    </div>
+  </header>
+  <main id="main-content" class="main-content">
+    <div class="container docs-layout">
+      <aside class="docs-sidebar">
+        <div class="sidebar-nav-group">
+          <div class="sidebar-nav-title">On this page</div>
+          <a href="#next" class="sidebar-nav-link">Development preview</a>
+          <a href="#v2" class="sidebar-nav-link">Version 2.0.0</a>
+          <a href="#v1" class="sidebar-nav-link">Version 1.x</a>
         </div>
-      </article>
+      </aside>
+      <article class="docs-content">
+        <h2 id="next">Development preview</h2>
+        <p>Preview key collisions before applying edits. Validation now handles row positions, issue limits and numeric constraints more consistently. See the <a href="https://github.com/im-anishraj/arnio/blob/main/README.md#development-branch-compatibility-notes">compatibility notes</a> for details.</p>
 
-      <article class="changelog-entry">
-        <div class="changelog-entry-header"><span class="changelog-entry-version">v1.20.0</span><span class="badge badge-success">Latest release</span><span class="changelog-entry-date">2026-06-30</span></div>
-        <div class="changelog-entry-body">
-          <h3>Highlights</h3>
-          <ul>
-            <li>Added compressed CSV, chunked JSONL, richer schema and quality drift APIs, and additional cleaning helpers.</li>
-            <li>Expanded website, docs search, benchmark, release, and integration coverage for the current release line.</li>
-          </ul>
-        </div>
-      </article>
+        <h2 id="v2">Version 2.0.0</h2>
+        <p>Arnio moved to pure Python and the pandas DataFrame API. Use a schema for validation, profile the input and choose cleaning steps explicitly. <a href="https://pypi.org/project/arnio/2.0.0/">View the release</a>.</p>
 
-      <article class="changelog-entry">
-        <div class="changelog-entry-header"><span class="changelog-entry-version">v1.19.0</span><span class="badge badge-success">Released</span><span class="changelog-entry-date">2026-05-28</span></div>
-        <div class="changelog-entry-body">
-          <h2 class="changelog-section-heading">Documentation</h2>
-          <ul>
-            <li>Updated website latest-release references from v1.18.0 to v1.19.0 across all pages.</li>
-          </ul>
-        </div>
+        <h2 id="v1">Version 1.x</h2>
+        <p>The <a href="https://github.com/im-anishraj/arnio/blob/legacy/native-v1/CHANGELOG.md">native release history</a> is preserved with the original source. Use the <a href="docs.html#migration">migration guide</a> when updating.</p>
       </article>
-
-      <article class="changelog-entry">
-        <div class="changelog-entry-header"><span class="changelog-entry-version">v1.18.0</span><span class="badge badge-success">Released</span><span class="changelog-entry-date">2026-05-22</span></div>
-        <div class="changelog-entry-body">
-          <h2 class="changelog-section-heading">Features</h2>
-          <ul>
-            <li>Added Arrow export API with <code>ar.to_arrow(frame)</code> and bool dtype detection.</li>
-            <li>Added <code>max_errors</code> support to <code>Schema.validate()</code> and <code>ar.validate()</code>.</li>
-          </ul>
-          <h2 class="changelog-section-heading">Bug fixes</h2>
-          <ul>
-            <li>Improved cleaning mapping validation errors by including the received type.</li>
-          </ul>
-        </div>
-      </article>
-
-      <article class="changelog-entry">
-        <div class="changelog-entry-header"><span class="changelog-entry-version">v1.17.1</span><span class="badge badge-success">Released</span><span class="changelog-entry-date">2026-05-22</span></div>
-        <div class="changelog-entry-body">
-          <h2 class="changelog-section-heading">Documentation</h2>
-          <ul>
-            <li>Clarified that chunked schema validation is not a separate streaming schema-validation contract.</li>
-          </ul>
-        </div>
-      </article>
-
-      <article class="changelog-entry">
-        <div class="changelog-entry-header"><span class="changelog-entry-version">v1.17.0</span><span class="badge badge-success">Released</span><span class="changelog-entry-date">2026-05-22</span></div>
-        <div class="changelog-entry-body">
-          <h2 class="changelog-section-heading">Features</h2>
-          <ul>
-            <li>Added URL <code>allowed_schemes</code>, <code>ArFrame.from_records</code>, <code>ArFrame.schema_summary</code>, schema YAML export, and <code>ArFrame.describe</code>.</li>
-            <li>Added configurable bad-line handling, CSV dtype support, skip rows, encoding error handling, decimal separators, and DuckDB registration.</li>
-            <li>Added <code>write_parquet</code>, <code>to_dict</code>, <code>drop_empty_columns</code>, <code>winsorize_outliers</code>, <code>select_columns</code>, near-constant warnings, and high-cardinality quality warnings.</li>
-            <li>Added pipeline context and verbose diagnostics, plus Python interface and extension stub updates.</li>
-          </ul>
-          <h2 class="changelog-section-heading">Bug fixes</h2>
-          <ul>
-            <li>Hardened CSV parsing, malformed rows, permission messages, Unicode paths, duplicate headers, extra fields, and unterminated quoted-field diagnostics.</li>
-            <li>Fixed zero-column row-count preservation, duplicate add-column guards, drop-duplicates row-key collisions, JSONL <code>nrows</code>, Windows clean target, and safer cleaning validation paths.</li>
-          </ul>
-          <h2 class="changelog-section-heading">Performance and docs</h2>
-          <ul>
-            <li>Optimized CSV parser allocation paths, integer parsing, string mutation paths, and unmodified-column moves.</li>
-            <li>Added sparse-null benchmarks, optimized theme logos, schema validation tutorial docs, and Windows build troubleshooting.</li>
-          </ul>
-        </div>
-      </article>
-
-      <p>Older release details remain available in the repository <a href="https://github.com/im-anishraj/arnio/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG.md</a> and GitHub releases.</p>
     </div>
   </main>
-
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
-        <div class="footer-brand"><img src="arnio-logo.svg" alt="Arnio" height="32"><p>C++ accelerated data preparation for pandas and the Python data stack.</p></div>
+        <div class="footer-brand"><img src="arnio-logo.svg" alt="Arnio" height="32" loading="lazy" decoding="async"><p>Data quality checks for pandas, from import to analysis.</p></div>
         <div><h4 class="footer-heading">Project</h4><ul class="footer-links"><li><a href="docs.html">Docs</a></li><li><a href="api.html">API</a></li><li><a href="about.html">About</a></li><li><a href="changelog.html">Changelog</a></li></ul></div>
         <div><h4 class="footer-heading">Engineering</h4><ul class="footer-links"><li><a href="architecture.html">Architecture</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="roadmap.html">Roadmap</a></li></ul></div>
         <div><h4 class="footer-heading">Community</h4><ul class="footer-links"><li><a href="contributing.html">Contributing</a></li><li><a href="community.html">Community</a></li>
@@ -144,10 +100,11 @@
             </a>
           </li></ul></div>
       </div>
-      <div class="footer-bottom"><span>© 2026 Anish Raj. MIT License.</span><span>Latest release: v1.20.0</span></div>
+      <div class="footer-bottom"><span>© 2026 Anish Raj. MIT License.</span><span><a href="docs.html#migration">Migrating from V1</a></span></div>
     </div>
   </footer>
-  <script src="js/main.js"></script>
+  <script src="js/main.js" defer></script>
+  <script src="js/code.js" defer></script>
   <script src="js/page-transition.js"></script>
 </body>
 </html>

@@ -1,169 +1,76 @@
-name: Build & Publish Wheels
+name: Build and publish a tagged Arnio release
 
-# This workflow builds distributions AND publishes them to PyPI. To prevent
-# publishing untagged or arbitrary commits, every entrypoint must supply an
-# explicit release tag that matches the project's vX.Y.Z convention:
-#   * release-please calls this workflow (workflow_call) with the tag it created.
-#   * A maintainer running it manually (workflow_dispatch) must enter that tag.
-# The `validate_tag` job does more than format-check the input: it verifies the
-# value resolves specifically to an existing Git tag (refs/tags/<tag>), rejecting
-# a branch or other ref that merely looks like a tag, and freezes it to the
-# immutable commit SHA. Every downstream job then checks out that SHA, and the
-# `publish` job re-verifies HEAD before uploading.
-# For build-only verification without publishing, use release-dry-run.yml.
+on:
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: Existing stable release tag on main (vX.Y.Z)
+        required: true
+        type: string
+      publish:
+        description: Publish verified distributions to PyPI
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
-on:
-  workflow_call:
-    inputs:
-      tag_name:
-        description: "Release tag to build and publish (must match vX.Y.Z)"
-        required: true
-        type: string
-  workflow_dispatch:
-    inputs:
-      tag_name:
-        description: "Release tag to build and publish, e.g. v1.2.3 (must match vX.Y.Z)"
-        required: true
-        type: string
-
 jobs:
-  validate_tag:
-    name: Validate release tag
-    runs-on: ubuntu-latest
-    outputs:
-      tag_name: ${{ steps.check.outputs.tag_name }}
-      tag_sha: ${{ steps.check.outputs.tag_sha }}
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
         with:
-          # Need full history + tags so the tag can be resolved to a commit.
+          persist-credentials: false
           fetch-depth: 0
-          fetch-tags: true
-      - name: Verify release tag resolves to an existing Git tag
-        id: check
-        run: bash scripts/verify_release_tag.sh "${{ inputs.tag_name }}" >> "$GITHUB_OUTPUT"
-
-  build_sdist:
-    name: Build source distribution
-    needs: validate_tag
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
         with:
-          # Build the immutable commit the tag resolves to, never a mutable ref.
-          ref: ${{ needs.validate_tag.outputs.tag_sha }}
-      - name: Build sdist
-        run: pipx run build --sdist
-      - name: Verify sdist safety
-        run: |
-          SDIST=$(ls dist/*.tar.gz | head -n 1)
-          echo "Checking $SDIST for leaked environments..."
-          tar -tf "$SDIST" > sdist_contents.txt
-
-          if grep -E -q '/(\.venv|venv|\.tox|site-packages)/' sdist_contents.txt; then
-            echo "::error::SDIST contains excluded virtual environment files!"
-            grep -E '/(\.venv|venv|\.tox|site-packages)/' sdist_contents.txt
-            exit 1
-          fi
-          echo "SDIST is safe."
-      - name: Install package from sdist
-        run: pip install dist/*.tar.gz
-      - name: Smoke test import
-        run: |
-          python - <<'PY'
-          import os
-          import subprocess
-          import sys
-          import tempfile
-
-          with tempfile.TemporaryDirectory() as tmp:
-              subprocess.run(
-                  [sys.executable, "-c", "import arnio"],
-                  cwd=tmp,
-                  check=True,
-                  env={**os.environ, "PYTHONPATH": ""},
-              )
-          PY
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: sdist
-          path: dist/*.tar.gz
-          retention-days: 7
-
-  build_wheels:
-    name: Build wheels (${{ matrix.os }})
-    needs: validate_tag
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-
-    steps:
-      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
-        with:
-          # Build the immutable commit the tag resolves to, never a mutable ref.
-          ref: ${{ needs.validate_tag.outputs.tag_sha }}
-
-      - name: Build wheels
-        uses: pypa/cibuildwheel@8d2b08b68458a16aeb24b64e68a09ab1c8e82084 # v3.4.1
+          python-version: "3.13"
+      - name: Verify tag, main commit and package version before building
         env:
-          CIBW_ARCHS_MACOS: "x86_64 arm64"
-          CIBW_TEST_COMMAND: >-
-            python -c "import pathlib, sys, pytest; sys.path.append(str(pathlib.Path(r'{project}'))); raise SystemExit(pytest.main([str(pathlib.Path(r'{project}') / 'tests'), '-v', '--tb=short', '-x']))"
-
-      - name: Set up Python for wheel smoke test
-        uses: actions/setup-python@v5
+          TAG: ${{ inputs.tag_name }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v2\.[0-9]+\.[0-9]+$ ]]
+          bash scripts/verify_release_tag.sh "$TAG"
+          test "$(git rev-parse --verify "refs/tags/$TAG^{commit}")" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          version=$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
+          test "v$version" = "$TAG"
+      - name: Build the wheel from its source distribution and check package contents
+        run: |
+          python -m pip install build twine
+          python -m build
+          python tools/verify_distribution.py dist
+          python -m twine check --strict dist/*
+      - name: Test installed wheel outside checkout
+        working-directory: ${{ runner.temp }}
+        env:
+          TAG: ${{ inputs.tag_name }}
+        run: |
+          python -m pip install "$GITHUB_WORKSPACE"/dist/*.whl pytest PyYAML
+          python -m pip check
+          python -I -c 'import os, arnio; from importlib.metadata import version; assert arnio.__version__ == version("arnio") == os.environ["TAG"][1:]'
+          python -I -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests" -q
+          python -I "$GITHUB_WORKSPACE/examples/quickstart.py"
+          python -I "$GITHUB_WORKSPACE/examples/key_preview.py"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          python-version: "3.12"
-
-      - name: Smoke test wheel install
-        run: python tests/smoke_wheel_install.py --wheelhouse wheelhouse
-
-      - name: Upload wheels as artifacts
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: wheels-${{ matrix.os }}
-          path: ./wheelhouse/*.whl
-          retention-days: 7
+          name: distributions
+          path: dist/
+          if-no-files-found: error
 
   publish:
-    name: Publish to PyPI
-    needs: [validate_tag, build_wheels, build_sdist]
-    # Defence in depth: even though validate_tag fails the pipeline for a bad
-    # tag, only publish when a validated tag resolved to a commit SHA.
-    if: needs.validate_tag.outputs.tag_sha != ''
-    runs-on: ubuntu-latest
-    environment: pypi  # requires a "pypi" environment configured in repo settings
+    needs: build
+    if: inputs.publish && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: pypi
     permissions:
-      id-token: write  # required for trusted publishing
-
+      id-token: write
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
         with:
-          # Check out the exact verified commit so the final guard below can
-          # confirm we are publishing the intended release commit.
-          ref: ${{ needs.validate_tag.outputs.tag_sha }}
-      - name: Verify checked-out commit matches the validated release tag
-        env:
-          EXPECTED_SHA: ${{ needs.validate_tag.outputs.tag_sha }}
-        run: |
-          ACTUAL_SHA="$(git rev-parse HEAD)"
-          if [ "${EXPECTED_SHA}" != "${ACTUAL_SHA}" ]; then
-            echo "::error::Release commit mismatch: expected ${EXPECTED_SHA}, got ${ACTUAL_SHA}."
-            exit 1
-          fi
-          echo "Verified release commit: ${ACTUAL_SHA}"
-      - name: Download all artifacts
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          pattern: '*'
-          merge-multiple: true
+          name: distributions
           path: dist/
-
-      - name: Publish to PyPI
-        # Trusted Publishing uploads PEP 740/Sigstore attestations by default.
-        uses: pypa/gh-action-pypi-publish@cef221092ed1bacb1cc03d23a2d87d1d172e277b # release/v1
+      - uses: pypa/gh-action-pypi-publish@cef221092ed1bacb1cc03d23a2d87d1d172e277b

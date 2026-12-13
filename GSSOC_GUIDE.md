@@ -1,11 +1,11 @@
 # GSSoC 2026 Contributor Guide
 
-Arnio is a GSSoC 2026 project focused on fast, reliable data preparation before pandas. The best contributions improve correctness, usability, test coverage, performance, documentation, and contributor experience.
+Arnio is a GSSoC 2026 project focused on fast, reliable data preparation with pandas. The best contributions improve correctness, usability, test coverage, performance, documentation, and contributor experience.
 
 During the current stability phase, the best issues are the ones that make Arnio
-more trustworthy: install reliability, CSV correctness, safe cleaning behavior,
+more trustworthy: install reliability, DataFrame correctness, safe cleaning behavior,
 schema validation, tests, examples, and benchmark proof. Read
-[CORE_STABILITY_SPRINT.md](CORE_STABILITY_SPRINT.md) before proposing broad new
+[CONTRIBUTING.md](CONTRIBUTING.md) before proposing broad new
 features.
 
 ## Before You Start
@@ -26,7 +26,7 @@ features.
 ## GSSoC FAQ
 
 **How do I set up the project locally?**
-Clone the repo, install dev dependencies with `pip install -e ".[dev]"`, install pre-commit hooks, and run `pytest tests/ -v`. On Windows, install Visual Studio Build Tools with the "Desktop development with C++" workload first.
+Clone the repo, install dev dependencies with `pip install -e ".[dev]"`, and run `pytest tests/ -v`.
 
 **How does issue assignment work?**
 For GSSoC-scored work, maintainers expect contributors to comment with a short implementation approach and wait for assignment before starting.
@@ -44,7 +44,7 @@ Usually no. Keep one issue to one PR unless a maintainer explicitly asks otherwi
 Maintainers may ask for tests, doc updates, edge cases, or a narrower scope. Respond politely and clearly during review.
 
 **What testing or linting should I run before opening a PR?**
-Run tests before requesting review. A good local checklist is `pytest tests/ -v`, and if you are using the full contributor workflow, also run `make test` and `make lint`.
+Run tests before requesting review. A good local checklist is `pytest tests/ -v`, and if you are using the full contributor workflow, also run `ruff check arnio/ tests/` and `mypy arnio/ --ignore-missing-imports`.
 
 **What contribution etiquette should I follow?**
 Keep your PR focused, avoid editing unrelated files, and keep formatting-only changes separate from feature work.
@@ -81,7 +81,7 @@ and `type:*` labels such as `type:bug`, `type:feature`, `type:docs`,
 |:---|:---|:---|
 | Level 1 | Docs, examples, small tests, minor validations | 1-2 files, low risk |
 | Level 2 | New Python API behavior, broader tests, compatibility improvements | Focused feature or bug fix |
-| Level 3 | C++ parser/engine work, performance work, architecture-level behavior | Requires careful design and benchmarks |
+| Level 3 | Validation and cleaning engine work, performance work, architecture-level behavior | Requires careful design and benchmarks |
 
 ## Local Setup
 
@@ -89,11 +89,8 @@ and `type:*` labels such as `type:bug`, `type:feature`, `type:docs`,
 git clone https://github.com/im-anishraj/arnio.git
 cd arnio
 pip install -e ".[dev]"
-pre-commit install
 pytest tests/ -v
 ```
-
-On Windows, install Visual Studio Build Tools with the "Desktop development with C++" workload before building from source.
 
 ## What Maintainers Expect
 

@@ -1,0 +1,63 @@
+"""Exercise the static site in a real Chrome session with only loopback requests."""
+
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from shutil import which
+from threading import Thread
+
+from playwright.sync_api import expect, sync_playwright
+
+site = Path(__file__).resolve().parents[1] / "website"
+handler = partial(SimpleHTTPRequestHandler, directory=str(site))
+with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
+    Thread(target=server.serve_forever, daemon=True).start()
+    origin = f"http://127.0.0.1:{server.server_port}"
+    browser = pw.chromium.launch(executable_path=which("google-chrome") or which("chromium"))
+    page = browser.new_page(viewport={"width": 1600, "height": 960})
+    page.context.grant_permissions(["clipboard-read", "clipboard-write"], origin=origin)
+    page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(origin + "/") else r.abort())
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        for path in sorted(site.glob("*.html")):
+            page.goto(f"{origin}/{path.name}")
+            expect(page.locator("h1")).to_have_count(1)
+            expect(page.locator("main")).to_be_visible()
+
+        page.goto(origin + "/docs.html")
+        search = page.locator("#docs-search")
+        page.keyboard.press("Control+k")
+        expect(search).to_be_focused()
+        search.fill("preview_keys")
+        option = page.get_by_role("option").first
+        expect(option).to_have_attribute("href", "api.html#keys")
+        search.press("ArrowDown")
+        expect(option).to_have_attribute("aria-selected", "true")
+        search.press("Enter")
+        page.wait_for_url("**/api.html#keys", timeout=5000)
+        search.fill("Quick start")
+        search.press("ArrowUp")
+        search.press("Escape")
+        expect(search).to_have_attribute("aria-expanded", "false")
+        search.fill("Quick start")
+        page.get_by_role("option").first.click()
+        page.wait_for_url("**/docs.html#quickstart", timeout=5000)
+        snippet = page.locator('[data-example="published-validate"]')
+        snippet.locator("..").locator(".copy-btn").click(timeout=5000)
+        expect(snippet.locator("..").locator(".copy-btn")).to_have_text("Copied!")
+        copied = page.evaluate("navigator.clipboard.readText()")
+        assert copied == snippet.text_content()
+        assert 'orders = pd.DataFrame({"quantity": [2, -1, 4]})' in copied
+
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.goto(origin + "/index.html")
+        page.locator(".nav-hamburger").click(timeout=5000)
+        expect(page.locator("#mobile-navigation")).to_be_visible()
+        page.locator('#mobile-navigation a[href="docs.html"]').click(timeout=5000)
+        page.wait_for_url("**/docs.html", timeout=5000)
+        assert not errors, errors
+        print("All pages loaded. Search, links, clipboard and mobile navigation passed.")
+    finally:
+        browser.close()
+        server.shutdown()

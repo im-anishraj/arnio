@@ -16,9 +16,9 @@
 - [ ] CI / packaging
 
 ## Area
-- [ ] CSV parser / I/O
-- [ ] C++ cleaning engine
-- [ ] Python API / ArFrame
+- [ ] Data adapters
+- [ ] Cleaning and key previews
+- [ ] Python API
 - [ ] Pipeline / custom steps
 - [ ] Data quality / profiling
 - [ ] Schema validation
@@ -28,23 +28,17 @@
 
 ## Testing
 <!-- Paste commands you ran and summarize the result. -->
-- [ ] `make test` (or `python -m pytest tests -v --cov=arnio`)
-- [ ] `make lint` (or run separately):
-```bash
-  python scripts/check_docs_utf8.py
-  python -m black --check --diff .
-  python -m ruff check . --extend-exclude "*.ipynb"
-  python -m mypy --config-file mypy.ini
-  find cpp/ bindings/ -type f \( -name '*.cpp' -o -name '*.h' \) | xargs clang-format --dry-run --Werror
-  ```
-- [ ] optionally `python -m pytest tests -v --tb=short -x`
-- [ ] Other:
+- [ ] `python -m pytest tests/`
+- [ ] `ruff check arnio/ tests/`
+- [ ] `mypy arnio/ --ignore-missing-imports`
+- [ ] Website changes pass the checks in `website/README.md`
+- [ ] Other checks
 
 ## Screenshots / Media
 <!-- If this PR changes the UI, README visuals, or terminal output, add a screenshot or GIF. -->
 
 ## Performance Impact
-<!-- If this PR affects speed or memory, paste a snippet from `make benchmark` or other tools. -->
+<!-- If this PR affects speed or memory, paste a snippet from `python tools/benchmark_keys.py` or other tools. -->
 
 ## Contributor checklist
 - [ ] I read the contributing guide.

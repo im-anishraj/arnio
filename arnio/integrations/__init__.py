@@ -1,5 +1,10 @@
-"""Integration helpers for the Python data ecosystem."""
+"""arnio.integrations — Third-party integrations.
 
-from .pandas import ArnioPandasAccessor
+The pandas accessor is registered on import of the arnio package.
+"""
 
-__all__ = ["ArnioPandasAccessor"]
+from arnio.integrations._pandas_accessor import ArnioPandasAccessor
+
+__all__ = [
+    "ArnioPandasAccessor",
+]

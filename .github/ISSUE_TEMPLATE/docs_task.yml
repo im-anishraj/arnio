@@ -16,7 +16,7 @@ body:
     attributes:
       label: Target reader
       description: Who should this help?
-      placeholder: "New contributor, pandas user, C++ contributor, maintainer, package user, etc."
+      placeholder: "New contributor, pandas user, Python contributor, maintainer, package user, etc."
     validations:
       required: true
 

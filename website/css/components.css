@@ -1030,6 +1030,8 @@ pre:hover .copy-btn {
 }
 
 .search-result{
+  display:block;
+  color:var(--color-text);
   padding:10px 12px;
   cursor:pointer;
 }

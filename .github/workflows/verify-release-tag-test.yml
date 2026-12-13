@@ -1,17 +1,11 @@
-name: Verify Release Tag Guard
-
-# Lightweight validation for the release-tag guard used by build_wheels.yml.
-# Runs only when the guard logic or its tests change. Proves a real existing
-# tag is accepted while a missing tag, a branch with a tag-shaped name, and an
-# invalid format are rejected.
+name: Verify release controls
 
 on:
   pull_request:
-    branches: [ "main" ]
-    paths:
-      - "scripts/verify_release_tag.sh"
-      - "tests/test_verify_release_tag.sh"
-      - ".github/workflows/verify-release-tag-test.yml"
+    branches: [main, v2]
+  push:
+    branches: [main, "integration/**"]
+    paths: [".github/workflows/**", "scripts/verify_release_tag.sh", "tests/test_verify_release_tag.sh"]
   workflow_dispatch:
 
 permissions:
@@ -19,9 +13,13 @@ permissions:
 
 jobs:
   test-release-tag-guard:
-    name: Test release tag guard
-    runs-on: ubuntu-latest
+    name: Test release tag guard and workflow syntax
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v6
-      - name: Run release-tag guard tests
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          persist-credentials: false
+      - name: Run release tag guard tests
         run: bash tests/test_verify_release_tag.sh
+      - name: Check Actions expressions and workflow definitions
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7 -shellcheck="" -pyflakes=""
