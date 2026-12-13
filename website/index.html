@@ -60,7 +60,7 @@
         <div class="hero-actions">
           <a href="docs.html#quickstart" class="btn btn-primary btn-lg">Try the quick start</a>
           <a href="api.html" class="btn btn-secondary btn-lg">Explore the API</a>
-          <a href="https://pypi.org/project/arnio/" class="btn btn-secondary btn-lg" target="_blank" rel="noopener">PyPI v2.0.0</a>
+          <a href="https://pypi.org/project/arnio/" class="btn btn-secondary btn-lg" target="_blank" rel="noopener">View on PyPI</a>
         </div>
         <div class="hero-install" data-cmd="python -m pip install arnio" role="button" tabindex="0" aria-label="Copy install command">
           <span class="dollar">$</span><span>python -m pip install arnio</span><span class="copy-hint">click to copy</span>
@@ -76,10 +76,10 @@
     <section class="section">
       <div class="container">
         <div class="release-strip">
-          <div><span class="release-kicker">Available on PyPI</span><span class="release-value">2.0.0</span></div>
+          <div><span class="release-kicker">Core features</span><span class="release-value">2.0+</span></div>
           <div><span class="release-kicker">Python</span><span class="release-value">3.10+</span></div>
           <div><span class="release-kicker">DataFrames</span><span class="release-value">pandas 1.5+</span></div>
-          <div><span class="release-kicker">Source preview</span><span class="release-value"><a href="docs.html#keys">Key collisions</a></span></div>
+          <div><span class="release-kicker">New in 2.1</span><span class="release-value"><a href="docs.html#keys">Key collisions</a></span></div>
         </div>
         <h2>Check an order before accepting it</h2>
         <p class="section-lede">A negative quantity can pass a type check and still change your sales totals. Set a minimum and inspect the result before writing the batch.</p>
@@ -99,7 +99,7 @@ print(result.issues)  # The second order has a negative quantity.</code></pre>
     <section class="workflow-section">
       <div class="container">
         <h2>Will two customer IDs become one?</h2>
-        <p class="section-lede"><strong>Development preview.</strong> Trimming and lowercasing turn “ AC7” and “ac7” into the same ID. Arnio identifies the step that caused the collision and separates it from the two existing B2 records. <a href="docs.html#keys">Install the preview from source</a> to try it.</p>
+        <p class="section-lede"><strong>Requires Arnio 2.1+.</strong> Trimming and lowercasing turn “ AC7” and “ac7” into the same ID. Arnio identifies the step that caused the collision and separates it from the two existing B2 records. <a href="docs.html#keys">Check your version</a> to try it.</p>
         <div class="code-block">
             <div class="code-block-header">Python</div>
             <pre><code class="language-python" data-example="development-keys">import arnio as ar

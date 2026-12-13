@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/verify-published-v2.yml'
       - 'tools/verify_published_v2.py'
+      - 'tools/verify_publication.py'
 
 permissions:
   contents: read
@@ -29,6 +30,15 @@ jobs:
           python-version: "3.12"
       - name: Verify pinned downloads and compare every runtime file
         run: python -I tools/verify_published_v2.py reference "$RUNNER_TEMP/release"
+      - name: Check the release verifier against the two public artifacts
+        run: |
+          python -I tools/verify_publication.py 2.0.0 "$RUNNER_TEMP/release"
+          printf 'changed' >> "$RUNNER_TEMP/release/arnio-2.0.0.tar.gz"
+          if python -I tools/verify_publication.py 2.0.0 "$RUNNER_TEMP/release" > "$RUNNER_TEMP/rejection.log" 2>&1; then
+            echo "Digest verification accepted modified bytes" >&2
+            exit 1
+          fi
+          grep -F "Public files differ from the tested artifacts" "$RUNNER_TEMP/rejection.log"
       - name: Run the historical suite against the matching published wheel
         working-directory: ${{ runner.temp }}
         run: |

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Documentation — Arnio</title>
-  <meta name="description" content="Start with the published package, then try identifier checks from the development branch.">
+  <meta name="description" content="Check your data with Arnio 2.0 or newer. Identifier previews require 2.1 or newer.">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="css/variables.css?v=20260522">
   <link rel="stylesheet" href="css/base.css?v=20260522">
@@ -66,10 +66,10 @@
       </aside>
       <article class="docs-content">
         <h2 id="install">Install Arnio</h2>
-        <p>Use Python 3.10 or newer in a virtual environment. The published 2.0.0 package includes pandas as a dependency.</p>
+        <p>Use Python 3.10 or newer in a virtual environment. Arnio installs pandas as a dependency.</p>
         <div class="code-block">
             <div class="code-block-header">Shell</div>
-            <pre><code class="language-bash" data-example="install">python -m pip install arnio==2.0.0</code></pre>
+            <pre><code class="language-bash" data-example="install">python -m pip install --upgrade arnio</code></pre>
           </div>
         <p>Already using the native extension? Read the <a href="#migration">V1 migration notes</a> first.</p>
 
@@ -103,10 +103,10 @@ print(ar.profile(cleaned).quality_score)</code></pre>
         <p>A quality score summarizes the data. A schema expresses the business rules your job needs to enforce.</p>
 
         <h2 id="keys">Preview key collisions</h2>
-        <p><strong>Development preview.</strong> Use a separate virtual environment with Git installed. The following command installs the development version from GitHub. The PyPI 2.0.0 release predates this API.</p>
+        <p><strong>Requires Arnio 2.1+.</strong> Check your installed version with the command below. If your index still provides 2.0.0, run <code>python -m pip install .</code> from a <a href="https://github.com/im-anishraj/arnio/tree/main">2.1 source checkout</a> in a fresh environment.</p>
         <div class="code-block">
             <div class="code-block-header">Shell</div>
-            <pre><code class="language-bash" data-example="source">python -m pip install "arnio @ git+https://github.com/im-anishraj/arnio.git@main"</code></pre>
+            <pre><code class="language-bash" data-example="source">python -c "import arnio; print(arnio.__version__)"</code></pre>
           </div>
         <p>Read IDs as text to retain leading zeroes. This example separates a new collision from duplicate keys already present in the input.</p>
         <div class="code-block">
