@@ -36,20 +36,23 @@ ruff format arnio/ tests/
 ## Type Checking
 
 ```bash
-mypy arnio/
+mypy arnio/ --ignore-missing-imports
 ```
+
+## Website
+
+See the [site instructions](website/README.md) for the static link checks, JavaScript tests and executable examples. Label APIs available only from a source install.
 
 ## Architecture
 
 Arnio follows a layered architecture:
 
 1. **Public API** (`arnio/__init__.py`) — curated, stable surface
-2. **Core Engines** (`validate/`, `profile/`, `clean/`) — business logic
+2. **Core Engines** (`validate/`, `profile/`, `clean/`, `_guard.py`) — business logic
 3. **Adapter Layer** (`adapt/`) — abstracts DataFrame operations
 4. **Schema System** (`schema/`) — field types and schema definition
 
-All implementation modules use a leading underscore (`_engine.py`, `_fields.py`).
-Public API is only exported through `__init__.py` files.
+Use the top-level `arnio` imports in public examples.
 
 ## Pull Request Process
 
@@ -78,3 +81,4 @@ Public API is only exported through `__init__.py` files.
 
 We follow the [Contributor Covenant](https://www.contributor-covenant.org/).
 Be respectful, constructive, and inclusive.
+

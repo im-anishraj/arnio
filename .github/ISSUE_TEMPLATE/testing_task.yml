@@ -16,7 +16,7 @@ body:
     attributes:
       label: Relevant files
       description: Mention source and test files that probably need changes.
-      placeholder: "arnio/io.py, cpp/src/csv_reader.cpp, tests/test_csv.py"
+      placeholder: "arnio/validate/_engine.py, tests/test_validate.py"
     validations:
       required: true
 

@@ -1,5 +1,5 @@
 name: Performance task
-description: Report or propose parser, conversion, memory, or C++ performance work.
+description: Report or propose validation, conversion, memory, or cleaning performance work.
 title: "Performance: "
 labels: ["type:performance", "status:needs-triage"]
 body:

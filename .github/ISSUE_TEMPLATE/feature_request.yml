@@ -25,7 +25,7 @@ body:
       placeholder: |
         A new pipeline step `remove_outliers` that accepts a column and a threshold:
         ```python
-        ar.pipeline(frame, [
+        ar.clean(frame, [
             ("remove_outliers", {"column": "price", "std_threshold": 3}),
         ])
         ```
@@ -66,8 +66,8 @@ body:
       description: What area of Arnio does this affect?
       options:
         - New pipeline step (Python)
-        - New pipeline step (C++)
-        - CSV reader / I/O
+        - New cleaning step
+        - Data adapter
         - Performance optimization
         - Data profiling / quality engine
         - Schema validation

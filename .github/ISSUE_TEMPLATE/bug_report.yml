@@ -13,7 +13,7 @@ body:
     attributes:
       label: What happened?
       description: Describe the failure, crash, incorrect result, confusing behavior, or broken documentation.
-      placeholder: "When I call ar.pipeline(...), it raises a TypeError instead of..."
+      placeholder: "When I call ar.clean(...), it raises a TypeError instead of..."
     validations:
       required: true
 
@@ -23,9 +23,9 @@ body:
       label: Area
       description: Pick the closest area. Choose "Not sure" if you do not know.
       options:
-        - CSV parser / read_csv / scan_csv
-        - C++ cleaning engine
-        - Python API / ArFrame
+        - Data adapters
+        - Cleaning and key previews
+        - Python API
         - Pipeline / custom steps
         - Data profiling / quality reports
         - Schema validation
@@ -46,8 +46,10 @@ body:
         ```python
         import arnio as ar
 
-        frame = ar.read_csv("data.csv")
-        result = ar.pipeline(frame, [("strip_whitespace",)])
+        import pandas as pd
+
+        frame = pd.DataFrame({"name": [" Ada "]})
+        result = ar.clean(frame, ["strip_whitespace"])
         # Error occurs here
         ```
     validations:
@@ -89,7 +91,7 @@ body:
     attributes:
       label: Arnio version
       description: "Run `python -c \"import arnio; print(arnio.__version__)\"` to find this."
-      placeholder: "1.1.0"
+      placeholder: "2.0.0"
     validations:
       required: true
 
@@ -126,7 +128,7 @@ body:
     id: environment
     attributes:
       label: Environment details
-      description: Paste relevant output from `pip show arnio`, compiler details, shell, CI URL, or notebook environment.
+      description: Paste relevant output from `pip show arnio`, pandas version, shell, CI URL, or notebook environment.
       render: shell
 
   - type: checkboxes

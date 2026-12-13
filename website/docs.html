@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Documentation — Arnio</title>
+  <meta name="description" content="Start with the published package, then try identifier checks from the development branch.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="css/variables.css?v=20260522">
+  <link rel="stylesheet" href="css/base.css?v=20260522">
+  <link rel="stylesheet" href="css/layout.css?v=20260522">
+  <link rel="stylesheet" href="css/components.css?v=20260522">
+  <link rel="stylesheet" href="css/pages.css?v=20260522">
+  <script src="js/theme.js"></script>
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://arniolib.vercel.app/docs.html">
+  <link rel="canonical" href="https://arniolib.vercel.app/docs.html">
+  <meta property="og:title" content="Documentation — Arnio">
+  <meta property="og:description" content="Start with the published package, then try identifier checks from the development branch.">
+  <meta property="og:image" content="https://arniolib.vercel.app/arnio-social-card.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Documentation — Arnio">
+  <meta name="twitter:description" content="Start with the published package, then try identifier checks from the development branch.">
+  <meta name="twitter:image" content="https://arniolib.vercel.app/arnio-social-card.svg">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+  <nav class="top-nav" aria-label="Main navigation">
+    <div class="container container--wide">
+      <a href="index.html" class="nav-brand" aria-label="Arnio home"><img src="arnio-logo.svg" alt="Arnio" height="32"></a>
+      <ul class="nav-links"><li><a href="docs.html">Docs</a></li><li><a href="api.html">API</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="contributing.html">Contributing</a></li><li><a href="architecture.html">Architecture</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="community.html">Community</a></li><li><a href="changelog.html">Changelog</a></li><li><a href="about.html">About Us</a></li></ul>
+      <div class="nav-actions"><div class="search-wrapper">
+        <input
+          id="docs-search"
+          class="search-input"
+          type="text"
+          placeholder="Search docs... (Ctrl+K)"
+          aria-label="Search documentation"
+        />
+        <div id="search-results" class="search-results"></div>
+      </div>
+
+      <a href="https://discord.gg/xsEw7r78M" class="nav-discord" target="_blank" rel="noopener" aria-label="Join Discord">Discord</a><a href="https://github.com/im-anishraj/arnio" class="nav-github" target="_blank" rel="noopener" aria-label="View on GitHub">GitHub</a><button class="theme-toggle" aria-label="Toggle theme">Theme</button><button class="nav-hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-navigation">☰</button></div>
+    </div>
+  </nav>
+  <div id="mobile-navigation" class="mobile-menu" role="navigation" aria-label="Mobile navigation"><a href="index.html">Home</a><a href="docs.html">Documentation</a><a href="api.html">API Reference</a><a href="benchmarks.html">Benchmarks</a><a href="contributing.html">Contributing</a><a href="architecture.html">Architecture</a><a href="roadmap.html">Roadmap</a><a href="community.html">Community</a><a href="https://discord.gg/xsEw7r78M" target="_blank" rel="noopener">Discord</a><a href="changelog.html">Changelog</a></div>
+
+  <header class="page-hero">
+    <div class="container">
+      <h1>Documentation</h1>
+      <p>Start with the published package, then try identifier checks from the development branch.</p>
+    </div>
+  </header>
+  <main id="main-content" class="main-content">
+    <div class="container docs-layout">
+      <aside class="docs-sidebar">
+        <div class="sidebar-nav-group">
+          <div class="sidebar-nav-title">On this page</div>
+          <a href="#install" class="sidebar-nav-link">Install Arnio</a>
+          <a href="#quickstart" class="sidebar-nav-link">Quick start</a>
+          <a href="#clean" class="sidebar-nav-link">Cleaning and profiling</a>
+          <a href="#keys" class="sidebar-nav-link">Preview key collisions</a>
+          <a href="#migration" class="sidebar-nav-link">Migrating from V1</a>
+          <a href="#troubleshooting" class="sidebar-nav-link">Troubleshooting</a>
+        </div>
+      </aside>
+      <article class="docs-content">
+        <h2 id="install">Install Arnio</h2>
+        <p>Use Python 3.10 or newer in a virtual environment. The published 2.0.0 package includes pandas as a dependency.</p>
+        <div class="code-block">
+            <div class="code-block-header">Shell</div>
+            <pre><code class="language-bash" data-example="install">python -m pip install arnio==2.0.0</code></pre>
+          </div>
+        <p>Already using the native extension? Read the <a href="#migration">V1 migration notes</a> first.</p>
+
+        <h2 id="quickstart">Quick start</h2>
+        <p>Require a positive integer quantity for every order. Inspect the issues in the result to find the row that failed.</p>
+        <div class="code-block">
+            <div class="code-block-header">Python</div>
+            <pre><code class="language-python" data-example="published-validate">import arnio as ar
+import pandas as pd
+
+orders = pd.DataFrame({"quantity": [2, -1, 4]})
+schema = ar.Schema({"quantity": ar.Int(min=1)})
+result = ar.validate(orders, schema)
+print(result.passed)  # False
+print(result.issues)  # The second order has a negative quantity.</code></pre>
+          </div>
+        <p>Change the second quantity to 1 and run the example again. The check now passes. Use <code>ar.check(orders, schema)</code> to raise <code>ar.ValidationError</code> on failure in an automated job.</p>
+
+        <h2 id="clean">Cleaning and profiling</h2>
+        <p>Order matters. Here the first step removes spaces and the second removes an identical row. Only deduplicate when equal rows represent the same record.</p>
+        <div class="code-block">
+            <div class="code-block-header">Python</div>
+            <pre><code class="language-python" data-example="published-clean">import arnio as ar
+import pandas as pd
+
+people = pd.DataFrame({"name": [" Ada ", "Ada", "Lin"]})
+cleaned = ar.clean(people, ["strip_whitespace", "drop_duplicates"])
+print(cleaned["name"].tolist())  # ['Ada', 'Lin']
+print(ar.profile(cleaned).quality_score)</code></pre>
+          </div>
+        <p>A quality score summarizes the data. A schema expresses the business rules your job needs to enforce.</p>
+
+        <h2 id="keys">Preview key collisions</h2>
+        <p><strong>Development preview.</strong> Use a separate virtual environment with Git installed. The following command installs the development version from GitHub. The PyPI 2.0.0 release predates this API.</p>
+        <div class="code-block">
+            <div class="code-block-header">Shell</div>
+            <pre><code class="language-bash" data-example="source">python -m pip install "arnio @ git+https://github.com/im-anishraj/arnio.git@main"</code></pre>
+          </div>
+        <p>Read IDs as text to retain leading zeroes. This example separates a new collision from duplicate keys already present in the input.</p>
+        <div class="code-block">
+            <div class="code-block-header">Python</div>
+            <pre><code class="language-python" data-example="development-keys">import arnio as ar
+import pandas as pd
+
+customers = pd.DataFrame({"id": [" AC7", "ac7", "B2", "B2"]})
+plan = ar.preview_keys(customers, key="id", steps=["strip", "lower"])
+print(plan.existing_duplicates)  # ((2, 3),)
+print(plan.collisions)  # Step 2 merges positions 0 and 1.
+
+if plan.blocked:
+    print(plan.summary())
+else:
+    cleaned = plan.apply(customers)</code></pre>
+          </div>
+        <p>Positions 0 and 1 conflict after lowercasing. Inspect <code>customers.iloc[[0, 1]]</code> and decide how to handle those customers. The plan blocks the edit. Calling <code>apply</code> on it raises <code>ar.KeyConflict</code>.</p>
+        <p>For a safe plan, try only <code>steps=["strip"]</code>. Existing duplicate keys stay in the data. If every key must be unique, check that rule separately. <a href="api.html#keys">See the full behavior</a>.</p>
+
+        <h2 id="migration">Migrating from V1</h2>
+        <p>V2 uses pandas directly. Replace <code>ar.read_csv</code> with <code>pd.read_csv</code> and keep the resulting DataFrame. Pass it to <code>ar.validate</code>, <code>ar.profile</code> or <code>ar.clean</code>. Replace implicit cleaning with an explicit list of steps.</p>
+        <p>Before switching, compare row counts, column types, nulls and identifier values on a representative input. Keep existing V1 projects in their own environment while migrating. Refer to the <a href="https://github.com/im-anishraj/arnio/blob/legacy/native-v1/API_REFERENCE.md">archived V1 API</a> and <a href="https://github.com/im-anishraj/arnio/blob/legacy/native-v1/README.md">native setup guide</a>.</p>
+
+        <h2 id="troubleshooting">Troubleshooting</h2>
+        <p>For a missing API, confirm the package path and version inside the same interpreter that runs your job.</p>
+        <div class="code-block">
+            <div class="code-block-header">Shell</div>
+            <pre><code class="language-bash" data-example="version">python -c "import arnio; print(arnio.__version__, arnio.__file__)"</code></pre>
+          </div>
+        <p>For a failed check, reduce your input to a few synthetic rows. Include the schema, pandas version, expected output and actual issues in a <a href="https://github.com/im-anishraj/arnio/issues/new/choose">bug report</a>.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand"><img src="arnio-logo.svg" alt="Arnio" height="32" loading="lazy" decoding="async"><p>Data quality checks for pandas, from import to analysis.</p></div>
+        <div><h4 class="footer-heading">Project</h4><ul class="footer-links"><li><a href="docs.html">Docs</a></li><li><a href="api.html">API</a></li><li><a href="about.html">About</a></li><li><a href="changelog.html">Changelog</a></li></ul></div>
+        <div><h4 class="footer-heading">Engineering</h4><ul class="footer-links"><li><a href="architecture.html">Architecture</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="roadmap.html">Roadmap</a></li></ul></div>
+        <div><h4 class="footer-heading">Community</h4><ul class="footer-links"><li><a href="contributing.html">Contributing</a></li><li><a href="community.html">Community</a></li>
+         <li class="footer-socials">
+            <a href="https://github.com/im-anishraj/arnio" target="_blank" rel="noopener" aria-label="GitHub">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.757-1.333-1.757-1.09-.745.082-.729.082-.729 1.205.084 1.84 1.237 1.84 1.237 1.07 1.834 2.807 1.304 3.492.997.108-.775.418-1.304.76-1.604-2.665-.305-5.467-1.332-5.467-5.93 0-1.31.467-2.382 1.235-3.222-.123-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.3 1.23A11.52 11.52 0 0112 6.844c1.02.005 2.045.138 3.003.404 2.29-1.552 3.296-1.23 3.296-1.23.654 1.653.242 2.874.12 3.176.77.84 1.233 1.911 1.233 3.222 0 4.61-2.807 5.623-5.48 5.921.43.37.814 1.102.814 2.222 0 1.606-.015 2.898-.015 3.293 0 .322.216.694.825.576C20.565 21.796 24 17.297 24 12c0-6.63-5.373-12-12-12z"/>
+              </svg>
+            </a>
+
+            <a href="https://www.linkedin.com/in/im-anishraj" target="_blank" rel="noopener" aria-label="LinkedIn">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20.447 20.452H16.89V14.87c0-1.332-.026-3.045-1.854-3.045-1.854 0-2.137 1.447-2.137 2.946v5.68H9.343V9h3.414v1.561h.049c.476-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.063 2.063 0 11.001-4.126 2.063 2.063 0 01-.001 4.126zM7.119 20.452H3.556V9H7.12v11.452z"/>
+              </svg>
+            </a>
+          </li></ul></div>
+      </div>
+      <div class="footer-bottom"><span>© 2026 Anish Raj. MIT License.</span><span><a href="docs.html#migration">Migrating from V1</a></span></div>
+    </div>
+  </footer>
+  <script src="js/main.js" defer></script>
+  <script src="js/code.js" defer></script>
+  <script src="js/search.js" defer></script>
+  <script src="js/page-transition.js"></script>
+</body>
+</html>

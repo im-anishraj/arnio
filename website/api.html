@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API reference — Arnio</title>
+  <meta name="description" content="Import arnio as ar. The core examples work with version 2.0.0. Key previews require the development version.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="css/variables.css?v=20260522">
+  <link rel="stylesheet" href="css/base.css?v=20260522">
+  <link rel="stylesheet" href="css/layout.css?v=20260522">
+  <link rel="stylesheet" href="css/components.css?v=20260522">
+  <link rel="stylesheet" href="css/pages.css?v=20260522">
+  <script src="js/theme.js"></script>
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://arniolib.vercel.app/api.html">
+  <link rel="canonical" href="https://arniolib.vercel.app/api.html">
+  <meta property="og:title" content="API reference — Arnio">
+  <meta property="og:description" content="Import arnio as ar. The core examples work with version 2.0.0. Key previews require the development version.">
+  <meta property="og:image" content="https://arniolib.vercel.app/arnio-social-card.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="API reference — Arnio">
+  <meta name="twitter:description" content="Import arnio as ar. The core examples work with version 2.0.0. Key previews require the development version.">
+  <meta name="twitter:image" content="https://arniolib.vercel.app/arnio-social-card.svg">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+  <nav class="top-nav" aria-label="Main navigation">
+    <div class="container container--wide">
+      <a href="index.html" class="nav-brand" aria-label="Arnio home"><img src="arnio-logo.svg" alt="Arnio" height="32"></a>
+      <ul class="nav-links"><li><a href="docs.html">Docs</a></li><li><a href="api.html">API</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="contributing.html">Contributing</a></li><li><a href="architecture.html">Architecture</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="community.html">Community</a></li><li><a href="changelog.html">Changelog</a></li><li><a href="about.html">About Us</a></li></ul>
+      <div class="nav-actions">
+        <div class="search-wrapper">
+          <input
+            id="docs-search"
+            class="search-input"
+            type="text"
+            placeholder="Search docs... (Ctrl+K)"
+            aria-label="Search documentation"
+          />
+          <div id="search-results" class="search-results"></div>
+        </div>
+
+        <a href="https://discord.gg/xsEw7r78M" class="nav-discord" target="_blank" rel="noopener" aria-label="Join Discord">Discord</a><a href="https://github.com/im-anishraj/arnio" class="nav-github" target="_blank" rel="noopener" aria-label="View on GitHub">GitHub</a><button class="theme-toggle" aria-label="Toggle theme">Theme</button><button class="nav-hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-navigation">☰</button></div>
+    </div>
+  </nav>
+  <div id="mobile-navigation" class="mobile-menu" role="navigation" aria-label="Mobile navigation"><a href="index.html">Home</a><a href="docs.html">Documentation</a><a href="api.html">API Reference</a><a href="benchmarks.html">Benchmarks</a><a href="contributing.html">Contributing</a><a href="architecture.html">Architecture</a><a href="roadmap.html">Roadmap</a><a href="community.html">Community</a><a href="https://discord.gg/xsEw7r78M" target="_blank" rel="noopener">Discord</a><a href="changelog.html">Changelog</a></div>
+
+  <header class="page-hero">
+    <div class="container">
+      <h1>API reference</h1>
+      <p>Import arnio as ar. The core examples work with version 2.0.0. Key previews require the development version.</p>
+    </div>
+  </header>
+  <main id="main-content" class="main-content">
+    <div class="container docs-layout">
+      <aside class="docs-sidebar">
+        <div class="sidebar-nav-group">
+          <div class="sidebar-nav-title">On this page</div>
+          <a href="#io" class="sidebar-nav-link">Read data with pandas</a>
+          <a href="#frame" class="sidebar-nav-link">DataFrame inputs</a>
+          <a href="#schema" class="sidebar-nav-link">Schema and fields</a>
+          <a href="#validate" class="sidebar-nav-link">validate and check</a>
+          <a href="#quality" class="sidebar-nav-link">profile and suggest</a>
+          <a href="#clean" class="sidebar-nav-link">clean and Pipeline</a>
+          <a href="#keys" class="sidebar-nav-link">preview_keys and KeyPreview</a>
+          <a href="#exceptions" class="sidebar-nav-link">Exceptions</a>
+        </div>
+      </aside>
+      <article class="docs-content">
+        <h2 id="io">Read data with pandas</h2>
+        <p>Use <code>pd.read_csv("orders.csv", dtype={"id": "string"})</code> to keep identifiers as text. File parsing belongs to the input reader in V2. See <a href="docs.html#migration">V1 migration</a> for wrapper changes.</p>
+
+        <h2 id="frame">DataFrame inputs</h2>
+        <p>Pass pandas DataFrames directly. Validation, profiling and cleaning also accept dictionaries of columns and lists of row dictionaries. The <code>df.arnio</code> accessor becomes available after importing Arnio.</p>
+
+        <h2 id="schema">Schema and fields</h2>
+        <p><code>ar.Schema({"id": ar.String(nullable=False, unique=True)})</code> requires unique, non-null text IDs. Numeric fields include <code>Int</code> and <code>Float</code>. Use <code>Bool</code>, <code>Date</code>, <code>DateTime</code>, <code>Email</code>, <code>URL</code>, <code>PhoneNumber</code>, <code>IPAddress</code>, <code>UUID</code> or <code>Regex</code> for more specific rules.</p><p>Review a starting schema with <code>ar.infer_schema(df)</code>, compare changes with <code>ar.diff_schemas(a, b)</code>, and serialize with <code>ar.schema_to_json(schema)</code>. Load a saved JSON string with <code>ar.schema_from_json(text)</code>.</p>
+
+        <h2 id="validate">validate and check</h2>
+        <p><code>ar.validate(df, schema)</code> returns a <code>ValidationResult</code>. Read <code>passed</code> before interpreting individual <code>issues</code>. On the development branch, value issues give a zero-based row position. Use <code>df.iloc</code> to retrieve that record.</p><p><code>ar.check(df, schema)</code> raises <code>ValidationError</code> for a failed schema check. <a href="docs.html#quickstart">Try an example</a>.</p>
+
+        <h2 id="quality">profile and suggest</h2>
+        <p><code>ar.profile(df)</code> returns a <code>ProfileReport</code> with column statistics and a quality score from 0 to 100. <code>ar.suggest(df)</code> offers candidate cleaning steps for review.</p>
+
+        <h2 id="clean">clean and Pipeline</h2>
+        <p><code>ar.clean(df, steps)</code> runs operations in order. <code>ar.list_steps()</code> lists registered operations. Use a <code>Pipeline</code> for a repeatable sequence. See <a href="docs.html#clean">cleaning and profiling</a>.</p>
+
+        <h2 id="keys">preview_keys and KeyPreview</h2>
+        <p><strong>Development preview.</strong> <code>ar.preview_keys(df, key="id", steps=["strip", "lower"])</code> checks one nonblank text key. Available operations are <code>strip</code>, <code>lower</code>, <code>casefold</code> and <code>unpad_digits</code> for ASCII digits.</p><p><code>existing_duplicates</code> records original groups. Each new collision records its first operation, one-based step and zero-based row positions. <code>blocked</code> indicates a new collision. <code>summary()</code> provides counts for logs. The full plan holds identifiers and the index in memory.</p><p>On an allowed plan, <code>plan.apply(df)</code> returns a copy. Preview again after changes to key values, key dtype or index. Ordinary pandas operations and <code>ar.clean</code> run independently. <a href="docs.html#keys">Try the example</a>.</p>
+
+        <h2 id="exceptions">Exceptions</h2>
+        <p>Catch <code>ar.ValidationError</code> around <code>ar.check</code> when the caller can handle a failed contract. Schema and cleaning errors use <code>ar.SchemaError</code> and <code>ar.CleaningError</code>. A blocked key plan raises <code>ar.KeyConflict</code> when applied in the development version.</p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand"><img src="arnio-logo.svg" alt="Arnio" height="32" loading="lazy" decoding="async"><p>Data quality checks for pandas, from import to analysis.</p></div>
+        <div><h4 class="footer-heading">Project</h4><ul class="footer-links"><li><a href="docs.html">Docs</a></li><li><a href="api.html">API</a></li><li><a href="about.html">About</a></li><li><a href="changelog.html">Changelog</a></li></ul></div>
+        <div><h4 class="footer-heading">Engineering</h4><ul class="footer-links"><li><a href="architecture.html">Architecture</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="roadmap.html">Roadmap</a></li></ul></div>
+        <div><h4 class="footer-heading">Community</h4><ul class="footer-links"><li><a href="contributing.html">Contributing</a></li><li><a href="community.html">Community</a></li>
+         <li class="footer-socials">
+            <a href="https://github.com/im-anishraj/arnio" target="_blank" rel="noopener" aria-label="GitHub">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.757-1.333-1.757-1.09-.745.082-.729.082-.729 1.205.084 1.84 1.237 1.84 1.237 1.07 1.834 2.807 1.304 3.492.997.108-.775.418-1.304.76-1.604-2.665-.305-5.467-1.332-5.467-5.93 0-1.31.467-2.382 1.235-3.222-.123-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.3 1.23A11.52 11.52 0 0112 6.844c1.02.005 2.045.138 3.003.404 2.29-1.552 3.296-1.23 3.296-1.23.654 1.653.242 2.874.12 3.176.77.84 1.233 1.911 1.233 3.222 0 4.61-2.807 5.623-5.48 5.921.43.37.814 1.102.814 2.222 0 1.606-.015 2.898-.015 3.293 0 .322.216.694.825.576C20.565 21.796 24 17.297 24 12c0-6.63-5.373-12-12-12z"/>
+              </svg>
+            </a>
+
+            <a href="https://www.linkedin.com/in/im-anishraj" target="_blank" rel="noopener" aria-label="LinkedIn">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20.447 20.452H16.89V14.87c0-1.332-.026-3.045-1.854-3.045-1.854 0-2.137 1.447-2.137 2.946v5.68H9.343V9h3.414v1.561h.049c.476-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.063 2.063 0 11.001-4.126 2.063 2.063 0 01-.001 4.126zM7.119 20.452H3.556V9H7.12v11.452z"/>
+              </svg>
+            </a>
+          </li></ul></div>
+      </div>
+      <div class="footer-bottom"><span>© 2026 Anish Raj. MIT License.</span><span><a href="docs.html#migration">Migrating from V1</a></span></div>
+    </div>
+  </footer>
+  <script src="js/main.js" defer></script>
+  <script src="js/code.js" defer></script>
+  <script src="js/search.js" defer></script>
+  <script src="js/page-transition.js"></script>
+</body>
+</html>

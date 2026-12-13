@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+- Preview text key edits with `preview_keys`. Detect new collisions, identify the first operation responsible and block conflicting edits.
+- Report invalid values by row position, prioritize errors in capped reports and check numeric constraints consistently.
+- Preserve mixed column values when applying text cleaning steps.
+- Test source distributions, installed wheels, website examples and the original 2.0.0 package independently.
+
 ## [2.0.0] — 2026-07-15
 
 ### 🔥 Breaking Changes
@@ -57,4 +64,5 @@ Complete architecture rewrite. No backwards compatibility with v1.x.
 
 ## [1.x] — Legacy
 
-See the `main` branch for v1.x history.
+See the [native V1 changelog](https://github.com/im-anishraj/arnio/blob/legacy/native-v1/CHANGELOG.md) for earlier releases.
+

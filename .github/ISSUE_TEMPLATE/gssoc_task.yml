@@ -13,8 +13,8 @@ body:
     attributes:
       label: Track
       options:
-        - CSV parser and I/O
-        - C++ cleaning engine
+        - Data adapters
+        - Cleaning and key previews
         - Python API
         - Data quality engine
         - Schema validation

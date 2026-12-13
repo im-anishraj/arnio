@@ -50,3 +50,10 @@ site/
 *.log
 *.bak
 *.tmp
+
+# Local experiments and site tools
+/.qa_artifacts/
+/scratch/
+/node_modules/
+/.vercel/
+/uv.lock

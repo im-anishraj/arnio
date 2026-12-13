@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "arnio"
-version = "2.0.0"
+version = "2.1.0.dev0"
 description = "Data trust for Python. Validate, clean, and profile DataFrames before everything else."
 readme = "README.md"
 license = { text = "MIT" }
@@ -59,10 +59,10 @@ dev = [
 
 [project.urls]
 Homepage = "https://github.com/im-anishraj/arnio"
-Documentation = "https://github.com/im-anishraj/arnio/tree/v2#readme"
+Documentation = "https://arniolib.vercel.app/docs.html"
 Repository = "https://github.com/im-anishraj/arnio"
 Issues = "https://github.com/im-anishraj/arnio/issues"
-Changelog = "https://github.com/im-anishraj/arnio/blob/v2/CHANGELOG.md"
+Changelog = "https://github.com/im-anishraj/arnio/blob/main/CHANGELOG.md"
 
 [tool.hatch.build.targets.wheel]
 packages = ["arnio"]
@@ -108,3 +108,4 @@ check_untyped_defs = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-v --tb=short"
+

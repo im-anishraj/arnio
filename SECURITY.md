@@ -2,26 +2,18 @@
 
 ## Supported Versions
 
-| Version | Supported |
-|---------|-----------|
-| 2.0.x   | ✅         |
-| < 2.0   | ❌         |
+Security fixes target the latest released version of Arnio on PyPI and the current `main` branch.
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability, please report it privately:
+Please do NOT open a public issue for security vulnerabilities.
 
-1. **Do NOT** open a public issue
-2. Email: anishrajyadav97@gmail.com
-3. Include: description, steps to reproduce, potential impact
+Email: anishrajyadav97@gmail.com with the subject `ARNIO SECURITY`.
 
-We will respond within 48 hours and provide a fix timeline.
+Please include:
+- A clear description of the issue.
+- Steps to reproduce or a proof of concept.
+- Affected version, platform, Python version, and install method.
+- Any known impact on confidentiality, integrity, availability, or data correctness.
 
-## Security Considerations
-
-Arnio processes user-provided data and schemas. Key security measures:
-
-- **Regex patterns**: Validated against catastrophic backtracking
-- **No code execution**: Schemas are data, not code
-- **No network access**: Arnio never makes network requests
-- **No file I/O**: Arnio does not read or write files (schemas are serialized to strings)
+We aim to acknowledge reports within 72 hours and will coordinate a fix before public disclosure when the issue is confirmed.

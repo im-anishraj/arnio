@@ -27,7 +27,7 @@ How urgent is this issue?
 
 | Label | Meaning | Example |
 |:---|:---|:---|
-| `priority:critical` | Production-breaking bug, security issue, or release blocker. Drop everything. | A regression that crashes `read_csv()` on valid input |
+| `priority:critical` | Production-breaking bug, security issue, or release blocker. Drop everything. | A regression that crashes `validate()` on valid input |
 | `priority:high` | Important and time-sensitive. Should be picked up this week. | A documented public API returns wrong results for common case |
 | `priority:medium` | Solid improvement, not urgent. Pick up this milestone. | Add new pipeline step or improve an existing one |
 | `priority:low` | Nice-to-have. May sit in backlog for a while. | Tweak terminology in an internal log message |
@@ -42,7 +42,7 @@ How much expertise does this need?
 |:---|:---|:---|
 | `level:beginner` | Self-contained, well-scoped, no prior repo context required. Touching one or two files. | First-time contributors, students new to open source |
 | `level:intermediate` | Requires reading existing code, following established patterns, writing tests. | Contributors comfortable with Python and the codebase |
-| `level:advanced` | Architecture-level work, C++ optimization, performance-critical paths. | Contributors with C++ experience or deep familiarity |
+| `level:advanced` | Architecture-level work, pandas optimization, performance-critical paths. | Contributors with pandas experience or deep familiarity |
 | `level:critical` | Release-critical, security-sensitive, or high-risk architectural work. | Maintainers or deeply trusted contributors |
 
 ---
@@ -85,12 +85,12 @@ Which part of the codebase does this touch?
 
 | Label | Covers |
 |:---|:---|
-| `area:csv-parser` | CSV reading, RFC 4180 compliance, BOM handling |
-| `area:cpp-core` | C++ runtime — types, columns, frames, cleaning engine |
+| `area:csv-parser` | Legacy V1 CSV reading |
+| `area:cpp-core` | Legacy V1 native runtime |
 | `area:python-api` | Python API in `arnio/` — IO, pipeline, conversion |
 | `area:pipeline` | Step registry, pipeline executor, custom steps |
 | `area:cleaning` | Cleaning primitives — drop_nulls, fill_nulls, dedup, etc. |
-| `area:pandas-interop` | pandas bridge, zero-copy conversion, buffer protocol |
+| `area:pandas-interop` | pandas adapter, index and dtype handling |
 | `area:quality` | Data quality engine, profiling, validation, suggestions |
 | `area:schema` | Schema definition, type casting, validation |
 | `area:docs` | README, architecture docs, guides, examples |
@@ -192,11 +192,11 @@ If any of these are missing, keep the issue at `status:needs-triage`.
 | Label | Value | Reasoning |
 |:---|:---|:---|
 | Priority | `priority:high` | Performance is a roadmap focus for v1.2 |
-| Level | `level:advanced` | Requires C++ work in the cleaning engine |
+| Level | `level:advanced` | Requires Python work in the cleaning engine |
 | Size | `size:l` | Hash-based comparison replacement is multi-file |
 | Status | `status:ready` | Reproducible, well-scoped, fix path is clear |
 | Type | `type:performance` | Performance improvement |
-| Area | `area:cpp-core` | Lives in `cpp/src/cleaning.cpp` |
+| Area | `area:python-api` | Lives in `arnio/clean/_steps.py` |
 | GSSoC | `level:advanced` | Advanced-tier scoring if a GSSoC contributor picks it up |
 
 ---

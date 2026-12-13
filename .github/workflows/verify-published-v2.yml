@@ -2,7 +2,7 @@ name: Verify published Arnio 2.0.0
 on:
   workflow_dispatch:
   pull_request:
-    branches: [v2]
+    branches: [main, v2]
     paths:
       - '.github/workflows/verify-published-v2.yml'
       - 'tools/verify_published_v2.py'

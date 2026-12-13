@@ -1,7 +1,7 @@
 name: Refactor task
 description: Propose a code refactor to improve maintainability, performance, or clarity.
 title: "Refactor: "
-labels: ["type:refactor", "status:needs-triage"]
+labels: ["type: refactor", "status: needs triage"]
 body:
   - type: markdown
     attributes:
@@ -13,7 +13,7 @@ body:
     attributes:
       label: Current situation
       description: What is the current state of the code that needs refactoring?
-      placeholder: "The logic in src/cleaning.cpp for strip_whitespace is repeated..."
+      placeholder: "The logic in arnio/clean/_steps.py for strip_whitespace is repeated..."
     validations:
       required: true
 

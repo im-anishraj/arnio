@@ -11,17 +11,24 @@ Check a pandas DataFrame and preview changes to its identifiers.
 
 ---
 
+[Quick start](#quick-start) · [Documentation](https://arniolib.vercel.app/docs.html) · [API](https://arniolib.vercel.app/api.html) · [Contributing](CONTRIBUTING.md)
+
+**Moving from V1?** V2 uses pandas DataFrames directly. The [migration guide](https://arniolib.vercel.app/docs.html#migration) covers the change. The [native V1 source and docs](https://github.com/im-anishraj/arnio/tree/legacy/native-v1) remain available.
+
 ## Catch a customer ID collision before cleaning
 
 Two customer IDs can become identical after trimming spaces and lowercasing.
 A later deduplication on that key could discard a real customer. Arnio shows
 the first operation that creates each conflict and the original row positions.
 
-**Development preview.** The key preview API requires this branch. PyPI 2.0.0
+**Development preview.** The key preview API requires a source install. PyPI 2.0.0
 provides the validation, cleaning and profiling APIs in the quick start below.
 
-From a checkout of this branch, run `python -m pip install .` in a fresh
-environment with Python 3.10 or newer.
+With Git installed, run this command in a fresh Python 3.10+ environment.
+
+```bash
+python -m pip install "arnio @ git+https://github.com/im-anishraj/arnio.git@main"
+```
 
 ```python
 import pandas as pd
@@ -222,3 +229,4 @@ Arnio stays in its lane. It does not:
 ## License
 
 [MIT](LICENSE) — Anish Raj
+
