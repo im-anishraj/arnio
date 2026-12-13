@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 import pandas as pd
-from pandas.api.types import is_scalar
+from pandas.api.types import is_object_dtype, is_scalar
 
 from arnio._guard import Collision, KeyConflict, _duplicates
 from arnio.clean._pipeline import Pipeline, _normalize_step, clean
@@ -102,7 +102,7 @@ def _check_frame(frame: pd.DataFrame) -> None:
     if not frame.columns.is_unique or not all(isinstance(c, str) for c in frame.columns):
         raise ValueError("Preview requires unique string column names")
     for column, dtype in frame.dtypes.items():
-        if dtype != object and not isinstance(dtype, pd.CategoricalDtype):
+        if not is_object_dtype(dtype) and not isinstance(dtype, pd.CategoricalDtype):
             continue
         if not all(is_scalar(value) for value in frame[column]):
             raise TypeError("Preview requires scalar cells. Expand nested data first.")
@@ -120,7 +120,7 @@ def _unchanged(frame: pd.DataFrame, source: pd.DataFrame) -> bool:
     return all(
         type(a) is type(b)
         for col, dtype in source.dtypes.items()
-        if dtype == object
+        if is_object_dtype(dtype)
         for a, b in zip(frame[col], source[col], strict=True)
     )
 
@@ -178,7 +178,7 @@ def _describe(
     changes: set[int] = set()
     count = 0
     for a, b in pairs:
-        is_object = before[a].dtype == object and after[b].dtype == object
+        is_object = is_object_dtype(before[a].dtype) and is_object_dtype(after[b].dtype)
         if not is_object and before[a].equals(after[b]):
             continue
         for pos, left, right in zip(positions, before[a], after[b], strict=True):
