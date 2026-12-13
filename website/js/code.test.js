@@ -1,71 +1,30 @@
-/**
- * Regression tests for the website code highlighter (website/js/code.js).
- *
- * Verifies that highlight() produces innerHTML from which textContent
- * (what the copy button reads) exactly matches the original source —
- * no token markup fragments leaked into copied text.
- *
- * Run with: node website/js/code.test.js
- * No test framework or build step required.
- */
+// Exercise the shipped highlighter. Simulating the source as escaped HTML can
+// hide bugs where highlighting splits a character reference across spans.
+const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const { join } = require("node:path");
+const { runInNewContext } = require("node:vm");
+const script = readFileSync(join(__dirname, "code.js"), "utf8");
 
-'use strict';
-
-// ─── Inline the two helpers from code.js ────────────────────────────────────
-
-function escapeHTML(str) {
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+function render(textContent, language = "python") {
+  const block = {
+    textContent,
+    replaceChildren(...parts) {
+      this.tokens = parts.filter(part => typeof part !== "string");
+      this.textContent = parts.map(part => typeof part === "string" ? part : part.textContent).join("");
+    }
+  };
+  const document = {
+    addEventListener(event, handler) { handler(); },
+    querySelectorAll(selector) { return selector === "pre code.language-" + language ? [block] : []; },
+    createElement(tag) { assert.equal(tag, "span"); return {}; }
+  };
+  runInNewContext(script, { document });
+  assert.equal(block.textContent, textContent);
+  return block.tokens;
 }
 
-function applyToTextOnly(html, re, replacement) {
-  var parts = html.split(/(<[^>]*>)/);
-  for (var i = 0; i < parts.length; i += 2) {
-    parts[i] = parts[i].replace(re, replacement);
-  }
-  return parts.join('');
-}
-
-// ─── Replicate the exact highlight pipeline from code.js ────────────────────
-
-var KEYWORDS = [
-  'import', 'from', 'as', 'def', 'return', 'if', 'else', 'elif', 'for',
-  'in', 'while', 'class', 'with', 'try', 'except', 'raise', 'True',
-  'False', 'None', 'and', 'or', 'not', 'is', 'pass', 'lambda', 'yield', 'assert'
-];
-
-function highlightPython(raw) {
-  var html = escapeHTML(raw);
-  html = applyToTextOnly(html, /(#[^\n]*)/g, '<span class="token-comment">$1</span>');
-  html = applyToTextOnly(html, /(&quot;(?:[^&]|&(?!quot;))*&quot;)/g, '<span class="token-string">$1</span>');
-  html = applyToTextOnly(html, /(&#39;(?:[^&]|&(?!#39;))*&#39;)/g, '<span class="token-string">$1</span>');
-  KEYWORDS.forEach(function (kw) {
-    var re = new RegExp('\\b(' + kw + ')\\b', 'g');
-    html = applyToTextOnly(html, re, '<span class="token-keyword">$1</span>');
-  });
-  html = applyToTextOnly(html, /\b(\d+\.?\d*)\b/g, '<span class="token-number">$1</span>');
-  return html;
-}
-
-// ─── Simulate browser textContent (strip tags → decode entities) ─────────────
-
-function textContent(innerHTML) {
-  return innerHTML
-    .replace(/<[^>]*>/g, '')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'");
-}
-
-// ─── Test cases ──────────────────────────────────────────────────────────────
-
-var tests = [
+const cases = [
   {
     label: 'import + as + class (original bug report)',
     source: 'import arnio as ar\nclass MyModel:\n    pass',
@@ -89,47 +48,26 @@ var tests = [
   {
     label: 'no broken nested spans in innerHTML',
     source: 'import arnio as ar\nclass MyModel:\n    pass',
-    extraCheck: function (innerHTML) {
-      if (innerHTML.includes('<span <span')) {
-        return 'broken nested <span <span> detected in innerHTML';
-      }
-      return null;
-    },
+  },
+  {
+    label: "quoted output in cleaning example",
+    source: "print(cleaned['name'].tolist())  # ['Ada', 'Lin']",
+  },
+  {
+    label: "numeric entities are preserved exactly",
+    source: "msg = '&#39; &amp; <span> 100 #12'",
   },
 ];
 
-// ─── Runner ──────────────────────────────────────────────────────────────────
-
-var passed = 0;
-var failed = 0;
-
-tests.forEach(function (t, i) {
-  var innerHTML = highlightPython(t.source);
-  var copied    = textContent(innerHTML);
-  var errors    = [];
-
-  if (copied !== t.source) {
-    errors.push(
-      'textContent mismatch\n' +
-      '  expected: ' + JSON.stringify(t.source) + '\n' +
-      '  got:      ' + JSON.stringify(copied)
-    );
-  }
-
-  if (t.extraCheck) {
-    var extraError = t.extraCheck(innerHTML);
-    if (extraError) errors.push(extraError);
-  }
-
-  if (errors.length === 0) {
-    console.log('PASS [' + (i + 1) + '] ' + t.label);
-    passed++;
-  } else {
-    console.log('FAIL [' + (i + 1) + '] ' + t.label);
-    errors.forEach(function (e) { console.log('     ' + e); });
-    failed++;
-  }
-});
-
-console.log('\n' + passed + ' passed, ' + failed + ' failed.');
-if (failed > 0) process.exit(1);
+for (const item of cases) {
+  render(item.source);
+  console.log("PASS", item.label);
+}
+for (const language of ["python", "bash"]) {
+  const tokens = render("x = 'A#123' # 'Ada', 100", language);
+  assert.equal(tokens.length, 2);
+  assert.equal(tokens[0].className, "token-string");
+  assert.equal(tokens[1].className, "token-comment");
+}
+assert.equal(render("class C")[0].className, "token-keyword");
+assert.equal(render("14.4")[0].className, "token-number");

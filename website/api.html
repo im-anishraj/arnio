@@ -2,16 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <link rel="preload" href="fonts/geist.ttf" as="font" type="font/ttf" crossorigin>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>API reference — Arnio</title>
   <meta name="description" content="Import arnio as ar. The core examples work with version 2.0.0. Key previews require version 2.1 or newer.">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="css/variables.css?v=20260522">
-  <link rel="stylesheet" href="css/base.css?v=20260522">
-  <link rel="stylesheet" href="css/layout.css?v=20260522">
-  <link rel="stylesheet" href="css/components.css?v=20260522">
-  <link rel="stylesheet" href="css/pages.css?v=20260522">
-  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/variables.css?v=20261213-3">
+  <link rel="stylesheet" href="css/base.css?v=20261213-3">
+  <link rel="stylesheet" href="css/layout.css?v=20261213-3">
+  <link rel="stylesheet" href="css/components.css?v=20261213-3">
+  <link rel="stylesheet" href="css/pages.css?v=20261213-3">
+  <script src="js/theme.js?v=3"></script>
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://arniolib.vercel.app/api.html">
   <link rel="canonical" href="https://arniolib.vercel.app/api.html">
@@ -23,28 +24,67 @@
   <meta name="twitter:description" content="Import arnio as ar. The core examples work with version 2.0.0. Key previews require version 2.1 or newer.">
   <meta name="twitter:image" content="https://arniolib.vercel.app/arnio-social-card.svg">
 </head>
-<body>
+<body class="api interior">
   <a href="#main-content" class="skip-link">Skip to content</a>
   <nav class="top-nav" aria-label="Main navigation">
-    <div class="container container--wide">
-      <a href="index.html" class="nav-brand" aria-label="Arnio home"><img src="arnio-logo.svg" alt="Arnio" height="32"></a>
-      <ul class="nav-links"><li><a href="docs.html">Docs</a></li><li><a href="api.html">API</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="contributing.html">Contributing</a></li><li><a href="architecture.html">Architecture</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="community.html">Community</a></li><li><a href="changelog.html">Changelog</a></li><li><a href="about.html">About Us</a></li></ul>
-      <div class="nav-actions">
-        <div class="search-wrapper">
-          <input
-            id="docs-search"
-            class="search-input"
-            type="text"
-            placeholder="Search docs... (Ctrl+K)"
-            aria-label="Search documentation"
-          />
-          <div id="search-results" class="search-results"></div>
-        </div>
-
-        <a href="https://discord.gg/xsEw7r78M" class="nav-discord" target="_blank" rel="noopener" aria-label="Join Discord">Discord</a><a href="https://github.com/im-anishraj/arnio" class="nav-github" target="_blank" rel="noopener" aria-label="View on GitHub">GitHub</a><button class="theme-toggle" aria-label="Toggle theme">Theme</button><button class="nav-hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-navigation">☰</button></div>
+    <div class="nav-inner">
+      <a href="index.html" class="nav-brand" aria-label="Arnio home"><img src="arnio-icon.svg" width="35" height="37" alt="">Arnio</a>
+      <div class="nav-links">
+        <a href="docs.html">Docs</a>
+        <a href="api.html">API</a>
+        <a href="benchmarks.html">Benchmarks</a>
+        <details class="resources">
+          <summary>Resources <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="resource-list">
+            <a href="community.html">Community</a>
+            <a href="contributing.html">Contributing</a>
+            <a href="architecture.html">Architecture</a>
+            <a href="roadmap.html">Roadmap</a>
+            <a href="changelog.html">Changelog</a>
+            <a href="about.html">About Arnio</a>
+          </div>
+        </details>
+      </div>
+      <div class="search-wrapper">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" id="docs-search" class="search-input" placeholder="Search docs" autocomplete="off" aria-label="Search documentation">
+        <kbd>Ctrl K</kbd>
+        <div id="search-results" class="search-results"></div>
+      </div>
+      <button class="theme-toggle icon-button" type="button" aria-label="Toggle theme">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path class="moon" d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/>
+            <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1V4M12 20V23M1 12H4M20 12H23M4 4L6 6M18 18L20 20M20 4L18 6M6 18L4 20"/></g>
+          </svg>
+        </button>
+      <a href="https://github.com/im-anishraj/arnio" class="nav-github" aria-label="Arnio on GitHub" title="Arnio on GitHub" target="_blank" rel="noopener">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.757-1.333-1.757-1.09-.745.082-.729.082-.729 1.205.084 1.84 1.237 1.84 1.237 1.07 1.834 2.807 1.304 3.492.997.108-.775.418-1.304.76-1.604-2.665-.305-5.467-1.332-5.467-5.93 0-1.31.467-2.382 1.235-3.222-.123-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.3 1.23A11.52 11.52 0 0112 6.844c1.02.005 2.045.138 3.003.404 2.29-1.552 3.296-1.23 3.296-1.23.654 1.653.242 2.874.12 3.176.77.84 1.233 1.911 1.233 3.222 0 4.61-2.807 5.623-5.48 5.921.43.37.814 1.102.814 2.222 0 1.606-.015 2.898-.015 3.293 0 .322.216.694.825.576C20.565 21.796 24 17.297 24 12c0-6.63-5.373-12-12-12z"/></svg>
+      </a>
+      <button type="button" class="nav-hamburger icon-button" aria-haspopup="dialog" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-navigation"><span></span><span></span></button>
     </div>
   </nav>
-  <div id="mobile-navigation" class="mobile-menu" role="navigation" aria-label="Mobile navigation"><a href="index.html">Home</a><a href="docs.html">Documentation</a><a href="api.html">API Reference</a><a href="benchmarks.html">Benchmarks</a><a href="contributing.html">Contributing</a><a href="architecture.html">Architecture</a><a href="roadmap.html">Roadmap</a><a href="community.html">Community</a><a href="https://discord.gg/xsEw7r78M" target="_blank" rel="noopener">Discord</a><a href="changelog.html">Changelog</a></div>
+  <dialog id="mobile-navigation" aria-label="Site navigation">
+    <div class="menu-top">
+      <a class="nav-brand" href="index.html"><img src="arnio-icon.svg" width="35" height="37" alt="">Arnio</a>
+      
+      <button class="menu-close icon-button" type="button" aria-label="Close menu" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2"><path d="M5 5 19 19M5 19 19 5"/></svg>
+      </button>
+    </div>
+    <nav class="menu-links" aria-label="All pages">
+      <a href="index.html">Home</a>
+      <a href="docs.html">Documentation</a>
+      <a href="api.html">API reference</a>
+      <a href="benchmarks.html">Benchmarks</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="roadmap.html">Roadmap</a>
+      <a href="changelog.html">Changelog</a>
+      <a href="community.html">Community</a>
+      <a href="contributing.html">Contributing</a>
+      <a href="about.html">About Arnio</a>
+    </nav>
+    <div class="menu-foot"><a href="https://github.com/im-anishraj/arnio">GitHub ↗</a><a href="https://pypi.org/project/arnio/">PyPI ↗</a><a href="https://discord.gg/xsEw7r78M">Discord ↗</a></div>
+  </dialog>
 
   <header class="page-hero">
     <div class="container">
@@ -108,10 +148,11 @@
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
-        <div class="footer-brand"><img src="arnio-logo.svg" alt="Arnio" height="32" loading="lazy" decoding="async"><p>Data quality checks for pandas, from import to analysis.</p></div>
-        <div><h4 class="footer-heading">Project</h4><ul class="footer-links"><li><a href="docs.html">Docs</a></li><li><a href="api.html">API</a></li><li><a href="about.html">About</a></li><li><a href="changelog.html">Changelog</a></li></ul></div>
+        <div class="footer-brand"><a class="nav-brand" href="index.html"><img src="arnio-icon.svg" width="35" height="37" alt="">Arnio</a><p>Data quality checks for pandas, from import to analysis.</p></div>
+        <div><h4 class="footer-heading">Project</h4><ul class="footer-links"><li><a href="docs.html">Docs</a></li><li><a href="api.html">API</a></li><li><a href="https://pypi.org/project/arnio/">PyPI</a></li><li><a href="about.html">About</a></li><li><a href="changelog.html">Changelog</a></li></ul></div>
         <div><h4 class="footer-heading">Engineering</h4><ul class="footer-links"><li><a href="architecture.html">Architecture</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="roadmap.html">Roadmap</a></li></ul></div>
         <div><h4 class="footer-heading">Community</h4><ul class="footer-links"><li><a href="contributing.html">Contributing</a></li><li><a href="community.html">Community</a></li>
+         <li><a href="https://discord.gg/xsEw7r78M">Discord</a></li>
          <li class="footer-socials">
             <a href="https://github.com/im-anishraj/arnio" target="_blank" rel="noopener" aria-label="GitHub">
               <svg viewBox="0 0 24 24" fill="currentColor">

@@ -34,6 +34,8 @@ if (searchInput && resultsBox) {
     { title: "KeyConflict, strip, casefold and unpad_digits", page: "api.html#keys" },
   ];
 
+  const shortcut = searchInput.parentElement.querySelector("kbd");
+  if (shortcut && /mac/i.test(navigator.platform)) shortcut.textContent = "⌘ K";
   let selectedIndex = -1;
 
   function closeResults() {
@@ -46,7 +48,19 @@ if (searchInput && resultsBox) {
   function render(items) {
     closeResults();
     resultsBox.replaceChildren();
-    if (!items.length) return;
+    if (!items.length) {
+      if (searchInput.value.trim()) {
+        const empty = document.createElement("div");
+        empty.className = "no-matches";
+        empty.setAttribute("role", "option");
+        empty.setAttribute("aria-disabled", "true");
+        empty.textContent = "No matches. Try “schema” or “install”.";
+        resultsBox.appendChild(empty);
+        resultsBox.classList.add("show");
+        searchInput.setAttribute("aria-expanded", "true");
+      }
+      return;
+    }
 
     items.forEach((item, idx) => {
       const link = document.createElement("a");
@@ -80,6 +94,7 @@ if (searchInput && resultsBox) {
   });
 
   document.addEventListener("keydown", (e) => {
+    if (document.querySelector("dialog[open]")) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
       searchInput.focus();
@@ -92,10 +107,11 @@ if (searchInput && resultsBox) {
       return;
     }
     if (!resultsBox.classList.contains("show")) return;
-    const results = resultsBox.children;
-    if (e.key === "Enter" && selectedIndex >= 0) {
+    const results = resultsBox.querySelectorAll("a");
+    if (!results.length) return;
+    if (e.key === "Enter") {
       e.preventDefault();
-      results[selectedIndex].click();
+      results[Math.max(0, selectedIndex)].click();
       return;
     }
     if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;

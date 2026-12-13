@@ -1,11 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="150" height="64" viewBox="0 0 150 64" role="img" aria-label="Arnio">
-  <text x="6" y="40" fill="#36506f" font-family="Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="25" font-style="italic" font-weight="800" letter-spacing="1.2">Arnio</text>
-  <g transform="translate(102 13) scale(.48)">
-    <path fill="#2dd4bf" d="M10 6h20l-5 18H5z"/>
-    <path fill="#6d5bd0" d="M35 6h20l-5 18H30z"/>
-    <path fill="#ff6b4a" d="M60 6h15l-5 18H55z"/>
-    <path fill="#6d5bd0" d="M22 30h20l-5 18H17z"/>
-    <path fill="#2dd4bf" d="M47 30h20l-5 18H42z"/>
-    <path fill="#ff6b4a" d="M42 54h20l-5 18H37z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 136 41">
+  <title>Arnio</title>
+  <path d="M2.5 13.3 18 5l15.5 8.3L18 21.6Z" fill="#aa7bff"/>
+  <path d="M2.5 19.7 7 17.3 18 23.2l11-5.9 4.5 2.4L18 28Z" fill="#794bfc"/>
+  <path d="M2.5 26.1 7 23.7 18 29.6l11-5.9 4.5 2.4L18 34.4Z" fill="#4e26ea"/>
+  <g fill="#18162a" fill-rule="evenodd">
+    <path d="M40 33 49 8h7l9 25h-5.8l-1.8-5.5h-10L45.7 33Zm9-10h7l-3.5-10Z"/>
+    <path d="M67 33V14h5v3.5q1.6-4 6-3.8v5.2q-5.7-.7-5.7 5V33Z"/>
+    <path d="M81 33V14h5v2.6a7 7 0 0 1 5.9-3q6.6 0 6.6 7.6V33H93V22q0-4-3.3-4-3.5 0-3.5 4.5V33Z"/>
+    <path d="M102 14h5.3v19H102Z"/>
+    <circle cx="104.6" cy="8.8" r="3"/>
+    <path d="M110.5 23.5q0-9.9 9.7-9.9 9.7 0 9.7 9.9 0 9.9-9.7 9.9-9.7 0-9.7-9.9Zm5.3 0q0 5.5 4.4 5.5 4.4 0 4.4-5.5 0-5.5-4.4-5.5-4.4 0-4.4 5.5Z"/>
   </g>
 </svg>

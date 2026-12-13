@@ -28,8 +28,7 @@
   function getPreferred() {
     const stored = safeGet(STORAGE_KEY);
     if (stored === DARK || stored === LIGHT) return stored;
-    // Fall back to system preference
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? DARK : LIGHT;
+    return LIGHT;
   }
   function applyWithoutSaving(theme) {
     document.documentElement.setAttribute('data-theme', theme);
@@ -47,7 +46,6 @@
     if (!btn) return;
     btn.setAttribute('aria-label', theme === DARK ? 'Switch to light mode' : 'Switch to dark mode');
     btn.setAttribute('aria-pressed', theme === DARK ? 'true' : 'false');
-    btn.innerHTML = theme === DARK ? '☀️' : '🌙';
   }
 
   function toggle() {
@@ -57,15 +55,6 @@
 
   // Apply immediately to prevent flash
   applyWithoutSaving(getPreferred());
-
-  // Listen for system preference changes
-  if (window.matchMedia) {
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
-      if (!safeGet(STORAGE_KEY)) {
-        applyWithoutSaving(e.matches ? DARK : LIGHT);
-      }
-    });
-  }
 
   // Bind toggle button after DOM ready
   document.addEventListener('DOMContentLoaded', function () {
