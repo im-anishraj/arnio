@@ -71,11 +71,17 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Build from source archive and verify package files
         run: |
-          python -m pip install build twine
-          python -m build --outdir "$RUNNER_TEMP/dist"
+          # The pinned PyPI publisher validates metadata through version 2.4.
+          python -m pip install build twine 'hatchling==1.27.0'
+          python -m build --no-isolation --outdir "$RUNNER_TEMP/dist"
           python tools/verify_distribution.py "$RUNNER_TEMP/dist"
           python -m twine check --strict "$RUNNER_TEMP"/dist/*
           (cd "$RUNNER_TEMP/dist" && sha256sum *.whl *.tar.gz)
+      - name: Validate with the exact Twine and packaging versions used by the uploader
+        run: |
+          python -m venv "$RUNNER_TEMP/publisher"
+          "$RUNNER_TEMP/publisher/bin/python" -m pip install 'twine==6.1.0' 'packaging==25.0'
+          "$RUNNER_TEMP/publisher/bin/python" -m twine check --strict "$RUNNER_TEMP"/dist/*
       - name: Install wheel with minimum pandas or current dependencies
         run: |
           if [ "${{ matrix.python }}" = "3.10" ]; then
