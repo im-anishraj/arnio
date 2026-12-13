@@ -24,6 +24,19 @@
     trigger.focus({ preventScroll: true });
   });
 
+  const resources = nav.querySelector(".resources");
+  const closeResources = event => {
+    if (!resources.contains(event.target)) resources.open = false;
+  };
+  document.addEventListener("click", closeResources);
+  document.addEventListener("focusin", closeResources);
+  document.addEventListener("keydown", event => {
+    if (resources.open && event.key === "Escape") {
+      resources.open = false;
+      resources.querySelector("summary").focus();
+    }
+  });
+
   const up = document.createElement("button");
   up.className = "scroll-top-btn";
   up.type = "button";
@@ -75,7 +88,6 @@
   window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("resize", schedule);
   window.addEventListener("pageshow", () => {
-    document.body.classList.remove("page-exit");
     schedule();
   });
   update();

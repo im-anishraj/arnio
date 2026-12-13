@@ -56,6 +56,27 @@
       // Anchor buttons to the outer header so horizontal scrolling keeps them visible.
       if (!pre.closest('.code-block')) pre.style.position = 'relative';
       pre.appendChild(btn);
+
+      // Soft wrapping affects only the rendered lines. Copy the original text.
+      const header = pre.closest('.code-block')?.querySelector('.code-block-header');
+      if (!header) return;
+      const wrap = document.createElement('button');
+      wrap.type = 'button';
+      wrap.className = 'wrap-code';
+      wrap.textContent = 'Wrap';
+      wrap.setAttribute('aria-label', 'Wrap long code lines');
+      wrap.setAttribute('aria-pressed', 'false');
+      header.appendChild(wrap);
+      function updateWrap() {
+        wrap.hidden = !pre.classList.contains('wrapped') && pre.scrollWidth <= pre.clientWidth + 1;
+      }
+      wrap.addEventListener('click', () => {
+        const active = pre.classList.toggle('wrapped');
+        wrap.setAttribute('aria-pressed', String(active));
+        updateWrap();
+      });
+      if ('ResizeObserver' in window) new ResizeObserver(updateWrap).observe(pre);
+      updateWrap();
     });
 
     // ── Install command click-to-copy ─────────────────────────
@@ -85,15 +106,15 @@
     });
 
     function showCopyFeedback(el) {
-      const original = el.innerHTML;
       const hint = el.querySelector('.copy-hint');
-      if (hint) {
-        hint.textContent = 'Copied!';
-        setTimeout(function () { hint.textContent = 'click to copy'; }, 2000);
-      } else {
-        el.style.borderColor = 'var(--color-success)';
-        setTimeout(function () { el.style.borderColor = ''; }, 1500);
-      }
+      if (!hint || hint.classList.contains('copied')) return;
+      const original = Array.from(hint.childNodes);
+      hint.classList.add('copied');
+      hint.textContent = 'Copied!';
+      setTimeout(function () {
+        hint.replaceChildren(...original);
+        hint.classList.remove('copied');
+      }, 1800);
     }
 
     // ── Minimal syntax highlighting ──────────────────────────

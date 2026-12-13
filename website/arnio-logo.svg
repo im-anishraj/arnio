@@ -1,8 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 156 32" fill="#fff">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 136 41">
   <title>Arnio</title>
-  <path fill-rule="evenodd" d="M0 3Q0 0 3 0H29Q32 0 32 3V32H18V23H14V32H0ZM12 12V15H20V12Z"/>
-  <path fill-rule="evenodd" d="M35 0H64Q67 0 67 3V14Q67 17 63 17H60Q67 18 67 22V32H53V23H49V32H35ZM48 11V14H55V11Z"/>
-  <path d="M70 32V0H83L90 11V0H102V32H89L82 21V32Z"/>
-  <path d="M105 0H121V32H105Z"/>
-  <path fill-rule="evenodd" d="M124 4Q124 0 128 0H152Q156 0 156 4V28Q156 32 152 32H128Q124 32 124 28ZM138 11V21H142V11Z"/>
+  <path d="M2.5 13.3 18 5l15.5 8.3L18 21.6Z" fill="#66f6d7"/>
+  <path d="M2.5 19.7 7 17.3 18 23.2l11-5.9 4.5 2.4L18 28Z" fill="#21d9c3"/>
+  <path d="M2.5 26.1 7 23.7 18 29.6l11-5.9 4.5 2.4L18 34.4Z" fill="#22a8d7"/>
+  <g fill="#f6feff" fill-rule="evenodd">
+    <path d="M40 33 49 8h7l9 25h-5.8l-1.8-5.5h-10L45.7 33Zm9-10h7l-3.5-10Z"/>
+    <path d="M67 33V14h5v3.5q1.6-4 6-3.8v5.2q-5.7-.7-5.7 5V33Z"/>
+    <path d="M81 33V14h5v2.6a7 7 0 0 1 5.9-3q6.6 0 6.6 7.6V33H93V22q0-4-3.3-4-3.5 0-3.5 4.5V33Z"/>
+    <path d="M102 14h5.3v19H102Z"/>
+    <circle cx="104.6" cy="8.8" r="3"/>
+    <path d="M110.5 23.5q0-9.9 9.7-9.9 9.7 0 9.7 9.9 0 9.9-9.7 9.9-9.7 0-9.7-9.9Zm5.3 0q0 5.5 4.4 5.5 4.4 0 4.4-5.5 0-5.5-4.4-5.5-4.4 0-4.4 5.5Z"/>
+  </g>
 </svg>

@@ -27,9 +27,10 @@ def test_published_quick_start(page):
     run_example(page, "published-validate", "assert not result.passed and result.issues")
 
 
-def test_published_cleaning():
+@pytest.mark.parametrize("page", ["index.html", "docs.html"])
+def test_published_cleaning(page):
     run_example(
-        "docs.html",
+        page,
         "published-clean",
         'assert cleaned["name"].tolist() == ["Ada", "Lin"]',
     )

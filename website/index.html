@@ -7,12 +7,12 @@
   <title>Arnio — Data quality checks for pandas</title>
   <meta name="description" content="Validate, profile and clean pandas data with Arnio. Preview changes to identifiers before applying them.">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="css/variables.css?v=20261213">
-  <link rel="stylesheet" href="css/base.css?v=20261213">
-  <link rel="stylesheet" href="css/layout.css?v=20261213">
-  <link rel="stylesheet" href="css/components.css?v=20261213">
-  <link rel="stylesheet" href="css/pages.css?v=20261213">
-  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/variables.css?v=20261213-2">
+  <link rel="stylesheet" href="css/base.css?v=20261213-2">
+  <link rel="stylesheet" href="css/layout.css?v=20261213-2">
+  <link rel="stylesheet" href="css/components.css?v=20261213-2">
+  <link rel="stylesheet" href="css/pages.css?v=20261213-2">
+  <script src="js/theme.js?v=2"></script>
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://arniolib.vercel.app/">
   <link rel="canonical" href="https://arniolib.vercel.app/">
@@ -26,32 +26,47 @@
 </head>
 <body class="home">
   <a href="#main-content" class="skip-link">Skip to content</a>
-  <a class="announcement" href="docs.html#keys">Arnio 2.1.0 is here. Preview key collisions <span aria-hidden="true">→</span></a>
   <nav class="top-nav" aria-label="Main navigation">
     <div class="nav-inner">
-      <a href="index.html" class="nav-brand" aria-label="Arnio home"><img src="arnio-logo.svg" alt="Arnio" width="130" height="27"></a>
+      <a href="index.html" class="nav-brand" aria-label="Arnio home"><img src="arnio-icon.svg" width="35" height="37" alt="">Arnio</a>
       <div class="nav-links">
         <a href="docs.html">Docs</a>
         <a href="api.html">API</a>
         <a href="benchmarks.html">Benchmarks</a>
-        <a href="community.html">Community</a>
+        <details class="resources">
+          <summary>Resources <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="resource-list">
+            <a href="community.html">Community</a>
+            <a href="contributing.html">Contributing</a>
+            <a href="architecture.html">Architecture</a>
+            <a href="roadmap.html">Roadmap</a>
+            <a href="changelog.html">Changelog</a>
+            <a href="about.html">About Arnio</a>
+          </div>
+        </details>
       </div>
-      <a href="https://github.com/im-anishraj/arnio" class="nav-github" aria-label="Arnio on GitHub" target="_blank" rel="noopener">
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.757-1.333-1.757-1.09-.745.082-.729.082-.729 1.205.084 1.84 1.237 1.84 1.237 1.07 1.834 2.807 1.304 3.492.997.108-.775.418-1.304.76-1.604-2.665-.305-5.467-1.332-5.467-5.93 0-1.31.467-2.382 1.235-3.222-.123-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.3 1.23A11.52 11.52 0 0112 6.844c1.02.005 2.045.138 3.003.404 2.29-1.552 3.296-1.23 3.296-1.23.654 1.653.242 2.874.12 3.176.77.84 1.233 1.911 1.233 3.222 0 4.61-2.807 5.623-5.48 5.921.43.37.814 1.102.814 2.222 0 1.606-.015 2.898-.015 3.293 0 .322.216.694.825.576C20.565 21.796 24 17.297 24 12c0-6.63-5.373-12-12-12z"/></svg>
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.6 15.1 8l7.1 1-5.1 5 1.2 7.1-6.3-3.35-6.3 3.35L6.9 14 1.8 9l7.1-1Z"/></svg>
-      </a>
-      <button type="button" class="nav-hamburger icon-button" aria-haspopup="dialog" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-navigation"><span></span><span></span></button>
-    </div>
-  </nav>
-  <dialog id="mobile-navigation" aria-label="Site navigation">
-    <div class="menu-top">
-      <a class="nav-brand" href="index.html"><img src="arnio-logo.svg" alt="Arnio home" width="130" height="27"></a>
+      <div class="search-wrapper">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" id="docs-search" class="search-input" placeholder="Search docs" autocomplete="off" aria-label="Search documentation">
+        <kbd>Ctrl K</kbd>
+        <div id="search-results" class="search-results"></div>
+      </div>
       <button class="theme-toggle icon-button" type="button" aria-label="Toggle theme">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
             <path class="moon" d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/>
             <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1V4M12 20V23M1 12H4M20 12H23M4 4L6 6M18 18L20 20M20 4L18 6M6 18L4 20"/></g>
           </svg>
         </button>
+      <a href="https://github.com/im-anishraj/arnio" class="nav-github" aria-label="Arnio on GitHub" title="Arnio on GitHub" target="_blank" rel="noopener">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.757-1.333-1.757-1.09-.745.082-.729.082-.729 1.205.084 1.84 1.237 1.84 1.237 1.07 1.834 2.807 1.304 3.492.997.108-.775.418-1.304.76-1.604-2.665-.305-5.467-1.332-5.467-5.93 0-1.31.467-2.382 1.235-3.222-.123-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.3 1.23A11.52 11.52 0 0112 6.844c1.02.005 2.045.138 3.003.404 2.29-1.552 3.296-1.23 3.296-1.23.654 1.653.242 2.874.12 3.176.77.84 1.233 1.911 1.233 3.222 0 4.61-2.807 5.623-5.48 5.921.43.37.814 1.102.814 2.222 0 1.606-.015 2.898-.015 3.293 0 .322.216.694.825.576C20.565 21.796 24 17.297 24 12c0-6.63-5.373-12-12-12z"/></svg>
+      </a>
+      <button type="button" class="nav-hamburger icon-button" aria-haspopup="dialog" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-navigation"><span></span><span></span></button>
+    </div>
+  </nav>
+  <dialog id="mobile-navigation" aria-label="Site navigation">
+    <div class="menu-top">
+      <a class="nav-brand" href="index.html"><img src="arnio-icon.svg" width="35" height="37" alt="">Arnio</a>
+      
       <button class="menu-close icon-button" type="button" aria-label="Close menu" autofocus>
         <svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2"><path d="M5 5 19 19M5 19 19 5"/></svg>
       </button>
@@ -73,36 +88,183 @@
 
   <main id="main-content">
     <section class="hero">
-      <div class="hero-art" aria-hidden="true"></div>
-      <div class="hero-inner">
-        <h1>Data quality<br>for pandas</h1>
-        <div class="hero-actions">
-          <a href="docs.html#install" class="btn btn-primary">Get started</a>
-          <a href="docs.html" class="btn btn-secondary">Browse docs</a>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <a class="release" href="docs.html#keys"><strong>v2.1.0</strong> Preview key collisions <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+          <h1>Data quality<br>for <em>pandas.</em></h1>
+          <p>Validate DataFrames, clean messy columns, and catch conflicting IDs before you apply changes.</p>
+          <div class="hero-actions">
+            <a href="docs.html#install" class="btn btn-primary">Get started <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+            <a href="docs.html" class="btn btn-secondary"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v14M3 4q5-1.5 9 2 4-3.5 9-2v15q-5-2-9 1-4-3-9-1Z"/></svg> Browse docs</a>
+          </div>
+          <button type="button" class="hero-install" data-cmd="python -m pip install arnio" aria-label="Copy install command">
+            <span class="prompt" aria-hidden="true">$</span><span>python -m pip install arnio</span>
+            <span class="copy-hint" aria-live="polite"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></svg></span>
+          </button>
+        </div>
+        <div class="visual">
+          <div class="depth">
+            <svg class="data-scene" viewBox="0 0 680 570" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="cap" x1="0" y1="0" x2=".85" y2="1">
+                  <stop stop-color="#abfff1"/><stop offset=".25" stop-color="#19c8c7"/>
+                  <stop offset=".56" stop-color="#158797"/><stop offset=".86" stop-color="#125774"/><stop offset="1" stop-color="#0d2b48"/>
+                </linearGradient>
+                <linearGradient id="glass" x1="0" y1="0" x2=".28" y2="1">
+                  <stop stop-color="#167185"/><stop offset=".51" stop-color="#0f263e"/><stop offset="1" stop-color="#06597d"/>
+                </linearGradient>
+                <linearGradient id="edge">
+                  <stop stop-color="#d2fff3"/><stop offset=".18" stop-color="#41e7cf"/><stop offset=".45" stop-color="#31c3dd"/>
+                  <stop offset=".5" stop-color="#c0fcff"/><stop offset=".63" stop-color="#63edff"/><stop offset=".9" stop-color="#1398bb"/><stop offset="1" stop-color="#78e7ff"/>
+                </linearGradient>
+                <linearGradient id="wall">
+                  <stop stop-color="#2ab6c4"/><stop offset=".03" stop-color="#08798a"/><stop offset=".26" stop-color="#0e4d67"/>
+                  <stop offset=".47" stop-color="#0b7183"/><stop offset=".5" stop-color="#43deea"/><stop offset=".535" stop-color="#085383"/>
+                  <stop offset=".79" stop-color="#04264f"/><stop offset=".94" stop-color="#074268"/><stop offset="1" stop-color="#0da8dc"/>
+                </linearGradient>
+                <linearGradient id="chip" x1=".25" y1="0" x2=".65" y2=".95">
+                  <stop stop-color="#0f7579"/><stop offset=".46" stop-color="#063547"/><stop offset="1" stop-color="#071c30"/>
+                </linearGradient>
+                <linearGradient id="tick" x1="0" y1="0" x2=".8" y2=".85">
+                  <stop stop-color="#fff"/><stop offset=".55" stop-color="#abffeb"/><stop offset="1" stop-color="#3fefcb"/>
+                </linearGradient>
+                <radialGradient id="light">
+                  <stop stop-color="#53ffe7" stop-opacity=".7"/><stop offset=".58" stop-color="#12c7cb" stop-opacity=".18"/><stop offset="1" stop-color="#11a2da" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="ray" x1="0" y1="0" x2="0" y2="1">
+                  <stop stop-color="#24ffcd" stop-opacity="0"/><stop offset=".5" stop-color="#33ddeb" stop-opacity=".25"/><stop offset="1" stop-color="#117abc" stop-opacity="0"/>
+                </linearGradient>
+                <pattern id="matrix" width="70" height="35" patternUnits="userSpaceOnUse">
+                  <path d="M0 0 70 35M70 0 0 35" stroke="#57ced8" stroke-width=".8" opacity=".18"/>
+                  <circle cx="35" cy="17.5" r="1.2" fill="#54eee4" opacity=".55"/>
+                </pattern>
+                <pattern id="cells" width="34" height="34" patternUnits="userSpaceOnUse" x="-17" y="-17">
+                  <rect x="1.7" y="1.7" width="30.6" height="30.6" rx="4" fill="#062039" fill-opacity=".35" stroke="#cbfff8" stroke-opacity=".5"/>
+                </pattern>
+                <pattern id="points" width="13" height="13" patternUnits="userSpaceOnUse">
+                  <circle cx="6" cy="6" r="1.55" fill="#8df2ff" opacity=".62"/>
+                </pattern>
+                <pattern id="bits" width="93" height="24" patternUnits="userSpaceOnUse">
+                  <path d="M4 6H48M57 6H68M4 17H13M22 17H40M49 17H85" stroke="#60efee" stroke-width="2.7" stroke-linecap="round" opacity=".65"/>
+                </pattern>
+                <path id="surface" d="M-222-8 -16-111Q0-119 16-111L222-8Q238 0 222 8L16 111Q0 119-16 111L-222 8Q-238 0-222-8Z"/>
+                <g id="sheet">
+                  <use href="#surface" y="19" fill="#06182b" stroke="url(#edge)" stroke-width="1.3"/>
+                  <path d="M-230 0V18Q-230 23-222 27L-16 130Q0 138 16 130L222 27Q230 23 230 18V0L0 109Z" fill="url(#wall)" stroke="url(#edge)" stroke-width="1"/>
+                  <use href="#surface" y="14" stroke="#62fffa" stroke-opacity=".48" fill="none"/>
+                  <use href="#surface" fill="url(#glass)" stroke="url(#edge)" stroke-width="1.8"/>
+                </g>
+                <path id="mark" d="M-59-8Q-64-15-56-18L-40-24Q-35-26-30-21L-14-3 42-39Q48-42 52-39L68-32Q76-28 69-23L-8 27Q-15 31-21 26Z"/>
+                <g id="cube" stroke="#6ef5ee" stroke-linejoin="round" stroke-width=".7">
+                  <path d="M-11 0 0-5.5 11 0 0 5.5Z" fill="#4dffe0"/>
+                  <path d="M-11 0 0 5.5V18L-11 12.5Z" fill="#147c85"/>
+                  <path d="M11 0 0 5.5V18L11 12.5Z" fill="#0a3a58"/>
+                </g>
+                <g id="pin"><circle r="13" fill="url(#light)"/><circle r="3" fill="#acffed"/></g>
+              </defs>
+              <g class="network">
+                <rect width="680" height="570" fill="url(#matrix)"/>
+                <g stroke="#2397a8" stroke-width="1.15" stroke-linecap="round">
+                  <path id="flow1" d="M-20 130 175 227.5V297.5L350 385 455 332.5 700 455"/>
+                  <path id="flow2" d="M35 472.5 140 420V350L490 175V105L700 0"/>
+                  <path id="flow3" d="M70 0 210 70V140L560 315V385L700 455"/>
+                  <path id="flow4" d="M35 520V402.5L455 192.5 560 245 700 175"/>
+                </g>
+                <g stroke="#6df8ed" stroke-width="2" stroke-linecap="round" class="signals">
+                  <use href="#flow1"/><use href="#flow2"/><use href="#flow3"/><use href="#flow4"/>
+                </g>
+                <use href="#pin" x="140" y="420"/><use href="#pin" x="560" y="385"/>
+                <use href="#pin" x="490" y="105"/><use href="#pin" x="210" y="70"/>
+                <use href="#pin" x="595" y="227.5"/><use href="#pin" x="105" y="192.5"/>
+              </g>
+              <g transform="translate(340 357)">
+                <ellipse rx="325" ry="190" cy="32" fill="url(#light)" opacity=".52"/>
+                <g stroke="#58c8e3" stroke-opacity=".35" stroke-width=".95">
+                  <use href="#surface" transform="translate(0 48) scale(1.09)" stroke-dasharray="3 7"/>
+                  <use href="#surface" transform="translate(0 66) scale(1.15)" opacity=".45"/>
+                </g>
+                <path d="M-202-206V26L0 132 202 26V-206Z" fill="url(#ray)"/>
+                <g class="plate base-plate">
+                  <use href="#sheet"/>
+                  <rect x="-120" y="-120" width="240" height="240" rx="10" fill="url(#points)" transform="matrix(.9 .45 -.9 .45 0 0)"/>
+                  <use href="#surface" transform="scale(.96)" stroke="#4cc3ff" stroke-width="1.5"/>
+                  <path d="M-201 19-148 45.5M-137 51-129 55M-120 59.5-98 70.5" stroke="#7deaff" stroke-width="4" stroke-linecap="round"/>
+                </g>
+                <g stroke="#66fcf3" opacity=".56" stroke-dasharray="2 5">
+                  <path d="M-216-170V6M216-170V6M-120-109V53M120-109V53M0-60V108"/>
+                </g>
+                <g transform="translate(0 -86)">
+                  <g class="plate middle-plate">
+                    <ellipse rx="265" ry="134" cy="32" fill="url(#light)" opacity=".52"/>
+                    <use href="#sheet"/>
+                    <rect x="-118" y="-118" width="236" height="236" rx="11" fill="url(#bits)" transform="matrix(.9 .45 -.9 .45 0 0)"/>
+                    <use href="#surface" transform="scale(.955)" stroke="#58ecf4" stroke-width="1.25"/>
+                    <path d="M82 78 95 71.5M106 66 118 60M129 54.5 170 34" stroke="#99ffe9" stroke-linecap="round" stroke-width="3"/>
+                  </g>
+                </g>
+                <g transform="translate(0 -172)">
+                  <g class="plate top-plate">
+                    <ellipse rx="265" ry="160" cy="33" fill="url(#light)"/>
+                    <use href="#sheet"/>
+                    <use href="#surface" fill="url(#cap)" stroke="url(#edge)" stroke-width="2.2"/>
+                    <g transform="matrix(.9 .45 -.9 .45 0 0)">
+                      <rect x="-119" y="-119" width="238" height="238" rx="9" fill="url(#cells)"/>
+                      <g fill="#72ffe0" stroke="#c9fff6" stroke-opacity=".8">
+                        <rect class="cell" width="30" height="30" x="-117" y="19" rx="4"/>
+                        <rect class="cell" width="30" height="30" x="-83" y="-83" rx="4"/>
+                        <rect class="cell" width="30" height="30" x="-15" y="87" rx="4"/>
+                        <rect class="cell" width="30" height="30" x="87" y="53" rx="4"/>
+                        <rect class="cell" width="30" height="30" x="53" y="-83" rx="4"/>
+                      </g>
+                      <rect x="-59" y="-59" width="118" height="118" rx="16" fill="#021523" opacity=".6"/>
+                      <rect x="-63" y="-63" width="114" height="114" rx="14" fill="url(#chip)" stroke="#37bed1" stroke-width="2"/>
+                      <rect x="-70" y="-70" width="114" height="114" rx="14" fill="url(#chip)" stroke="#8dffe1" stroke-width="2"/>
+                    </g>
+                    <g class="check-mark" transform="translate(0 -10)">
+                      <use href="#mark" y="8" fill="#0b7775"/><use href="#mark" y="4" fill="#20c7ad"/>
+                      <use href="#mark" fill="url(#tick)" stroke="#e1fff7" stroke-width="1.4"/>
+                    </g>
+                    <path d="M-223-7-17-110Q0-119 17-110L223-7" stroke="#dbfff9" stroke-width="1.6"/>
+                    <use href="#pin" x="-208" y="-15"/><use href="#pin" x="147" y="45"/>
+                  </g>
+                </g>
+              </g>
+              <g class="satellites">
+                <use href="#cube" x="100" y="291"/><use href="#cube" x="572" y="117"/>
+                <use href="#cube" transform="translate(416 519) scale(.65)"/>
+                <use href="#cube" transform="translate(170 107) scale(.63)"/>
+              </g>
+            </svg>
+          </div>
+          <button type="button" class="motion-control" aria-label="Pause animation" title="Pause animation" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 5v14M15.5 5v14" stroke-width="3"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v16l13-8Z"/></svg></button>
         </div>
       </div>
     </section>
 
-    <section class="intro">
+    <section class="examples" aria-label="Arnio examples">
       <div class="container">
-        <h2>Check, clean, repeat</h2>
-        <p>Arnio checks your DataFrames against the rules you set. Find the rows that fail and see which IDs would collide before you clean them.</p>
-        <button type="button" class="hero-install" data-cmd="python -m pip install arnio" aria-label="Copy install command">
-          <span aria-hidden="true">$</span> python -m pip install arnio <span class="copy-hint" aria-live="polite">click to copy</span>
+        <div class="feature-tabs" aria-label="Choose an example" hidden>
+        <button type="button" id="tab-validate" data-panel="validate">
+          <span class="feature-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3.8 5.3v6.2c0 5.5 4.7 8.9 8.2 10.5 3.5-1.6 8.2-5 8.2-10.5V5.3Z"/><path d="m8.4 11.6 2.5 2.5 4.9-5.2"/></svg></span>
+          <span class="feature-text"><strong>Validate</strong><span>Check values against a schema.</span></span>
         </button>
-        <p class="requirements">Python 3.10+ <span>pandas 1.5+</span> <a href="https://pypi.org/project/arnio/">PyPI ↗</a></p>
-      </div>
-    </section>
-
-    <section class="showcase validation">
-      <div class="container split">
-        <div class="story">
-          <div class="eyebrow"><span class="validation-icon" aria-hidden="true"></span> Validation</div>
-          <h2>Catch the bad order</h2>
-          <p>A negative quantity is still an integer. Set a minimum of one and see which order fails before it affects sales totals.</p>
-          <a class="text-link" href="docs.html#quickstart">Run the example <span>→</span></a>
+        <button type="button" id="tab-clean" data-panel="clean">
+          <span class="feature-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 4 2.2 6.5 6.3 2.2-6.3 2.1L9.5 21l-2.1-6.2L1 12.7l6.4-2.2L9.5 4ZM19 2v6m-3-3h6m-2 12v4m-2-2h4"/></svg></span>
+          <span class="feature-text"><strong>Clean</strong><span>Transform columns in order.</span></span>
+        </button>
+        <button type="button" id="tab-preview" data-panel="preview">
+          <span class="feature-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></span>
+          <span class="feature-text"><strong>Preview IDs</strong><span>Find collisions before editing.</span></span>
+        </button>
         </div>
-        <div class="code-block">
+        <article class="example" id="validate">
+          <div class="explanation">
+            <span class="example-name">ar.validate()</span>
+            <h2>Catch a bad order</h2>
+            <p>A negative quantity is still an integer. Set a minimum of one and see which order fails before it affects sales totals.</p>
+            <a class="text-link" href="docs.html#quickstart">Try the quick start <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+          </div>
+          <div class="code-block">
             <div class="code-block-header">Python</div>
             <pre><code class="language-python" data-example="published-validate">import arnio as ar
 import pandas as pd
@@ -112,13 +274,30 @@ schema = ar.Schema({"quantity": ar.Int(min=1)})
 result = ar.validate(orders, schema)
 print(result.passed)  # False
 print(result.issues)  # The second order has a negative quantity.</code></pre>
+            <div class="outcome"><span>Result</span>The second order fails the minimum quantity check.</div>
           </div>
-      </div>
-    </section>
+        </article>
+        <article class="example" id="clean">
+          <div class="explanation">
+            <span class="example-name">ar.clean()</span>
+            <h2>Make each step count</h2>
+            <p>Trim the spaces first. Now the two entries for Ada match, and the next step can remove the duplicate.</p>
+            <a class="text-link" href="docs.html#clean">Explore cleaning <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+          </div>
+          <div class="code-block">
+            <div class="code-block-header">Python</div>
+            <pre><code class="language-python" data-example="published-clean">import arnio as ar
+import pandas as pd
 
-    <section class="showcase keys">
-      <div class="container split story">
-        <div class="eyebrow"><span class="keys-icon" aria-hidden="true"></span> Identifier preview</div>
+people = pd.DataFrame({"name": [" Ada ", "Ada", "Lin"]})
+cleaned = ar.clean(people, ["strip_whitespace", "drop_duplicates"])
+print(cleaned["name"].tolist())  # ['Ada', 'Lin']
+print(ar.profile(cleaned).quality_score)</code></pre>
+            <div class="outcome"><span>Result</span>Two names remain, Ada and Lin.</div>
+          </div>
+        </article>
+        <article class="example" id="preview">
+        <span class="example-name">ar.preview_keys()</span>
         <h2>Will two customer IDs become one?</h2>
         <p class="section-lede"><strong>Requires Arnio 2.1+.</strong> Trimming and lowercasing turn “ AC7” and “ac7” into the same ID. Arnio identifies the step that caused the collision and separates it from the two existing B2 records. <a href="docs.html#keys">Check your version</a> to try it.</p>
         <div class="code-block">
@@ -135,29 +314,28 @@ if plan.blocked:
     print(plan.summary())
 else:
     cleaned = plan.apply(customers)</code></pre>
+          <div class="outcome"><span>Result</span>Lowercasing merges IDs at positions 0 and 1.</div>
         </div>
-        <a class="text-link" href="api.html#keys">Explore the API <span>→</span></a>
+        <a class="text-link" href="api.html#keys">Explore key previews <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+        </article>
       </div>
     </section>
 
-    <section class="next-links container">
-      <h2>Go further</h2>
-      <a href="api.html#schema">Define a schema <span>→</span></a>
-      <a href="docs.html#clean">Clean and profile a DataFrame <span>→</span></a>
-      <a href="docs.html#migration">Migrate from V1 <span>→</span></a>
-    </section>
-    <section class="outro">
-      <h2>Check your first<br>DataFrame</h2>
-      <div class="hero-actions">
-        <a href="docs.html#quickstart" class="btn btn-primary">Quick start</a>
-        <a href="https://github.com/im-anishraj/arnio" class="btn btn-secondary">GitHub ↗</a>
+    <section class="more">
+      <div class="container">
+        <h2>Explore the docs</h2>
+        <div class="paths">
+          <a href="api.html#schema"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v14M3 4q5-1.5 9 2 4-3.5 9-2v15q-5-2-9 1-4-3-9-1Z"/></svg><span>API reference<small>Fields, schemas and validation results</small></span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+          <a href="benchmarks.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18V9m6 9V3m6 15v-5m5 8H2"/></svg><span>Benchmarks<small>Measure a million customer IDs</small></span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+          <a href="docs.html#migration"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 4 5 4-5 4m5-4H4m5 4-5 4 5 4m-5-4h16"/></svg><span>Migration guide<small>Move your V1 workflow to pandas</small></span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+        </div>
       </div>
     </section>
   </main>
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
-        <div class="footer-brand"><img src="arnio-logo.svg" alt="Arnio" width="130" height="27" loading="lazy" decoding="async"><p>Data quality checks for pandas, from import to analysis.</p></div>
+        <div class="footer-brand"><img src="arnio-logo.svg" alt="Arnio" width="132" height="40" loading="lazy" decoding="async"><p>Data quality checks for pandas, from import to analysis.</p></div>
         <div><h4 class="footer-heading">Project</h4><ul class="footer-links"><li><a href="docs.html">Docs</a></li><li><a href="api.html">API</a></li><li><a href="https://pypi.org/project/arnio/">PyPI</a></li><li><a href="about.html">About</a></li><li><a href="changelog.html">Changelog</a></li></ul></div>
         <div><h4 class="footer-heading">Engineering</h4><ul class="footer-links"><li><a href="architecture.html">Architecture</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="roadmap.html">Roadmap</a></li></ul></div>
         <div><h4 class="footer-heading">Community</h4><ul class="footer-links"><li><a href="contributing.html">Contributing</a></li><li><a href="community.html">Community</a></li>
@@ -181,6 +359,8 @@ else:
   </footer>
   <script src="js/main.js" defer></script>
   <script src="js/code.js" defer></script>
+  <script src="js/search.js" defer></script>
+  <script src="js/home.js" defer></script>
   <script src="js/page-transition.js"></script>
 </body>
 </html>
