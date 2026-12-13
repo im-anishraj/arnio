@@ -6,9 +6,9 @@
 
 **See what a pandas join or cleaning step will change before you apply it.**
 
-[![PyPI version](https://img.shields.io/pypi/v/arnio)](https://pypi.org/project/arnio/)
+[![PyPI version](https://img.shields.io/pypi/v/arnio?color=087f73)](https://pypi.org/project/arnio/)
 [![Total PyPI downloads](https://img.shields.io/pepy/dt/arnio?label=PyPI%20downloads&color=6851e0)](https://pepy.tech/projects/arnio)
-[![Monthly PyPI downloads](https://img.shields.io/pypi/dm/arnio?label=PyPI%20downloads%2Fmonth&color=6f42c1)](https://pypistats.org/packages/arnio)
+[![Monthly PyPI downloads](https://static.pepy.tech/badge/arnio/month)](https://pepy.tech/projects/arnio)
 [![Python versions](https://img.shields.io/pypi/pyversions/arnio)](https://pypi.org/project/arnio/)
 [![CI](https://img.shields.io/github/actions/workflow/status/im-anishraj/arnio/ci.yml?branch=main&label=tests)](https://github.com/im-anishraj/arnio/actions/workflows/ci.yml)
 [![MIT license](https://img.shields.io/pypi/l/arnio)](https://github.com/im-anishraj/arnio/blob/main/LICENSE)
@@ -205,6 +205,7 @@ Add this step after checkout and Python setup. Replace the sample paths with fil
 
 ## Learn more
 
+- [Download history](https://pepy.tech/projects/arnio) · The badges count downloads from PyPI and known mirrors. For monthly counts excluding mirrors, see [PyPI Stats](https://pypistats.org/packages/arnio).
 - [Merge, comparison and protection guide](https://github.com/im-anishraj/arnio/blob/v2.3.0/docs/data-checks.md)
 - [How a targeted filter saves nine penguin observations](https://github.com/im-anishraj/arnio/blob/v2.3.0/docs/cleaning-preview.md#which-penguin-observations-can-we-keep)
 - [Contribute](https://github.com/im-anishraj/arnio/blob/main/CONTRIBUTING.md) · [Report an issue with synthetic data](https://github.com/im-anishraj/arnio/issues) · [MIT license](https://github.com/im-anishraj/arnio/blob/main/LICENSE)
