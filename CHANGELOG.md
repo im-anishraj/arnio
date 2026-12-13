@@ -5,12 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## [2.2.0]
 
-- Preview built-in cleaning steps on pandas frames. Inspect row removals and duplicate creation by original position. Optionally protect a text key from collisions.
-
-- Report index resets and newly missing values before applying a plan. Export aggregate counts with `summary()`.
-- Reduce repeated duplicate scans and memory used to track row positions. See [measurements](docs/preview-benchmarks.md).
+- Preview a built-in pandas cleaning pipeline with `arnio.preview`. Inspect changed and removed rows by original position, even after a filter resets the index.
+- Protect a text ID column with `key="id"`. Newly merged IDs block application. Review row or column removals, index resets, new duplicates, new missing values and dtype changes before confirming. A preview keeps input and output snapshots in memory.
+- Use `summary()` for aggregate counts and `report()` for a readable summary. See the [guide](docs/cleaning-preview.md) and [benchmark limitations](docs/preview-benchmarks.md).
+- Run `arnio --version`, `arnio -v`, `arnio --help`, `arnio steps` or `arnio info`. The last two support `--json`. Use `python -m arnio` with the same arguments.
+- Existing `clean` and `preview_keys` calls keep their current behavior. The full cleaning preview is opt-in.
 
 ## [2.1.0]
 

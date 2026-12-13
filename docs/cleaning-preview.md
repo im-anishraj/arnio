@@ -1,8 +1,8 @@
 # Preview a pandas cleaning pipeline
 
-This API is part of the 2.2 development branch. The public 2.1.0 package provides `ar.preview_keys` for single identifier columns.
+Use Arnio 2.2 or newer. Arnio 2.1 provides `ar.preview_keys` for single identifier columns.
 
-Run [the complete example](../examples/cleaning_preview.py) with the development checkout. A preview works on an isolated copy. It does not change how direct calls to `clean` or pandas work.
+Run [the complete example](../examples/cleaning_preview.py) from the repository root after installing this version. A preview works on an isolated copy. It does not change how direct calls to `clean` or pandas work.
 
 Pass the same list of steps as `ar.clean` or an `ar.Pipeline`. All built-in steps are supported. Registered custom functions are rejected before running any steps because they can have external side effects. Use flat, unique string column names and scalar data.
 

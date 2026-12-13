@@ -142,3 +142,33 @@ def test_existing_missing_values_are_never_edits_in_inferred_columns():
     assert [s.changed_positions for s in plan.steps] == [(0,), (0,)]
     assert plan.summary()["rows_with_new_nulls"] == 0
     assert plan.summary()["cell_edits"] == 2
+
+
+def test_selective_null_filter_on_wide_frame_matches_pandas():
+    """Missing values outside the requested column must not discard a record."""
+    df = pd.DataFrame(
+        {f"m{j}": pd.array([None, j, j + 1, None], dtype="Int64") for j in range(30)}
+    )
+    df["id"] = pd.array([" a ", "b", "c ", " d "], dtype="string")
+    df["required"] = pd.array([1, None, 3, 4], dtype="Int64")
+    df.index = [8, 8, 5, 5]
+    original = df.copy(deep=True)
+    steps = [
+        ("strip_whitespace", {"columns": ["id"]}),
+        ("fill_nulls", {"column": "m1", "value": -1}),
+        ("drop_nulls", {"columns": ["required"]}),
+    ]
+    plan = ar.preview(df, steps, key="id")
+    assert plan.steps[0].changed_positions == (0, 2, 3)
+    assert plan.steps[1].changed_positions == (0, 3)
+    assert plan.removed_positions == (1,)
+    assert plan.summary()["recommendation"] == "REVIEW"
+    with pytest.raises(ValueError, match="confirm"):
+        plan.apply(df)
+
+    expected = original.iloc[[0, 2, 3]].reset_index(drop=True)
+    expected["id"] = pd.array(["a", "c", "d"], dtype="string")
+    expected["m1"] = pd.array([-1, 2, -1], dtype="Int64")
+    assert_frame_equal(plan.apply(df, confirm=True), expected)
+    assert_frame_equal(ar.clean(df, steps), expected)
+    assert_frame_equal(df, original)
