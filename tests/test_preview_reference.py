@@ -134,3 +134,11 @@ def test_messy_order_batches_against_independent_row_model(seed):
     plain = ar.preview(frame, steps)
     expected = pd.DataFrame([(key, amount) for _, key, amount in rows], columns=["id", "amount"])
     assert_frame_equal(plain.apply(frame, confirm=True), expected, check_dtype=False)
+
+
+def test_existing_missing_values_are_never_edits_in_inferred_columns():
+    df = pd.DataFrame({"x": [" ABC ", None, "xyz", None]})
+    plan = ar.preview(df, ["strip_whitespace", "normalize_case"])
+    assert [s.changed_positions for s in plan.steps] == [(0,), (0,)]
+    assert plan.summary()["rows_with_new_nulls"] == 0
+    assert plan.summary()["cell_edits"] == 2

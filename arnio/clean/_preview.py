@@ -162,7 +162,8 @@ def _identifiers(frame: pd.DataFrame, key: str) -> tuple[str, ...]:
 def _duplicate_rows(frame: pd.DataFrame) -> pd.Series:
     # Masks use a RangeIndex throughout. Duplicate input labels must never align rows.
     if not len(frame.columns):
-        return pd.Series(False, index=pd.RangeIndex(len(frame)), dtype=bool)
+        empty: pd.Series = pd.Series(False, index=pd.RangeIndex(len(frame)), dtype=bool)
+        return empty
     return frame.duplicated().reset_index(drop=True)
 
 
@@ -176,7 +177,7 @@ def _filter_mask(
         cols = [cols]
     subset = before if cols is None else before[cols]
     missing = subset.isna()
-    mask = missing.all(axis=1) if params.get("how") == "all" else missing.any(axis=1)
+    mask: pd.Series = missing.all(axis=1) if params.get("how") == "all" else missing.any(axis=1)
     return mask.reset_index(drop=True)
 
 
@@ -188,7 +189,10 @@ def _edit_mask(left: pd.Series, right: pd.Series) -> pd.Series:
     # Use pandas kernels for homogeneous columns. Mixed object columns require
     # scalar type checks so a transition between True and 1 remains visible.
     if left.dtype == right.dtype and not is_object_dtype(left.dtype):
-        delta = left.ne(right).fillna(False) | (left.isna() ^ right.isna())
+        # NaN != NaN under pandas' default string dtype. Two existing
+        # missing values must not be reported as a new edit.
+        old_null, new_null = left.isna(), right.isna()
+        delta = (left.ne(right).fillna(False) & ~(old_null | new_null)) | (old_null ^ new_null)
         return delta.astype(bool).reset_index(drop=True)
 
     mixed = is_object_dtype(left.dtype) and is_object_dtype(right.dtype)
