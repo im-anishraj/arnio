@@ -311,7 +311,7 @@ def preview_merge(
         total = MergeTotal(
             _total(column),
             _total(column, weights),
-            _total(column.iloc[sorted(reassigned)]),
+            _total(column.take(sorted(reassigned))),
         )
         totals[name] = total
     if any(total.before != total.after for total in totals.values()):
