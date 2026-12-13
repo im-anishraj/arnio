@@ -41,3 +41,15 @@ def test_every_search_result_has_a_destination():
     assert results
     for page, fragment in results:
         assert f'id="{fragment}"' in (site / page).read_text(encoding="utf-8")
+
+
+def test_content_pages_declare_their_own_canonical_url():
+    for path in (REPO_ROOT / "website").glob("*.html"):
+        content = path.read_text(encoding="utf-8")
+        if path.name == "404.html":
+            assert 'name="robots" content="noindex"' in content
+            continue
+        slug = "" if path.name == "index.html" else path.name
+        url = f"https://arniolib.vercel.app/{slug}"
+        assert f'rel="canonical" href="{url}"' in content
+        assert f'property="og:url" content="{url}"' in content

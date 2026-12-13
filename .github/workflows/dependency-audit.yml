@@ -34,7 +34,12 @@ jobs:
         run: python -m pip install --upgrade pip setuptools wheel pip-audit
 
       - name: Install full dependency tree
-        run: python -m pip install -e ".[dev,polars,yaml]"
+        run: |
+          python -m pip install -e ".[dev,polars,yaml]"
+          python -m pip check
+          # The checkout may have an unpublished version. Remove only this
+          # local project, leaving every resolved dependency for strict audit.
+          python -m pip uninstall --yes arnio
 
       - name: Run pip-audit
         run: pip-audit --strict --format json --output audit-results.json
@@ -54,7 +59,7 @@ jobs:
 
       - name: Upload audit results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: audit-results
           path: audit-results.json
