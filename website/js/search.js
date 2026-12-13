@@ -13,6 +13,8 @@ if (searchInput && resultsBox) {
     { title: "Try a cleaning plan · ar.preview", page: "docs.html#preview" },
     { title: "CleaningPreview.summary and apply", page: "api.html#preview" },
     { title: "Install Arnio", page: "docs.html#install" },
+    { title: "CLI · Command line, arnio --version, arnio -v, arnio --help", page: "docs.html#cli" },
+    { title: "arnio steps and arnio info · JSON output", page: "docs.html#cli" },
     { title: "Quick start", page: "docs.html#quickstart" },
     { title: "Cleaning and profiling", page: "docs.html#clean" },
     { title: "Preview key collisions", page: "docs.html#keys" },
