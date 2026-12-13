@@ -103,6 +103,7 @@
           <a href="#clean" class="sidebar-nav-link">Cleaning and profiling</a>
           <a href="#keys" class="sidebar-nav-link">Preview key collisions</a>
           <a href="#preview" class="sidebar-nav-link">Try a cleaning plan</a>
+          <a href="#cli" class="sidebar-nav-link">Command line</a>
           <a href="#migration" class="sidebar-nav-link">Migrating from V1</a>
           <a href="#troubleshooting" class="sidebar-nav-link">Troubleshooting</a>
         </div>
@@ -171,7 +172,7 @@ else:
         <p>For a safe plan, try only <code>steps=["strip"]</code>. Existing duplicate keys stay in the data. If every key must be unique, check that rule separately. <a href="api.html#keys">See the full behavior</a>.</p>
 
         <h2 id="preview">Try a cleaning plan</h2>
-        <p><strong>Development example.</strong> Four sample IDs show what the proposed <code>ar.preview</code> API checks. The first ID starts with a space. Two records already have ID <code>B2</code>. Turn off lowercasing to see why a duplicate and a new collision need different decisions.</p>
+        <p><strong>Requires Arnio 2.2+.</strong> Try <code>ar.preview</code> on four sample IDs. The first ID starts with a space. Two records already have ID <code>B2</code>. Turn off lowercasing to see why a duplicate and a new collision need different decisions.</p>
         <div id="clean-demo" hidden>
           <fieldset>
             <legend>Apply steps in order</legend>
@@ -196,11 +197,25 @@ else:
           </div>
         </div>
         <noscript>Enable JavaScript to try the controls or use the identifier example above.</noscript>
-        <p>This browser example uses fixed sample data. To run the <a href="https://github.com/im-anishraj/arnio/pull/3313">development version</a> in a separate environment, install the PR checkout with <code>python -m pip install .</code>. The <a href="#keys">2.1.0 example</a> checks a single key.</p>
+        <p>The demo runs in your browser with fixed sample data. To try the code locally, <a href="#install">install Arnio</a> and check the <a href="#cli">version</a>. On 2.1, use the <a href="#keys">single-key example</a>.</p>
         <p><a href="api.html#preview">Interpret a cleaning preview</a> · <a href="benchmarks.html#preview">See measured costs</a></p>
 
         <h3>Keep usable observations</h3>
-        <p>In the <a href="https://github.com/im-anishraj/arnio/blob/feature/cleaning-preview/examples/preview_penguins.py">Palmer Penguins example</a>, dropping every row with missing data removes 11 observations. Checking only body mass removes two. The example verifies the resulting table against pandas and checks that the input is unchanged.</p>
+        <p>In the <a href="https://github.com/im-anishraj/arnio/blob/main/examples/preview_penguins.py">Palmer Penguins example</a>, dropping every row with missing data removes 11 observations. Checking only body mass removes two. The example verifies the resulting table against pandas and checks that the input is unchanged.</p>
+        <h2 id="cli">Command line</h2>
+        <p><strong>Requires Arnio 2.2+.</strong> Run these commands in the environment where you installed Arnio. If your package index still offers 2.1, install the <a href="https://github.com/im-anishraj/arnio">2.2 source checkout</a> with <code>python -m pip install .</code> from its root.</p>
+        <div class="code-block">
+            <div class="code-block-header">Shell</div>
+            <pre><code class="language-bash" data-example="cli">arnio --version
+arnio -v
+arnio --help
+arnio steps
+arnio info</code></pre>
+        </div>
+        <p>Both version flags print the same version. Running <code>arnio</code> alone opens help. If your shell cannot find it, try <code>python -m arnio --help</code> with the interpreter you used for installation.</p>
+        <p><code>arnio steps</code> lists the available cleaning operations with short descriptions. For steps registered inside your Python program, use <code>ar.list_steps()</code> in that process.</p>
+        <p><code>arnio info</code> shows the operating system, package versions and step count. For scripts, <code>arnio steps --json</code> prints an array of names and <code>arnio info --json</code> prints an object. The PyYAML version is <code>null</code> when the optional package is absent.</p>
+
         <h2 id="migration">Migrating from V1</h2>
         <p>V2 uses pandas directly. Replace <code>ar.read_csv</code> with <code>pd.read_csv</code> and keep the resulting DataFrame. Pass it to <code>ar.validate</code>, <code>ar.profile</code> or <code>ar.clean</code>. Replace implicit cleaning with an explicit list of steps.</p>
         <p>Before switching, compare row counts, column types, nulls and identifier values on a representative input. Keep existing V1 projects in their own environment while migrating. Refer to the <a href="https://github.com/im-anishraj/arnio/blob/legacy/native-v1/API_REFERENCE.md">archived V1 API</a> and <a href="https://github.com/im-anishraj/arnio/blob/legacy/native-v1/README.md">native setup guide</a>.</p>
