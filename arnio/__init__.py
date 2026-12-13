@@ -18,6 +18,9 @@ from arnio._guard import preview_keys as preview_keys
 from arnio._version import __version__ as __version__
 from arnio.clean import Pipeline as Pipeline
 from arnio.clean import clean as clean
+from arnio.clean._preview import CleaningPreview as CleaningPreview
+from arnio.clean._preview import StepPreview as StepPreview
+from arnio.clean._preview import preview as preview
 from arnio.clean._registry import list_steps as list_steps
 
 # -- Cleaning step registration ---------------------------------------------
@@ -80,6 +83,7 @@ __all__ = [
     "ArnioError",
     "Bool",
     "CleaningError",
+    "CleaningPreview",
     "Collision",
     "ColumnProfile",
     "Date",
@@ -103,6 +107,7 @@ __all__ = [
     "Schema",
     "SchemaDiff",
     "SchemaError",
+    "StepPreview",
     "String",
     "ValidationError",
     "ValidationResult",
@@ -113,6 +118,7 @@ __all__ = [
     "diff_schemas",
     "infer_schema",
     "list_steps",
+    "preview",
     "preview_keys",
     "profile",
     # Step registration
