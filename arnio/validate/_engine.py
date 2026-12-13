@@ -34,7 +34,8 @@ def validate(
     Args:
         data: Any supported data type (pandas DataFrame, list of dicts, etc.)
         schema: A Schema instance or a dict mapping column names to Field instances.
-        max_errors: Maximum number of issues to collect. None = unlimited.
+        max_errors: Maximum displayed issues. Errors take precedence over warnings
+            when space runs out. Zero still checks whether validation passed.
 
     Returns:
         A ValidationResult containing all validation issues.
@@ -43,33 +44,59 @@ def validate(
         AdapterError: If the data type is not supported.
         SchemaError: If the schema definition is invalid.
     """
+    if max_errors is not None and (
+        isinstance(max_errors, bool) or not isinstance(max_errors, int) or max_errors < 0
+    ):
+        raise ValueError("max_errors must be a non-negative integer or None")
+
     # Normalize schema input
     if isinstance(schema, dict):
         schema = Schema(schema)
 
     adapter = resolve_adapter(data)
+    names = adapter.column_names()
+    if len(set(names)) != len(names):
+        issue = Issue(
+            column="*",
+            rule="unique_column_names",
+            message="Duplicate column names make the schema ambiguous. Rename them first.",
+        )
+        return ValidationResult(
+            issues=[] if max_errors == 0 else [issue],
+            errors_hidden=max_errors == 0,
+        )
+
+    # A warning must never consume the last slot and mask a later error.
+    # With an empty display budget look for one error and hide its details.
+    limit = max(1, max_errors) if max_errors is not None else None
     issues: list[Issue] = []
+    warnings: list[Issue] = []
 
     def _add(issue: Issue | None) -> None:
-        if issue is not None:
+        if issue is None:
+            return
+        if limit is None or issue.severity == "error":
             issues.append(issue)
+        elif len(warnings) < limit:
+            warnings.append(issue)
 
     def _add_many(new_issues: list[Issue]) -> None:
-        issues.extend(new_issues)
+        for issue in new_issues:
+            _add(issue)
 
     def _at_limit() -> bool:
-        return max_errors is not None and len(issues) >= max_errors
+        return limit is not None and len(issues) >= limit
 
     # Check for extra columns in strict mode
     if schema.strict or not schema.allow_extra:
-        data_columns = set(adapter.column_names())
+        data_columns = set(names)
         schema_columns = set(schema.column_names)
         extra = data_columns - schema_columns
-        for col in sorted(extra):
+        for col in sorted(extra, key=str):
             if _at_limit():
                 break
             _add(Issue(
-                column=col,
+                column=str(col),
                 rule="no_extra_columns",
                 message=f"Column {col!r} is not defined in the schema (strict mode)",
                 severity="error",
@@ -107,13 +134,17 @@ def validate(
             break
 
         # 6. Per-value validation (semantic, min/max, pattern)
-        remaining = (max_errors - len(issues)) if max_errors is not None else None
-        _add_many(check_per_value_validation(
-            adapter, col_name, field_def, max_issues=remaining,
-        ))
+        bucket = warnings if field_def.severity == "warning" else issues
+        remaining = (limit - len(bucket)) if limit is not None else None
+        if remaining != 0:
+            _add_many(
+                check_per_value_validation(
+                    adapter, col_name, field_def, max_issues=remaining
+                )
+            )
 
-    # Trim to max_errors
-    if max_errors is not None:
-        issues = issues[:max_errors]
-
+    if max_errors == 0:
+        return ValidationResult(issues=[], errors_hidden=bool(issues))
+    if limit is not None:
+        issues.extend(warnings[: limit - len(issues)])
     return ValidationResult(issues=issues)

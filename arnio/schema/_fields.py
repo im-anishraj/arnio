@@ -118,15 +118,17 @@ class Int(Field):
         # bool is a subclass of int in Python; accept it as a valid integer
         if isinstance(value, bool):
             num = int(value)
-        elif isinstance(value, (int, float)):
-            num = value  # type: ignore[assignment]
+        elif isinstance(value, float):
+            if not value.is_integer():
+                return f"Cannot interpret {value!r} as integer"
+            num = int(value)
         else:
             try:
                 num = int(value)
-            except (ValueError, TypeError):
+            except (ValueError, TypeError, OverflowError):
                 return f"Cannot interpret {value!r} as integer"
         if self.min is not None and num < self.min:
-            return f"Value {num} is below minimum {self.min}"
+            return f"Value {num} is less than minimum {self.min}"
         if self.max is not None and num > self.max:
             return f"Value {num} exceeds maximum {self.max}"
         return None
@@ -165,12 +167,12 @@ class Float(Field):
             return base
         try:
             num = float(value)
-        except (ValueError, TypeError):
+        except (ValueError, TypeError, OverflowError):
             return f"Cannot interpret {value!r} as float"
         if not math.isfinite(num):
             return f"Value {value!r} is not finite"
         if self.min is not None and num < self.min:
-            return f"Value {num} is below minimum {self.min}"
+            return f"Value {num} is less than minimum {self.min}"
         if self.max is not None and num > self.max:
             return f"Value {num} exceeds maximum {self.max}"
         return None

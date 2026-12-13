@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
+from html import escape
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
@@ -111,10 +112,10 @@ class ProfileReport:
     def to_html(self) -> str:
         """Render as an HTML dashboard."""
         rows = "\n".join(
-            f"<tr><td>{name}</td><td>{cp.dtype}</td>"
+            f"<tr><td>{escape(str(name))}</td><td>{escape(cp.dtype)}</td>"
             f"<td>{cp.null_count:,}</td><td>{cp.null_rate:.1%}</td>"
             f"<td>{cp.unique_count:,}</td>"
-            f"<td>{', '.join(cp.warnings) or '—'}</td></tr>"
+            f"<td>{escape(', '.join(cp.warnings) or '—')}</td></tr>"
             for name, cp in self.columns.items()
         )
 
