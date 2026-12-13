@@ -193,3 +193,42 @@ def test_all_short_text_inputs_match_reference_and_original_positions():
         assert plan.removed_positions == (1, 2)
         plain = ar.preview(df, steps)
         assert_frame_equal(plain.apply(df, confirm=True), ar.clean(df, steps))
+
+
+def test_non_key_edits_and_already_equal_keys_do_not_block():
+    df = pd.DataFrame({"code": ["a", "a", "b"], "note": [" X ", "y", "z"]})
+    steps = [("strip_whitespace", {"columns": ["note"]})]
+    plan = ar.preview(df, steps, key="code")
+    assert not plan.blocked
+    assert plan.steps[0].cell_edits == 1
+    assert_frame_equal(plan.apply(df), ar.clean(df, steps))
+
+
+def test_collisions_after_rename_and_replacement():
+    df = pd.DataFrame({"old": ["x", "x", "y"], "order": [1, 2, 3]})
+    steps = [
+        ("rename_columns", {"mapping": {"old": "new"}}),
+        ("replace_values", {"column": "new", "mapping": {"y": "x"}}),
+    ]
+    plan = ar.preview(df, steps, key="old")
+    assert plan.collisions == (ar.Collision(2, "replace_values", (0, 1, 2)),)
+    assert plan.steps[1].new_duplicates == ()
+
+
+def test_mixed_object_column_and_duplicate_index():
+    df = pd.DataFrame({"x": pd.Series([" x ", 7, pd.NA, None], dtype=object)})
+    df.index = ["z", "z", "b", "b"]
+    plan = ar.preview(df, ["strip_whitespace"])
+    assert plan.steps[0].changed_positions == (0,)
+    assert plan.steps[0].cell_edits == 1
+    assert_frame_equal(plan.apply(df), ar.clean(df, ["strip_whitespace"]))
+
+
+def test_chained_row_deletions_trace_positions_in_source_order():
+    df = pd.DataFrame({"v": [None, "a", "a", "b", "b", None]})
+    steps = ["drop_duplicates", "drop_nulls"]
+    plan = ar.preview(df, steps)
+    assert plan.steps[0].removed_positions == (2, 4, 5)
+    assert plan.steps[1].removed_positions == (0,)
+    assert plan.removed_positions == (0, 2, 4, 5)
+    assert_frame_equal(plan.apply(df, confirm=True), ar.clean(df, steps))

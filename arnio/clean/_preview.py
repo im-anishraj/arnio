@@ -90,7 +90,7 @@ class CleaningPreview:
 
 
 def _snapshot(frame: pd.DataFrame) -> pd.DataFrame:
-    out = frame.copy(deep=True)
+    out: pd.DataFrame = frame.copy(deep=True)
     out.index = frame.index.copy(deep=True)
     out.columns = frame.columns.copy(deep=True)
     return out
@@ -101,7 +101,9 @@ def _check_frame(frame: pd.DataFrame) -> None:
         raise TypeError("Expected a pandas DataFrame")
     if not frame.columns.is_unique or not all(isinstance(c, str) for c in frame.columns):
         raise ValueError("Preview requires unique string column names")
-    for column in frame.select_dtypes(include=["object", "category"]):
+    for column, dtype in frame.dtypes.items():
+        if dtype != object and not isinstance(dtype, pd.CategoricalDtype):
+            continue
         if not all(is_scalar(value) for value in frame[column]):
             raise TypeError("Preview requires scalar cells. Expand nested data first.")
 
@@ -117,7 +119,8 @@ def _unchanged(frame: pd.DataFrame, source: pd.DataFrame) -> bool:
     # DataFrame.equals treats True and 1 as equal inside an object column.
     return all(
         type(a) is type(b)
-        for col in source.select_dtypes(include="object")
+        for col, dtype in source.dtypes.items()
+        if dtype == object
         for a, b in zip(frame[col], source[col], strict=True)
     )
 
@@ -148,7 +151,7 @@ def _removed_mask(before: pd.DataFrame, name: str, params: dict[str, Any]) -> li
         if params.get("how", "any") == "all":
             return list(missing.all(axis=1))
         return list(missing.any(axis=1))
-    return [False] * len(before)
+    raise ValueError("Expected a row filtering operation")
 
 
 def _different(a: Any, b: Any) -> bool:
@@ -166,17 +169,22 @@ def _describe(
 ) -> StepPreview:
     if name in {"drop_duplicates", "drop_nulls"}:
         return StepPreview(name, 0, (), removed, (), (), (), ())
-    dropped = tuple(c for c in before if name == "drop_columns" and c not in after)
-    pairs = list(zip((c for c in before if c not in dropped), after.columns, strict=True))
+    # Both frames have already passed the string column name check.
+    columns = [c for c in before if isinstance(c, str)]
+    dropped = tuple(c for c in columns if name == "drop_columns" and c not in after)
+    pairs = list(zip((c for c in columns if c not in dropped), after.columns, strict=True))
     renamed = tuple((a, b) for a, b in pairs if a != b)
     types = tuple(b for a, b in pairs if before[a].dtype != after[b].dtype)
     changes: set[int] = set()
     count = 0
     for a, b in pairs:
-        if before[a].equals(after[b]):
+        is_object = before[a].dtype == object and after[b].dtype == object
+        if not is_object and before[a].equals(after[b]):
             continue
         for pos, left, right in zip(positions, before[a], after[b], strict=True):
-            if _different(left, right):
+            if _different(left, right) or (
+                is_object and type(left) is not type(right) and not pd.isna(left)
+            ):
                 count += 1
                 changes.add(pos)
     new = tuple(
@@ -213,18 +221,24 @@ def preview(
     results: list[StepPreview] = []
     collisions: list[Collision] = []
     original_key = key
+    if key is not None and (not isinstance(key, str) or not key):
+        raise ValueError("Pass one protected text column name")
     if key is not None:
         _identifiers(source, key)
     for index, (name, params) in enumerate(operations):
         try:
             after: pd.DataFrame = clean(current, [(name, params)])
         except PipelineError as error:
-            cause = error.__cause__ or error
+            cause = error.__cause__ if isinstance(error.__cause__, Exception) else error
             raise PipelineError(name, index, cause) from cause
         _check_frame(after)
-        mask = _removed_mask(current, name, params)
-        removed = tuple(i for i, drop in zip(positions, mask, strict=True) if drop)
-        if len(positions) - len(removed) != len(after):
+        removed: tuple[int, ...] = ()
+        kept = positions
+        if name in {"drop_nulls", "drop_duplicates"}:
+            mask = _removed_mask(current, name, params)
+            removed = tuple(i for i, drop in zip(positions, mask, strict=True) if drop)
+            kept = [i for i, drop in zip(positions, mask, strict=True) if not drop]
+        if len(kept) != len(after):
             raise ValueError("Could not trace row positions for this step")
         step = _describe(current, after, name, positions, removed)
         if key is not None:
@@ -239,6 +253,6 @@ def preview(
                         rows = tuple(positions[i] for i in group)
                         collisions.append(Collision(index + 1, name, rows))
         results.append(step)
-        positions = [i for i, drop in zip(positions, mask, strict=True) if not drop]
+        positions = kept
         current = after
     return CleaningPreview(tuple(results), original_key, tuple(collisions), source, current)
