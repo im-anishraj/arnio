@@ -187,3 +187,12 @@ def test_exhaustive_small_domain_against_pairwise_reference():
                 final, _, events = _scan(values, plan)
                 assert final == current
                 assert [(e.step, e.operation, e.positions) for e in events] == expected
+
+
+def test_only_groups_that_change_are_reported_in_source_order():
+    ids = ["A", "B", "b", "a", "B", "unchanged", "unchanged"]
+    frame = pd.DataFrame({"id": ids})
+    review = preview_keys(frame, key="id", steps=["lower", "strip"])
+    assert review.existing_duplicates == ((1, 4), (5, 6))
+    assert [e.positions for e in review.collisions] == [(0, 3), (1, 2, 4)]
+    assert [e.step for e in review.collisions] == [1, 1]

@@ -127,6 +127,8 @@ class Int(Field):
                 num = int(value)
             except (ValueError, TypeError, OverflowError):
                 return f"Cannot interpret {value!r} as integer"
+            if not isinstance(value, (str, bytes, bytearray)) and value != num:
+                return f"Cannot interpret {value!r} as integer"
         if self.min is not None and num < self.min:
             return f"Value {num} is less than minimum {self.min}"
         if self.max is not None and num > self.max:

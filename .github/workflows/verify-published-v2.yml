@@ -21,7 +21,7 @@ jobs:
       - name: Check out the historical V2 source separately
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
-          ref: 9637ec31157420b195c6a16a411336acaae6d295
+          ref: df312de88fe3ca57fc9e3f6618204ebe08b4d72b
           path: reference
           persist-credentials: false
       - uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548 # v6.1.0

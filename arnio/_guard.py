@@ -56,33 +56,42 @@ def _checked_column(frame: pd.DataFrame, key: str) -> pd.Series:
     return series
 
 
+def _duplicates(values: tuple[str, ...]) -> tuple[tuple[int, ...], ...]:
+    # Most identifiers are unique. Only allocate a list on the second sighting.
+    # Dict iteration orders conflicts by the first row in each group.
+    groups: dict[str, int | list[int]] = {}
+    for pos, value in enumerate(values):
+        previous = groups.get(value)
+        if previous is None:
+            groups[value] = pos
+        elif isinstance(previous, int):
+            groups[value] = [previous, pos]
+        else:
+            previous.append(pos)
+    return tuple(tuple(g) for g in groups.values() if isinstance(g, list))
+
+
 def _scan(
     original: tuple[str, ...], steps: tuple[str, ...]
 ) -> tuple[tuple[str, ...], tuple[tuple[int, ...], ...], tuple[Collision, ...]]:
     # Equal inputs to a deterministic edit stay equal. A new collision occurs
     # exactly when one output has more than one distinct immediate predecessor.
-    groups: dict[str, list[int]] = {}
     for pos, value in enumerate(original):
         if not isinstance(value, str):
             raise TypeError(f"Expected a non-null text identifier at position {pos}")
         if not value.strip():
             raise ValueError(f"Blank identifier at position {pos}")
-        groups.setdefault(value, []).append(pos)
-    existing = tuple(tuple(g) for g in groups.values() if len(g) > 1)
-    groups.clear()
+    existing = _duplicates(original)
 
     current = original
     collisions: list[Collision] = []
     for number, operation in enumerate(steps, 1):
         edit = _EDITS[operation]
         after = tuple(edit(value) for value in current)
-        for pos, value in enumerate(after):
-            groups.setdefault(value, []).append(pos)
-        for group in groups.values():
+        for group in _duplicates(after):
             first = current[group[0]]
-            if len(group) > 1 and any(current[i] != first for i in group[1:]):
-                collisions.append(Collision(number, operation, tuple(group)))
-        groups.clear()
+            if any(current[i] != first for i in group):
+                collisions.append(Collision(number, operation, group))
         current = after
     return current, existing, tuple(collisions)
 

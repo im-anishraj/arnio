@@ -1,5 +1,7 @@
 """Public API and adapter regressions for Arnio V2."""
 
+from decimal import Decimal
+
 import pandas as pd
 import pytest
 from pandas.testing import assert_frame_equal
@@ -236,7 +238,7 @@ def test_duplicate_columns_return_structured_failure():
     assert result.issues[0].rule == "unique_column_names"
 
 
-@pytest.mark.parametrize("value", ["bad", "1.2", 0.5, float("inf"), float("-inf")])
+@pytest.mark.parametrize("value", ["bad", "1.2", 0.5, Decimal("1.2"), float("inf"), float("-inf")])
 def test_unbounded_integer_still_checks_type(value):
     result = ar.validate({"age": [value]}, {"age": ar.Int()})
     assert not result.passed
