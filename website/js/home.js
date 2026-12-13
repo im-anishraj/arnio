@@ -54,6 +54,16 @@
     list.style.setProperty("--position", index * 100 + "%");
   }
 
+  function reveal(index) {
+    select(index);
+    // The tab strip is often the last visible row under the homepage illustration.
+    // Keep the user's scroll position when the example is already in view.
+    const bounds = list.getBoundingClientRect();
+    if (bounds.bottom > window.innerHeight * .45 || bounds.top < 0) {
+      list.scrollIntoView({ block: "start" });
+    }
+  }
+
   list.setAttribute("role", "tablist");
   tabs.forEach((tab, index) => {
     tab.setAttribute("role", "tab");
@@ -61,7 +71,7 @@
     panels[index].setAttribute("role", "tabpanel");
     panels[index].setAttribute("aria-labelledby", tab.id);
     panels[index].tabIndex = 0;
-    tab.addEventListener("click", () => select(index));
+    tab.addEventListener("click", () => reveal(index));
     tab.addEventListener("keydown", event => {
       const targets = {
         ArrowRight: (index + 1) % tabs.length,
@@ -71,8 +81,8 @@
       };
       if (!Object.prototype.hasOwnProperty.call(targets, event.key)) return;
       event.preventDefault();
-      select(targets[event.key]);
-      tabs[targets[event.key]].focus();
+      reveal(targets[event.key]);
+      tabs[targets[event.key]].focus({ preventScroll: true });
     });
   });
   select(Math.max(0, panels.findIndex(panel => "#" + panel.id === location.hash)));
