@@ -15,6 +15,7 @@ from arnio.schema._semantic import URL, UUID, Email, IPAddress, PhoneNumber, Reg
 
 # Maps type names to classes for deserialization
 _FIELD_TYPE_REGISTRY: dict[str, type[Field]] = {
+    "Field": Field,
     "Int": Int,
     "Float": Float,
     "String": String,

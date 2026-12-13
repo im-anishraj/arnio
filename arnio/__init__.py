@@ -11,10 +11,28 @@ Validate, clean, and profile DataFrames before everything else.
 
 # -- Integrations (side-effect: registers pandas accessor) ------------------
 import arnio.integrations  # noqa: F401
+from arnio._diff import ColumnDelta as ColumnDelta
+from arnio._diff import DatasetDiff as DatasetDiff
+from arnio._diff import diff as diff
 from arnio._guard import Collision as Collision
 from arnio._guard import KeyConflict as KeyConflict
 from arnio._guard import KeyPreview as KeyPreview
 from arnio._guard import preview_keys as preview_keys
+from arnio._inspect import Finding as Finding
+from arnio._inspect import Inspection as Inspection
+from arnio._inspect import inspect as inspect
+from arnio._merge import MatchChange as MatchChange
+from arnio._merge import MergePreview as MergePreview
+from arnio._merge import MergeTotal as MergeTotal
+from arnio._merge import preview_merge as preview_merge
+from arnio._protection import Protection as Protection
+from arnio._protection import ProtectionError as ProtectionError
+from arnio._protection import Violation as Violation
+from arnio._protection import max_row_loss as max_row_loss
+from arnio._protection import no_new_nulls as no_new_nulls
+from arnio._protection import preserve_sum as preserve_sum
+from arnio._protection import preserve_unique as preserve_unique
+from arnio._protection import protect as protect
 from arnio._version import __version__ as __version__
 from arnio.clean import Pipeline as Pipeline
 from arnio.clean import clean as clean
@@ -85,23 +103,32 @@ __all__ = [
     "CleaningError",
     "CleaningPreview",
     "Collision",
+    "ColumnDelta",
     "ColumnProfile",
+    "DatasetDiff",
     "Date",
     "DateTime",
     "Email",
     # Field types
     "Field",
     "FieldDiff",
+    "Finding",
     "Float",
     "IPAddress",
+    "Inspection",
     "Int",
     "Issue",
     "KeyConflict",
     "KeyPreview",
+    "MatchChange",
+    "MergePreview",
+    "MergeTotal",
     "PhoneNumber",
     "Pipeline",
     "PipelineError",
     "ProfileReport",
+    "Protection",
+    "ProtectionError",
     "Regex",
     # Classes
     "Schema",
@@ -111,16 +138,25 @@ __all__ = [
     "String",
     "ValidationError",
     "ValidationResult",
+    "Violation",
     # Version
     "__version__",
     "check",
     "clean",
+    "diff",
     "diff_schemas",
     "infer_schema",
+    "inspect",
     "list_steps",
+    "max_row_loss",
+    "no_new_nulls",
+    "preserve_sum",
+    "preserve_unique",
     "preview",
     "preview_keys",
+    "preview_merge",
     "profile",
+    "protect",
     # Step registration
     "register_step",
     "schema_from_dict",

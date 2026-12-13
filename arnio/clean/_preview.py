@@ -4,12 +4,14 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from datetime import datetime, time
 from typing import TYPE_CHECKING, Any
 
 import pandas as pd
 from pandas.api.types import is_object_dtype, is_scalar
 
 from arnio._guard import Collision, KeyConflict, _duplicates
+from arnio._protection import Protection, ProtectionError, Violation, _Checks
 from arnio.clean._pipeline import Pipeline, _normalize_step, clean
 from arnio.clean._registry import _BUILTIN_STEPS
 from arnio.exceptions import PipelineError
@@ -43,11 +45,12 @@ class CleaningPreview:
     collisions: tuple[Collision, ...]
     _source: pd.DataFrame = field(repr=False)
     _result: pd.DataFrame = field(repr=False)
+    violations: tuple[Violation, ...] = ()
 
     @property
     def blocked(self) -> bool:
-        """New identifier collisions always prevent applying the plan."""
-        return bool(self.collisions)
+        """New identifier collisions and protection violations prevent application."""
+        return bool(self.collisions or self.violations)
 
     @property
     def requires_review(self) -> bool:
@@ -78,6 +81,7 @@ class CleaningPreview:
             "dtype_changes": sum(len(s.dtype_changes) for s in self.steps),
             "index_resets": sum(s.index_reset for s in self.steps),
             "rows_with_new_nulls": len({i for s in self.steps for i in s.new_missing_positions}),
+            **({"violations": len(self.violations)} if self.violations else {}),
             "recommendation": "BLOCKED" if self.blocked else "REVIEW" if self.requires_review else "READY",
         }
 
@@ -98,15 +102,21 @@ class CleaningPreview:
             ("Rows with new nulls", "rows_with_new_nulls"),
             ("Recommendation", "recommendation"),
         )
-        return "\n".join(
+        lines = [
             f"{label}: {counts[key] if counts[key] is not None else 'not checked'}"
             for label, key in labels
-        )
+        ]
+        for breach in self.violations:
+            lines.append(f"Step {breach.step} ({breach.operation}) · {breach.rule} · {breach.reason}")
+        return "\n".join(lines)
 
     def apply(self, frame: pd.DataFrame, *, confirm: bool = False) -> pd.DataFrame:
         """Return an independent copy of the reviewed result for unchanged input."""
-        if self.blocked:
+        if self.collisions:
             raise KeyConflict("New key collisions detected. Revise the steps and preview again.")
+        if self.violations:
+            failure = self.violations[0]
+            raise ProtectionError(f"Step {failure.step} violates {failure.rule}. Preview a revised plan.")
         if self.requires_review and confirm is not True:
             raise ValueError("Review the affected rows and columns before using confirm=True")
         if not _unchanged(frame, self._source):
@@ -133,21 +143,49 @@ def _check_frame(frame: pd.DataFrame) -> None:
             raise TypeError("Preview requires scalar cells. Expand nested data first.")
 
 
+def _same_representation(a: Any, b: Any) -> bool:
+    """Check distinctions that scalar equality can ignore in object columns."""
+    if type(a) is not type(b):
+        return False
+    # Equal instants can have different local dates. Repeated wall times at
+    # the end of daylight saving can also compare equal across two folds.
+    if isinstance(a, (datetime, time)) and a is not pd.NaT:
+        return (a.tzinfo, a.fold, a.tzname()) == (b.tzinfo, b.fold, b.tzname())
+    return True
+
+
+def _same_index(left: pd.Index, right: pd.Index) -> bool:
+    if not left.identical(right):
+        return False
+    if isinstance(left, pd.CategoricalIndex) and isinstance(right, pd.CategoricalIndex):
+        return _same_index(left.categories, right.categories)
+    if isinstance(left, pd.MultiIndex) and isinstance(right, pd.MultiIndex):
+        return all(_same_index(a, b) for a, b in zip(left.levels, right.levels, strict=True))
+    return not is_object_dtype(left.dtype) or all(
+        _same_representation(a, b) for a, b in zip(left, right, strict=True)
+    )
+
+
 def _unchanged(frame: pd.DataFrame, source: pd.DataFrame) -> bool:
     if not (
         isinstance(frame, pd.DataFrame)
-        and frame.index.identical(source.index)
+        and _same_index(frame.index, source.index)
         and frame.columns.identical(source.columns)
         and frame.equals(source)
     ):
         return False
-    # DataFrame.equals treats True and 1 as equal inside an object column.
-    return all(
-        type(a) is type(b)
-        for col, dtype in source.dtypes.items()
-        if is_object_dtype(dtype)
-        for a, b in zip(frame[col], source[col], strict=True)
-    )
+    # Pandas ignores the order of unordered categories in equality, even
+    # though it affects category codes and the result of sorting.
+    for col, dtype in source.dtypes.items():
+        if isinstance(dtype, pd.CategoricalDtype):
+            if not _same_index(dtype.categories, frame[col].cat.categories):
+                return False
+        elif is_object_dtype(dtype) and any(
+            not _same_representation(a, b)
+            for a, b in zip(frame[col], source[col], strict=True)
+        ):
+            return False
+    return True
 
 
 def _identifiers(frame: pd.DataFrame, key: str) -> tuple[str, ...]:
@@ -202,7 +240,7 @@ def _edit_mask(left: pd.Series, right: pd.Series) -> pd.Series:
             return not bool(pd.isna(b))
         if pd.isna(b):
             return True
-        if mixed and type(a) is not type(b):
+        if mixed and not _same_representation(a, b):
             return True
         return bool(a != b)
 
@@ -256,11 +294,14 @@ def _key_conflicts(
 
 
 def preview(
-    frame: pd.DataFrame, steps: Sequence[StepSpec] | Pipeline, *, key: str | None = None
+    frame: pd.DataFrame, steps: Sequence[StepSpec] | Pipeline, *, key: str | None = None,
+    protect: Sequence[Protection] = (),
 ) -> CleaningPreview:
     """Simulate built-in cleaning steps on a pandas DataFrame without editing it.
 
     Pass a nonblank text key to detect new identifier collisions. Duplicate
+    values, lost totals, missing cells and row loss can be checked with protect.
+    Each rule records its first failure, including across renames. Duplicate
     rows use pandas' keep-first semantics. A preview retains full input and
     result snapshots, so preview a representative sample first for large jobs.
     """
@@ -275,6 +316,7 @@ def preview(
     if any(name not in _BUILTIN_STEPS for name, _ in operations):
         raise ValueError("Only built-in cleaning steps can be previewed")
     source = _snapshot(frame)
+    checks = _Checks(source, protect)
     current = source
     positions: pd.Index = pd.RangeIndex(len(source))
     duplicates: pd.Series | None = None
@@ -325,6 +367,10 @@ def preview(
                         _key_conflicts(after, key, previous, updated, positions, index + 1, name)
                     )
                 previous = updated
+        checks.check(index + 1, name, current, after, step.renamed_columns)
         results.append(step)
         current = after
-    return CleaningPreview(tuple(results), original_key, tuple(collisions), source, current)
+    return CleaningPreview(
+        tuple(results), original_key, tuple(collisions), source, current,
+        tuple(checks.failures.values()),
+    )

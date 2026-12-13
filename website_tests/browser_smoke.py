@@ -1,6 +1,7 @@
 """Exercise the static site in a real Chrome session with only loopback requests."""
 
 import json
+import os
 from functools import partial
 from itertools import product
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -17,7 +18,8 @@ handler = partial(SimpleHTTPRequestHandler, directory=str(site))
 with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
     Thread(target=server.serve_forever, daemon=True).start()
     origin = f"http://127.0.0.1:{server.server_port}"
-    browser = pw.chromium.launch(executable_path=which("google-chrome") or which("chromium"))
+    chrome = os.environ.get("CHROME_BIN") or which("google-chrome") or which("chromium")
+    browser = pw.chromium.launch(executable_path=chrome)
     page = browser.new_page(viewport={"width": 1600, "height": 960})
     page.context.grant_permissions(["clipboard-read", "clipboard-write"], origin=origin)
     page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(origin + "/") else r.abort())
@@ -132,6 +134,37 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
         page.set_viewport_size({"width": 1600, "height": 960})
         assert 'orders = pd.DataFrame({"quantity": [2, -1, 4]})' in copied
 
+        page.goto(origin + "/index.html#merge-playground")
+        merge = page.locator("#merge-playground")
+        orders = pd.DataFrame({"id": ["AC7", "b2", "c3"], "amount": [8000, 5000, 2000]})
+        for state in product((False, True), repeat=4):
+            lower, duplicate, missing, inner = state
+            for i, checked in enumerate(state):
+                merge.get_by_role("checkbox").nth(i).set_checked(checked, timeout=5000)
+            keys = ["AC7", "ac7", "b2"] + ([] if missing else ["c3"]) + (["b2"] if duplicate else [])
+            customers = pd.DataFrame({"id": keys})
+            how = "inner" if inner else "left"
+            plan = ar.preview_merge(
+                orders, customers, on="id", how=how, steps=["lower"] if lower else [],
+                protect=["amount"], validate="m:1",
+            )
+            expect(merge).to_have_attribute("data-state", plan.summary()["recommendation"])
+            expect(merge).to_have_attribute("data-total", str(plan.totals["amount"].after))
+            expect(merge.locator("tbody tr")).to_have_count(plan.expected_rows)
+            assert ("Ravi" in merge.locator("tbody").inner_text()) == bool(plan.reassignments)
+            source = merge.locator("#merge-python").text_content()
+            compile(source, "playground", "exec")
+            assert f'how="{how}"' in source
+            assert ('steps=["lower"]' in source) == lower
+        merge.locator("summary").click()
+        page.set_viewport_size({"width": 320, "height": 740})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        merge.locator(".copy-btn").click(timeout=5000)
+        expect(merge.locator(".copy-btn")).to_have_text("Copied!")
+        assert page.evaluate("navigator.clipboard.readText()").replace("\r\n", "\n") == source
+        page.set_viewport_size({"width": 1600, "height": 960})
+        print("All 16 merge playground settings agree with the installed build.")
+
         # Every state in the static exploration must agree with the installed API.
         page.goto(origin + "/docs.html#preview")
         demo = page.locator("#clean-demo")
@@ -169,7 +202,9 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
         assert bounds and bounds["x"] >= 0 and bounds["x"] + bounds["width"] <= 391, bounds
         demo.locator(".copy-btn").click(timeout=5000)
         expect(demo.locator(".copy-btn")).to_have_text("Copied!")
-        assert page.evaluate("navigator.clipboard.readText()") == demo.locator("#demo-code").text_content()
+        # The Windows clipboard represents line breaks as CRLF.
+        copied = page.evaluate("navigator.clipboard.readText()")
+        assert copied.replace("\r\n", "\n") == demo.locator("#demo-code").text_content()
         page.goto(origin + "/index.html")
         page.locator(".nav-hamburger").click(timeout=5000)
         expect(page.locator("#mobile-navigation")).to_be_visible()

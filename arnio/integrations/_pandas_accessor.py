@@ -57,6 +57,26 @@ class ArnioPandasAccessor:
         from arnio.profile import profile
         return profile(self._df)
 
+    def inspect(self, *, key: str | None = None) -> Any:
+        """Rank issues and generate a local inspection report."""
+        from arnio._inspect import inspect
+        return inspect(self._df, key=key)
+
+    def diff(self, after: pd.DataFrame, *, key: str) -> Any:
+        """Compare this snapshot with a newer one by key."""
+        from arnio._diff import diff
+        return diff(self._df, after, key=key)
+
+    def preview(self, steps: Any, **kwargs: Any) -> Any:
+        """Preview built-in cleaning operations with optional protections."""
+        from arnio.clean._preview import preview
+        return preview(self._df, steps, **kwargs)
+
+    def preview_merge(self, right: pd.DataFrame, *, on: str, **kwargs: Any) -> Any:
+        """Forecast a join with another DataFrame."""
+        from arnio._merge import preview_merge
+        return preview_merge(self._df, right, on=on, **kwargs)
+
     def clean(self, steps: list[Any]) -> pd.DataFrame:
         """Apply cleaning steps and return a cleaned DataFrame.
 

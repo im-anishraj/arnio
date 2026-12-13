@@ -1,0 +1,59 @@
+#merge-playground {
+  border-top: 1px solid var(--color-border);
+  padding-block: clamp(44px, 7vw, 90px);
+  scroll-margin-top: var(--bar);
+}
+.merge-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  gap: clamp(28px, 6vw, 84px);
+  align-items: start;
+}
+#merge-heading {
+  font-size: clamp(2rem, 3.4vw, 3rem);
+  letter-spacing: -.04em;
+  line-height: 1.1;
+  text-wrap: balance;
+  margin: 14px 0;
+}
+.merge-grid p { color: var(--muted); line-height: 1.6; }
+.merge-grid fieldset { min-inline-size: 0; border: 0; margin: 24px 0 0; padding: 0; }
+.merge-grid legend { font-weight: 600; margin-bottom: 6px; }
+.merge-grid label { display: flex; gap: 10px; align-items: center; min-height: 44px; cursor: pointer; }
+.merge-grid input { accent-color: var(--color-accent); width: 18px; height: 18px; flex-shrink: 0; }
+.merge-output {
+  min-width: 0;
+  padding: clamp(12px, 2.4vw, 28px);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--panel);
+  font-variant-numeric: tabular-nums;
+}
+.merge-heading, .merge-totals {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+#merge-verdict { font: 600 .82rem var(--font-mono); color: var(--color-warning); letter-spacing: .04em; }
+#merge-playground[data-state="BLOCKED"] #merge-verdict, .merge-output .affected { color: var(--color-danger); }
+.merge-output table { width: 100%; margin: 20px 0; border-collapse: collapse; }
+.merge-output th, .merge-output td {
+  padding: 11px 4px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+}
+.merge-output th { font-size: .85rem; color: var(--muted); }
+.merge-output th:last-child, .merge-output td:last-child { text-align: right; }
+.merge-output td:nth-child(2) { font-family: var(--font-mono); }
+#merge-reason { margin-block: 14px; }
+.merge-output summary { cursor: pointer; font-weight: 550; color: var(--color-accent); padding-block: 8px; }
+.merge-output pre { overflow-x: auto; padding-top: 48px; }
+.merge-output .code-block { margin-top: 12px; }
+@media (max-width: 860px) {
+  .merge-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .merge-output td, .merge-output th { padding: 9px 2px; font-size: .78rem; }
+}

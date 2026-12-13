@@ -31,7 +31,7 @@ _URL_PATTERN = re.compile(
 )
 
 _PHONE_PATTERN = re.compile(
-    r"^\+?[0-9\s\-().]{7,20}$"
+    r"^\+?(?=[\s().-]*[0-9])[0-9\s().-]{7,20}$"
 )
 
 
@@ -102,6 +102,7 @@ class PhoneNumber(Field):
 
     Validates that the value matches a general phone number pattern.
     Accepts international format (+1-234-567-8900) and common variations.
+    At least one digit is required, even when separators fill the minimum length.
     Does not validate against specific country rules.
 
     Args:

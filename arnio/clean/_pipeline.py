@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import json
+from copy import deepcopy
 from typing import Any
 
 from arnio.adapt._detect import resolve_adapter
-from arnio.clean._registry import get_step
+from arnio.clean._registry import _BUILTIN_STEPS, get_step
 from arnio.exceptions import PipelineError
 
 # Step specification types that users can pass:
@@ -28,12 +29,33 @@ def _normalize_step(spec: StepSpec) -> tuple[str, dict[str, Any]]:
     )
 
 
+def _copy_step(name: str, params: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    # Custom steps may use resources that cannot be deep-copied.
+    return name, deepcopy(params) if name in _BUILTIN_STEPS else params.copy()
+
+
+def _mapping_from_items(items: Any) -> dict[Any, Any]:
+    """Restore JSON scalar keys without silently collapsing duplicate pairs."""
+    if not isinstance(items, list):
+        raise ValueError("mapping_items must be a list of key-value pairs")
+    mapping: dict[Any, Any] = {}
+    for pair in items:
+        if not isinstance(pair, list) or len(pair) != 2:
+            raise ValueError("Expected a [key, value] pair in mapping_items")
+        key, value = pair
+        if isinstance(key, (list, dict)):
+            raise ValueError("Replacement keys must be JSON scalars")
+        if key in mapping:
+            raise ValueError("Duplicate replacement key in mapping_items")
+        mapping[key] = value
+    return mapping
+
+
 def clean(data: Any, steps: list[StepSpec]) -> Any:
     """Apply declarative cleaning operations and return cleaned data.
 
-    **Critical rule:** The return type matches the input type. If a pandas
-    DataFrame goes in, a pandas DataFrame comes out. If a list of dicts
-    goes in, a list of dicts comes out.
+    DataFrame inputs return DataFrames. Both record lists and column-oriented
+    dictionaries return a list of records.
 
     Args:
         data: Any supported data type.
@@ -42,7 +64,7 @@ def clean(data: Any, steps: list[StepSpec]) -> Any:
             - A tuple: ``("normalize_case", {"case": "lower"})``
 
     Returns:
-        Cleaned data in the same type as the input.
+        A cleaned DataFrame or list of records.
     """
     adapter = resolve_adapter(data)
     adapter = adapter.working_copy()
@@ -80,13 +102,13 @@ class Pipeline:
     def __init__(self, steps: list[StepSpec]) -> None:
         # Validate all steps eagerly
         self._steps: list[tuple[str, dict[str, Any]]] = [
-            _normalize_step(s) for s in steps
+            _copy_step(*_normalize_step(s)) for s in steps
         ]
 
     @property
     def steps(self) -> list[tuple[str, dict[str, Any]]]:
-        """Return the pipeline's step definitions."""
-        return list(self._steps)
+        """Return copies of the pipeline's step definitions."""
+        return [_copy_step(name, params) for name, params in self._steps]
 
     def run(self, data: Any) -> Any:
         """Execute the pipeline on data.
@@ -95,7 +117,7 @@ class Pipeline:
             data: Any supported data type.
 
         Returns:
-            Cleaned data in the same type as the input.
+            A cleaned DataFrame or list of records.
         """
         # Reconstruct step specs for clean()
         step_specs: list[StepSpec] = [
@@ -109,7 +131,7 @@ class Pipeline:
         return {
             "steps": [
                 {"name": name, "params": params}
-                for name, params in self._steps
+                for name, params in self.steps
             ],
         }
 
@@ -118,15 +140,20 @@ class Pipeline:
         """Deserialize a pipeline from a dict."""
         if not isinstance(data, dict):
             raise ValueError(f"Expected a dictionary, got {type(data).__name__}")
-        
+
         steps: list[StepSpec] = []
         raw_steps = data.get("steps", [])
         if not isinstance(raw_steps, list):
             raise ValueError(f"Pipeline 'steps' must be a list, got {type(raw_steps).__name__}")
-            
+
         for step_data in raw_steps:
             name = step_data["name"]
             params = step_data.get("params", {})
+            if name == "replace_values" and "mapping_items" in params:
+                if "mapping" in params:
+                    raise ValueError("Specify only one of mapping and mapping_items")
+                params = params.copy()
+                params["mapping"] = _mapping_from_items(params.pop("mapping_items"))
             if params:
                 steps.append((name, params))
             else:
@@ -134,8 +161,20 @@ class Pipeline:
         return cls(steps)
 
     def to_json(self, *, indent: int = 2) -> str:
-        """Serialize to a JSON string."""
-        return json.dumps(self.to_dict(), indent=indent)
+        """Serialize to JSON, preserving scalar replacement keys as typed pairs."""
+        data = self.to_dict()
+        for step in data["steps"]:
+            if step["name"] != "replace_values":
+                continue
+            params = step["params"]
+            mapping = params.get("mapping", {})
+            if all(isinstance(key, str) for key in mapping):
+                continue
+            if any(key is not None and not isinstance(key, (str, int, float)) for key in mapping):
+                raise TypeError("Replacement keys must be JSON scalars")
+            # An object would turn both 1 and "1" into the same string key.
+            params["mapping_items"] = list(params.pop("mapping").items())
+        return json.dumps(data, indent=indent, allow_nan=False)
 
     @classmethod
     def from_json(cls, json_str: str) -> Pipeline:

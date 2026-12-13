@@ -104,6 +104,7 @@
           <a href="#quality" class="sidebar-nav-link">profile and suggest</a>
           <a href="#clean" class="sidebar-nav-link">clean and Pipeline</a>
           <a href="#keys" class="sidebar-nav-link">preview_keys and KeyPreview</a>
+          <a href="#merge" class="sidebar-nav-link">Merge and compare</a>
           <a href="#preview" class="sidebar-nav-link">preview and apply</a>
           <a href="#exceptions" class="sidebar-nav-link">Exceptions</a>
         </div>
@@ -130,6 +131,10 @@
         <h2 id="keys">preview_keys and KeyPreview</h2>
         <p><strong>Requires Arnio 2.1+.</strong> <code>ar.preview_keys(df, key="id", steps=["strip", "lower"])</code> checks one nonblank text key. Available operations are <code>strip</code>, <code>lower</code>, <code>casefold</code> and <code>unpad_digits</code> for ASCII digits.</p><p><code>existing_duplicates</code> records original groups. Each new collision records its first operation, one-based step and zero-based row positions. <code>blocked</code> indicates a new collision. <code>summary()</code> provides counts for logs. The full plan holds identifiers and the index in memory.</p><p>On an allowed plan, <code>plan.apply(df)</code> returns a copy. Preview again after changes to key values, key dtype or index. Ordinary pandas operations and <code>ar.clean</code> run independently. <a href="docs.html#keys">Try the example</a>.</p>
 
+        <h2 id="merge">Merge and compare</h2>
+        <p><strong>Arnio 2.3+.</strong> <code>ar.preview_merge(left, right, on="id", how="left", steps=["strip"], protect=["amount"])</code> forecasts a single-key join. Edits apply to the left key only. Check <code>plan.changes</code>, <code>plan.totals</code> and <code>plan.blocked_reasons</code> first. Use <code>plan.apply(left, right)</code> for a ready plan. A blocked plan cannot be applied.</p>
+        <p><code>ar.diff(before, after, key="id")</code> compares snapshots by unique ID. <code>ar.inspect(df, key="id")</code> ranks quality issues. Both expose <code>report()</code>, <code>to_json()</code> and <code>to_html()</code>.</p>
+        <p>Protect a pipeline with <code>ar.preview(df, steps, protect=[ar.preserve_sum("amount"), ar.max_row_loss(0.01)])</code>. Rules follow renames and record the first failure in <code>plan.violations</code>. See the <a href="https://github.com/im-anishraj/arnio/blob/v2.3.0/docs/data-checks.md">complete guide</a> or <a href="index.html#merge-playground">try a merge</a>.</p>
         <h2 id="preview">preview and apply</h2>
         <p><strong>Requires Arnio 2.2+.</strong> <code>ar.preview(df, steps, key="id")</code> simulates built-in operations on a pandas DataFrame. Pass a list or a Pipeline. Custom callables are rejected. The optional key must contain nonblank text. Omitting it leaves identifier collisions unchecked.</p>
         <p>Read <code>plan.summary()</code> for machine-readable counts, <code>plan.report()</code> for text, and <code>plan.steps</code> for original row positions. Inspect a removal with <code>df.iloc[list(plan.removed_positions)]</code>. Keep full plans out of logs because they contain the input and proposed result.</p>

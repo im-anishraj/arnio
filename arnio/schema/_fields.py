@@ -13,7 +13,11 @@ import math
 import re
 from dataclasses import dataclass, field
 from datetime import datetime
+from decimal import Decimal, InvalidOperation
+from numbers import Integral
 from typing import Any
+
+from pandas.api.types import is_bool
 
 from arnio.exceptions import SchemaError
 
@@ -76,7 +80,7 @@ def _validate_numeric_bound(value: int | float | None, name: str) -> None:
             raise SchemaError(f"{name} must be a number, got bool")
         if not isinstance(value, (int, float)):
             raise SchemaError(f"{name} must be a number, got {type(value).__name__}")
-        if not math.isfinite(value):
+        if isinstance(value, float) and not math.isfinite(value):
             raise SchemaError(f"{name} must be finite, got {value!r}")
 
 
@@ -168,11 +172,17 @@ class Float(Field):
         if base is not None:
             return base
         try:
-            num = float(value)
-        except (ValueError, TypeError, OverflowError):
+            num: int | float | Decimal
+            num = int(value) if isinstance(value, Integral) else float(value)
+            if not math.isfinite(num):
+                return f"Value {value!r} is not finite"
+            # At this magnitude float conversion can erase whole units.
+            # Recover exact numeric text before comparing with a bound.
+            if abs(num) >= 2**53 and isinstance(value, (str, bytes, bytearray, Decimal)):
+                text = value.decode("ascii") if isinstance(value, (bytes, bytearray)) else value
+                num = Decimal(text)
+        except (ValueError, TypeError, OverflowError, InvalidOperation):
             return f"Cannot interpret {value!r} as float"
-        if not math.isfinite(num):
-            return f"Value {value!r} is not finite"
         if self.min is not None and num < self.min:
             return f"Value {num} is less than minimum {self.min}"
         if self.max is not None and num > self.max:
@@ -263,7 +273,7 @@ class Bool(Field):
         base = super().validate_value(value)
         if base is not None:
             return base
-        if not isinstance(value, (bool, int)):
+        if not (is_bool(value) or isinstance(value, int)):
             return f"Cannot interpret {value!r} as boolean"
         return None
 

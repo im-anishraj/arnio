@@ -431,6 +431,7 @@ class TestSchemaSerdeEdgeCases:
         assert restored["rx"].pattern == r"^[A-Z]{2}\d{4}$"
 
     def test_yaml_roundtrip(self):
+        pytest.importorskip("yaml")
         schema = ar.Schema({
             "name": ar.String(min_length=1),
             "age": ar.Int(min=0),
@@ -452,6 +453,7 @@ class TestSchemaSerdeEdgeCases:
             ar.schema_from_json("{invalid json")
 
     def test_from_yaml_invalid_yaml_raises(self):
+        pytest.importorskip("yaml")
         with pytest.raises(SchemaError, match="YAML"):
             ar.schema_from_yaml(": [invalid yaml")
 
@@ -650,6 +652,7 @@ class TestPipelineEdgeCases:
         assert restored.steps == pipe.steps
 
     def test_pipeline_yaml_roundtrip(self):
+        pytest.importorskip("yaml")
         pipe = ar.Pipeline(["strip_whitespace", "drop_duplicates"])
         yaml_str = pipe.to_yaml()
         restored = ar.Pipeline.from_yaml(yaml_str)

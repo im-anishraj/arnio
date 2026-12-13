@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, field
+import math
+from dataclasses import asdict, dataclass, field
 from html import escape
 from typing import TYPE_CHECKING, Any
+
+from arnio._markdown import cell
 
 if TYPE_CHECKING:
     from arnio.adapt._protocol import NumericStats, StringLengthStats
@@ -65,7 +68,11 @@ class ProfileReport:
     suggestions: list[dict[str, Any]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
-        """Serialize to a dict."""
+        """Serialize counts and statistics, using None for non-finite statistics.
+
+        If stringifying top values would merge keys, their labels include types.
+        The original keys remain available in each ColumnProfile.
+        """
         return {
             "quality_score": round(self.quality_score, 1),
             "row_count": self.row_count,
@@ -80,7 +87,7 @@ class ProfileReport:
 
     def to_json(self, *, indent: int = 2) -> str:
         """Serialize to a JSON string."""
-        return json.dumps(self.to_dict(), indent=indent, default=str)
+        return json.dumps(self.to_dict(), indent=indent, default=str, allow_nan=False)
 
     def to_markdown(self) -> str:
         """Render as a Markdown report."""
@@ -98,14 +105,14 @@ class ProfileReport:
         for name, cp in self.columns.items():
             warn_str = ", ".join(cp.warnings) if cp.warnings else "—"
             lines.append(
-                f"| {name} | {cp.dtype} | {cp.null_count:,} | "
-                f"{cp.null_rate:.1%} | {cp.unique_count:,} | {warn_str} |"
+                f"| {cell(name)} | {cell(cp.dtype)} | {cp.null_count:,} | "
+                f"{cp.null_rate:.1%} | {cp.unique_count:,} | {cell(warn_str)} |"
             )
 
         if self.suggestions:
             lines.extend(["", "## Suggestions", ""])
             for s in self.suggestions:
-                lines.append(f"- **{s.get('step', '?')}**: {s.get('reason', '')}")
+                lines.append(f"- **{cell(s.get('step', '?'))}**: {cell(s.get('reason', ''))}")
 
         return "\n".join(lines) + "\n"
 
@@ -149,6 +156,21 @@ class ProfileReport:
         )
 
 
+def _top_values(values: dict[Any, int]) -> dict[str, int]:
+    labels = {str(key): count for key, count in values.items()}
+    if len(labels) == len(values):
+        return labels
+    # Tag every key in the ambiguous column, including strings such as
+    # "int:1" that might otherwise clash with a generated label.
+    labels = {}
+    for key, count in values.items():
+        label = f"{type(key).__name__}:{key}"
+        if label in labels:
+            label = f"{len(labels)}:{label}"
+        labels[label] = count
+    return labels
+
+
 def _column_to_dict(cp: ColumnProfile) -> dict[str, Any]:
     """Serialize a ColumnProfile to a dict."""
     result: dict[str, Any] = {
@@ -158,19 +180,14 @@ def _column_to_dict(cp: ColumnProfile) -> dict[str, Any]:
         "null_rate": round(cp.null_rate, 4),
         "unique_count": cp.unique_count,
         "unique_ratio": round(cp.unique_ratio, 4),
-        "top_values": {str(k): v for k, v in cp.top_values.items()},
+        "top_values": _top_values(cp.top_values),
         "is_constant": cp.is_constant,
         "warnings": list(cp.warnings),
     }
     if cp.numeric_stats is not None:
         result["numeric_stats"] = {
-            "mean": cp.numeric_stats.mean,
-            "std": cp.numeric_stats.std,
-            "min": cp.numeric_stats.min,
-            "max": cp.numeric_stats.max,
-            "median": cp.numeric_stats.median,
-            "q1": cp.numeric_stats.q1,
-            "q3": cp.numeric_stats.q3,
+            key: value if math.isfinite(value) else None
+            for key, value in asdict(cp.numeric_stats).items()
         }
     if cp.string_lengths is not None:
         result["string_lengths"] = {
