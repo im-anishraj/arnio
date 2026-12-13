@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
+from html import escape
 from typing import Any
 
 
@@ -16,7 +17,8 @@ class Issue:
         rule: The validation rule that was violated.
         message: Human-readable description of the issue.
         severity: "error" or "warning".
-        row_index: Row index where the issue was found (None for column-level issues).
+        row_index: Zero-based source row position. Use df.iloc[row_index] to inspect it.
+            Column-level issues have no row position.
         value: The offending value (None for column-level issues).
     """
 
@@ -42,11 +44,12 @@ class ValidationResult:
 
     issues: list[Issue] = field(default_factory=list)
     schema_name: str | None = None
+    errors_hidden: bool = False
 
     @property
     def passed(self) -> bool:
         """True if there are no error-level issues."""
-        return not any(i.severity == "error" for i in self.issues)
+        return not self.errors_hidden and not any(i.severity == "error" for i in self.issues)
 
     @property
     def issue_count(self) -> int:
@@ -71,6 +74,7 @@ class ValidationResult:
         """Serialize to a dict."""
         return {
             "passed": self.passed,
+            "errors_hidden": self.errors_hidden,
             "issue_count": self.issue_count,
             "error_count": self.error_count,
             "warning_count": self.warning_count,
@@ -117,6 +121,8 @@ class ValidationResult:
 
     def to_markdown(self) -> str:
         """Render issues as a Markdown table."""
+        if self.errors_hidden:
+            return "Validation failed. Details hidden by max_errors.\n"
         if not self.issues:
             return "✅ **Validation passed** — no issues found.\n"
 
@@ -132,13 +138,15 @@ class ValidationResult:
 
     def to_html(self) -> str:
         """Render issues as an HTML report."""
+        if self.errors_hidden:
+            return '<div class="arnio-validation failed">Validation failed. Details hidden by max_errors.</div>'
         if not self.issues:
             return '<div class="arnio-validation passed"><h3>✅ Validation Passed</h3></div>'
 
         status = "failed" if not self.passed else "warnings"
         rows = "\n".join(
-            f"<tr><td>{i.column}</td><td>{i.rule}</td>"
-            f"<td>{i.message}</td><td>{i.severity}</td></tr>"
+            f"<tr><td>{escape(str(i.column))}</td><td>{escape(i.rule)}</td>"
+            f"<td>{escape(i.message)}</td><td>{escape(i.severity)}</td></tr>"
             for i in self.issues
         )
         return (
@@ -156,6 +164,8 @@ class ValidationResult:
         return self.to_html()
 
     def __repr__(self) -> str:
+        if self.errors_hidden:
+            return "ValidationResult(FAILED, details hidden by max_errors)"
         status = "PASSED" if self.passed else "FAILED"
         return (
             f"ValidationResult({status}, "

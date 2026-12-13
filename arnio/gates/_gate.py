@@ -38,6 +38,9 @@ def check(
     """
     result = validate(data, schema, max_errors=max_errors)
 
+    if result.errors_hidden:
+        raise ValidationError("Data validation failed. Details hidden by max_errors=0.")
+
     if not result.passed:
         # Build a useful error message
         error_issues = [i for i in result.issues if i.severity == "error"]

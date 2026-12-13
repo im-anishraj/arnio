@@ -35,8 +35,7 @@ _DEFAULT_MISSING_TOKENS: frozenset[str] = frozenset({
 class PandasAdapter:
     """DataFrameAdapter implementation for pandas DataFrames.
 
-    All mutating operations return a NEW PandasAdapter wrapping a copy.
-    The original DataFrame is never modified.
+    Mutators work in place. Public cleaning starts from working_copy().
     """
 
     __slots__ = ("_df",)
@@ -119,102 +118,100 @@ class PandasAdapter:
     def check_per_value(
         self, column: str, field_def: Any, max_issues: int | None = None
     ) -> list[Any]:
+        """Return failures by source position, regardless of index labels."""
         import arnio.schema as schema
         from arnio.validate._result import Issue
-        
-        issues: list[Any] = []
-        series = self._df[column]
-        mask = series.notna()
-        if not mask.any():
+
+        if max_issues is not None and max_issues <= 0:
+            return []
+        # Keep the original positions when missing values are excluded.
+        series = self._df[column].copy(deep=False)
+        series.index = pd.RangeIndex(len(series))
+        valid = series.dropna()
+        issues: list[Issue] = []
+        if valid.empty:
             return issues
-            
-        valid_series = series[mask]
-        
-        def _add_issues(fail_mask: pd.Series, msg_template: str, rule: str) -> None:
-            if not fail_mask.any():
-                return
-            fail_indices = fail_mask[fail_mask].index
-            if max_issues is not None:
-                remaining = max_issues - len(issues)
-                if remaining <= 0:
-                    return
-                fail_indices = fail_indices[:remaining]
-            
-            # Extract just the bad values at once
-            bad_vals = series.loc[fail_indices]
-            for idx, val in bad_vals.items():
-                issues.append(Issue(
+
+        def record(pos: int, value: Any, message: str) -> None:
+            issues.append(
+                Issue(
                     column=column,
-                    rule=rule,
-                    message=msg_template.format(value=val),
+                    rule="value_validation",
+                    message=message,
                     severity=field_def.severity,
-                    row_index=int(str(idx)),
-                    value=val
-                ))
+                    row_index=pos,
+                    value=value,
+                )
+            )
 
-        # We must support min/max for Numeric
-        if getattr(field_def, "min", None) is not None or getattr(field_def, "max", None) is not None:
-            if isinstance(field_def, (schema.Int, schema.Float)):
-                numeric_series = pd.to_numeric(valid_series, errors="coerce")
-                
-                # Identify values that could not be coerced
-                invalid_mask = numeric_series.isna() & valid_series.notna() & (valid_series != "")
-                _add_issues(invalid_mask, "Cannot interpret {value!r} as number", "value_validation")
-                
-                # Compare valid numeric values
-                if getattr(field_def, "min", None) is not None:
-                    fails = numeric_series < field_def.min
-                    _add_issues(fails, f"Value {{value}} is less than minimum {field_def.min}", "value_validation")
-                if getattr(field_def, "max", None) is not None:
-                    fails = numeric_series > field_def.max
-                    _add_issues(fails, f"Value {{value}} is greater than maximum {field_def.max}", "value_validation")
-            else:
-                if getattr(field_def, "min", None) is not None:
-                    fails = valid_series < field_def.min
-                    _add_issues(fails, f"Value {{value}} is less than minimum {field_def.min}", "value_validation")
-                if getattr(field_def, "max", None) is not None:
-                    fails = valid_series > field_def.max
-                    _add_issues(fails, f"Value {{value}} is greater than maximum {field_def.max}", "value_validation")
+        def report(failures: pd.Series, message: str, *, include_value: bool = False) -> None:
+            positions = failures[failures].index
+            if max_issues is not None:
+                positions = positions[: max(0, max_issues - len(issues))]
+            for pos, value in zip(positions.tolist(), series.iloc[positions], strict=True):
+                # Keep user patterns literal, including {n} and {n,m} quantifiers.
+                detail = f"Value {value} {message}" if include_value else message
+                record(pos, value, detail)
 
-        # Support length for String
-        if getattr(field_def, "min_length", None) is not None:
-            fails = valid_series.str.len() < field_def.min_length
-            _add_issues(fails, f"String length is less than minimum {field_def.min_length}", "value_validation")
-        if getattr(field_def, "max_length", None) is not None:
-            fails = valid_series.str.len() > field_def.max_length
-            _add_issues(fails, f"String length is greater than maximum {field_def.max_length}", "value_validation")
-            
-        # Support Regex and semantic patterns
-        pattern = getattr(field_def, "pattern", None)
-        if pattern is not None:
-            try:
-                fails = ~valid_series.astype(str).str.fullmatch(pattern)
-                msg = f"String does not match pattern {pattern!r}" if isinstance(field_def, schema.String) else "Value does not match required format"
-                _add_issues(fails, msg, "value_validation")
-            except AttributeError:
-                pass
+        kind = type(field_def)
+        if kind in (schema.Int, schema.Float) and valid.dtype.kind in "iufb":
+            if valid.dtype.kind == "f":
+                finite = ~valid.isin([float("inf"), float("-inf")])
+                report(~finite, "is not finite", include_value=True)
+                valid = valid[finite]
+                if kind is schema.Int:
+                    integral = (valid % 1) == 0
+                    report(~integral, "is not an integer", include_value=True)
+                    valid = valid[integral]
+            if field_def.min is not None:
+                report(valid < field_def.min, f"is less than minimum {field_def.min}", include_value=True)
+            if field_def.max is not None:
+                report(valid > field_def.max, f"is greater than maximum {field_def.max}", include_value=True)
+            return issues
 
-        # Fallback for complex validation without pattern
-        if hasattr(field_def, "validate_value") and not pattern and not isinstance(field_def, (schema.Int, schema.Float, schema.String, schema.Regex)):
-            # We don't want to fallback if we just checked pattern, because the fallback might do the same
-            # Wait, Email and URL might use validate_value instead of exposing pattern.
-            # Let's just run validate_value if it exists and we didn't just check a pattern.
-            # Actually, `validate_value` is defined on all Fields. But if we already verified min/max/pattern,
-            # we should skip it for Int/Float/String/Regex to avoid double-checking.
-            for idx, val in valid_series.items():
-                if max_issues is not None and len(issues) >= max_issues:
-                    break
-                err = field_def.validate_value(val)
-                if err:
-                    issues.append(Issue(column=column, rule="value_validation", message=err, severity=field_def.severity, row_index=int(str(idx)), value=val))
-                        
+        if kind in (schema.String, schema.Regex, schema.Email, schema.URL, schema.PhoneNumber):
+            pattern = getattr(field_def, "pattern", None)
+            min_length = getattr(field_def, "min_length", None)
+            max_length = getattr(field_def, "max_length", None)
+            if pattern is None and min_length is None and max_length is None:
+                return issues
+            # Use Python regex semantics even for Arrow-backed strings.
+            strings = valid.astype(str).astype(object)
+            if min_length is not None or max_length is not None:
+                lengths = strings.str.len()
+                if min_length is not None:
+                    report(lengths < min_length, f"String length is less than minimum {min_length}")
+                if max_length is not None:
+                    report(lengths > max_length, f"String length is greater than maximum {max_length}")
+            if pattern is not None:
+                message = (
+                    f"String does not match pattern {pattern!r}"
+                    if kind in (schema.String, schema.Regex)
+                    else "Value does not match required format"
+                )
+                report(~strings.str.fullmatch(pattern), message)
+            return issues
+
+        # Preserve exact integers in mixed columns and honor custom validators.
+        for pos, value in zip(valid.index.tolist(), valid, strict=True):
+            if max_issues is not None and len(issues) >= max_issues:
+                break
+            message = field_def.validate_value(value)
+            if message:
+                record(pos, value, message)
         return issues
 
     # -- Numeric statistics -------------------------------------------------
 
     def numeric_stats(self, column: str) -> NumericStats:
         series = self._df[column].dropna()
+        # pandas 1.5 cannot describe an empty nullable Float64 series.
+        if series.empty:
+            return NumericStats(
+                min=0.0, max=0.0, mean=0.0, std=0.0, q1=0.0, median=0.0, q3=0.0
+            )
         desc = series.describe()
+
         def _to_float(val: Any, default: float = 0.0) -> float:
             if pd.isna(val):
                 return default
@@ -255,29 +252,48 @@ class PandasAdapter:
 
     # -- Mutating operations (mutate in-place and return self) --------------
 
+    def _text_columns(self, columns: list[str] | None) -> list[str]:
+        if isinstance(columns, str):
+            raise TypeError("Pass column names as a list")
+        if columns is not None and len(columns) == 0:
+            return []
+        if not self._df.columns.is_unique:
+            raise ValueError("Text edits require unique column names")
+        if columns is None:
+            return self.column_names()
+        missing = [name for name in columns if name not in self._df.columns]
+        if missing:
+            raise KeyError(f"Unknown text columns {missing!r}")
+        return columns
+
+    def _edit_text(self, column: str, action: str) -> None:
+        values = self._df[column]
+        if values.dtype == object:
+            # Series.str would silently turn non-strings into missing values.
+            fn = getattr(str, action)
+            updated = [fn(v) if isinstance(v, str) else v for v in values]
+            self._df[column] = pd.Series(updated, index=values.index, dtype=object)
+        else:
+            self._df[column] = getattr(values.str, action)()
+
     def strip_whitespace(self, columns: list[str] | None = None) -> PandasAdapter:
-        cols = columns or [c for c in self._df.columns if _is_string_dtype(self._df[c])]
+        cols = self._text_columns(columns)
         for col in cols:
             if col in self._df.columns and _is_string_dtype(self._df[col]):
-                self._df[col] = self._df[col].str.strip()
+                self._edit_text(col, "strip")
         return self
 
     def normalize_case(
         self, columns: list[str] | None = None, *, case: str = "lower"
     ) -> PandasAdapter:
-        cols = columns or [c for c in self._df.columns if _is_string_dtype(self._df[c])]
+        cols = self._text_columns(columns)
 
         if case not in {"lower", "upper", "title"}:
             raise ValueError(f"case must be 'lower', 'upper', or 'title', got {case!r}")
 
         for col in cols:
             if col in self._df.columns and _is_string_dtype(self._df[col]):
-                if case == "lower":
-                    self._df[col] = self._df[col].str.lower()
-                elif case == "upper":
-                    self._df[col] = self._df[col].str.upper()
-                elif case == "title":
-                    self._df[col] = self._df[col].str.title()
+                self._edit_text(col, case)
         return self
 
     def drop_duplicates(self) -> PandasAdapter:
@@ -341,7 +357,7 @@ class PandasAdapter:
         columns: list[str] | None = None,
     ) -> PandasAdapter:
         token_set = tokens if tokens is not None else _DEFAULT_MISSING_TOKENS
-        cols = columns or [c for c in self._df.columns if _is_string_dtype(self._df[c])]
+        cols = self._text_columns(columns)
         for col in cols:
             if col in self._df.columns and _is_string_dtype(self._df[col]):
                 mask = self._df[col].isin(token_set)
