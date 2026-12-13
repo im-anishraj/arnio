@@ -11,6 +11,10 @@ Validate, clean, and profile DataFrames before everything else.
 
 # -- Integrations (side-effect: registers pandas accessor) ------------------
 import arnio.integrations  # noqa: F401
+from arnio._guard import Collision as Collision
+from arnio._guard import KeyConflict as KeyConflict
+from arnio._guard import KeyPreview as KeyPreview
+from arnio._guard import preview_keys as preview_keys
 from arnio._version import __version__ as __version__
 from arnio.clean import Pipeline as Pipeline
 from arnio.clean import clean as clean
@@ -76,6 +80,7 @@ __all__ = [
     "ArnioError",
     "Bool",
     "CleaningError",
+    "Collision",
     "ColumnProfile",
     "Date",
     "DateTime",
@@ -87,6 +92,8 @@ __all__ = [
     "IPAddress",
     "Int",
     "Issue",
+    "KeyConflict",
+    "KeyPreview",
     "PhoneNumber",
     "Pipeline",
     "PipelineError",
@@ -106,6 +113,7 @@ __all__ = [
     "diff_schemas",
     "infer_schema",
     "list_steps",
+    "preview_keys",
     "profile",
     # Step registration
     "register_step",

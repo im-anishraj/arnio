@@ -1,7 +1,7 @@
 <div align="center">
-<img src="assets/arnio_banner.png" alt="Arnio: Data trust for Python" width="800">
+<img src="https://raw.githubusercontent.com/im-anishraj/arnio/9637ec31157420b195c6a16a411336acaae6d295/assets/arnio_banner.png" alt="Arnio: Data trust for Python" width="800">
 
-Validate, clean, and profile DataFrames before everything else.
+Check a pandas DataFrame and preview changes to its identifiers.
 
 [![PyPI](https://img.shields.io/pypi/v/arnio)](https://pypi.org/project/arnio/)
 [![Python](https://img.shields.io/pypi/pyversions/arnio)](https://pypi.org/project/arnio/)
@@ -11,20 +11,57 @@ Validate, clean, and profile DataFrames before everything else.
 
 ---
 
-## What is Arnio?
+## Catch a customer ID collision before cleaning
 
-Arnio is the data trust layer for Python. It answers one question:
+Two customer IDs can become identical after trimming spaces and lowercasing.
+A later deduplication on that key could discard a real customer. Arnio shows
+the first operation that creates each conflict and the original row positions.
 
-> **"Is this data trustworthy?"**
+**Development preview.** The key preview API requires this branch. PyPI 2.0.0
+provides the validation, cleaning and profiling APIs in the quick start below.
 
-It answers through three verbs: **validate**, **clean**, and **profile**.
+From a checkout of this branch, run `python -m pip install .` in a fresh
+environment with Python 3.10 or newer.
 
-Think of it as **Pydantic for DataFrames**.
+```python
+import pandas as pd
+import arnio as ar
 
-## Install
+customers = pd.DataFrame({
+    "id": [" AC7", "ac7", "B2", "B2"],
+    "balance": [5000, 8000, 10, 11],
+})
+review = ar.preview_keys(customers, key="id", steps=["strip", "lower"])
+print(review.existing_duplicates)  # ((2, 3),)
+print(review.collisions)  # (Collision(step=2, operation='lower', positions=(0, 1)),)
+
+if review.blocked:
+    rows = customers.iloc[list(review.collisions[0].positions)]
+    print(review.summary())  # counts only
+else:
+    cleaned = review.apply(customers)
+```
+
+Calling `apply` on a blocked plan raises `ar.KeyConflict`. An allowed plan
+returns a copy with the same rows and index. If the key values, key dtype,
+row order of distinct keys or index changed, preview again. Edits to unrelated
+columns are retained. Pre-existing duplicates remain in the output. Check
+uniqueness separately if your pipeline requires it.
+
+The preview handles one nonblank text key and the operations `strip`, `lower`,
+`casefold` and `unpad_digits` (ASCII digits only). Steps start at 1. Row
+positions start at 0 and work even when labels repeat. Read IDs as text during
+import to preserve leading zeros. Only explicitly previewed edits are checked.
+Ordinary pandas operations and `ar.clean` run independently.
+
+The plan stores the key and index in memory. Avoid serializing the whole object
+to logs. Use `summary()` for aggregate counts. Run `python examples/key_preview.py`
+for a blocked plan and a safe alternative.
+
+## Install the published version
 
 ```bash
-pip install arnio
+python -m pip install arnio
 ```
 
 ## Quick Start
@@ -115,7 +152,7 @@ class Customers(ar.Schema):
 cleaned = ar.clean(df, [
     "strip_whitespace",
     "drop_duplicates",
-    ("fill_nulls", {"column": "category", "value": "unknown"}),
+    ("fill_nulls", {"column": "email", "value": "unknown"}),
     "slugify_column_names",
 ])
 
@@ -127,7 +164,7 @@ pipe = ar.Pipeline([
 ])
 cleaned = pipe.run(df)
 
-# Save/load for version control
+# Save/load for version control (install arnio[yaml] for PyYAML)
 yaml_str = pipe.to_yaml()
 pipe = ar.Pipeline.from_yaml(yaml_str)
 ```
@@ -135,8 +172,11 @@ pipe = ar.Pipeline.from_yaml(yaml_str)
 ## Quality Gates (CI/CD)
 
 ```python
-# In a test file or CI script
-ar.check(df, schema)  # Raises ar.ValidationError on failure
+# The quick start intentionally includes invalid records.
+try:
+    ar.check(df, schema)
+except ar.ValidationError as exc:
+    print(len(exc.issues))  # re-raise to fail a CI job
 ```
 
 ## pandas Accessor
@@ -154,8 +194,20 @@ df.arnio.is_valid(schema)  # Returns bool
 ## Works With
 
 - **pandas** DataFrames (primary)
-- **dict** / **list of dicts** (no pandas import needed for simple cases)
-- **Polars** DataFrames (v2.1)
+- **dict** and **list of dicts** for validation, profiling and cleaning through pandas
+
+## Development branch compatibility notes
+
+- `Issue.row_index` is a zero-based position for value-level errors. Read the
+  corresponding label with `df.index[issue.row_index]`. Previously some integer
+  labels were returned directly and other labels could fail validation.
+- A capped report prioritizes errors over warnings. With `max_errors=0`,
+  inspect `passed` and `errors_hidden` even if no issues are displayed.
+- `Int` rejects fractions, non-finite numbers and invalid integer text even
+  without bounds. `Float` rejects non-finite numbers. Nullability is separate.
+- For whitespace, case and missing-token steps, `columns=[]` selects nothing.
+  Unknown names are rejected. Case and whitespace edits preserve other types
+  in mixed object columns.
 
 ## What Arnio Does NOT Do
 
