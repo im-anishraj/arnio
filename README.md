@@ -1,278 +1,211 @@
 <div align="center">
-<img src="https://raw.githubusercontent.com/im-anishraj/arnio/9637ec31157420b195c6a16a411336acaae6d295/assets/arnio_banner.png" alt="Arnio: Data trust for Python" width="800">
-
-Check a pandas DataFrame and preview changes to its identifiers.
-
-[![PyPI](https://img.shields.io/pypi/v/arnio)](https://pypi.org/project/arnio/)
-[![Python](https://img.shields.io/pypi/pyversions/arnio)](https://pypi.org/project/arnio/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/im-anishraj/arnio/blob/main/LICENSE)
-
+  <img src="https://raw.githubusercontent.com/im-anishraj/arnio/9637ec31157420b195c6a16a411336acaae6d295/assets/arnio_banner.png" alt="Arnio — Data trust for Python" width="720">
 </div>
 
----
+# Arnio
 
-[Quick start](#quick-start) · [CLI](#command-line) · [Documentation](https://arniolib.vercel.app/docs.html) · [API](https://arniolib.vercel.app/api.html) · [Contributing](https://github.com/im-anishraj/arnio/blob/main/CONTRIBUTING.md)
+**See what a pandas join or cleaning step will change before you apply it.**
 
-**Moving from V1?** V2 uses pandas DataFrames directly. The [migration guide](https://arniolib.vercel.app/docs.html#migration) covers the change. The [native V1 source and docs](https://github.com/im-anishraj/arnio/tree/legacy/native-v1) remain available.
+[![PyPI version](https://img.shields.io/pypi/v/arnio)](https://pypi.org/project/arnio/)
+[![Total PyPI downloads](https://img.shields.io/pepy/dt/arnio?label=PyPI%20downloads&color=6851e0)](https://pepy.tech/projects/arnio)
+[![Monthly PyPI downloads](https://img.shields.io/pypi/dm/arnio?label=PyPI%20downloads%2Fmonth&color=6f42c1)](https://pypistats.org/packages/arnio)
+[![Python versions](https://img.shields.io/pypi/pyversions/arnio)](https://pypi.org/project/arnio/)
+[![CI](https://img.shields.io/github/actions/workflow/status/im-anishraj/arnio/ci.yml?branch=main&label=tests)](https://github.com/im-anishraj/arnio/actions/workflows/ci.yml)
+[![MIT license](https://img.shields.io/pypi/l/arnio)](https://github.com/im-anishraj/arnio/blob/main/LICENSE)
 
-## Catch a customer ID collision before cleaning
+[Try the merge playground](https://arniolib.vercel.app/#merge-playground) · [Quick start](#quick-start) · [CLI](#command-line) · [API](https://arniolib.vercel.app/api.html) · [Release notes](https://github.com/im-anishraj/arnio/releases)
 
-Two customer IDs can become identical after trimming spaces and lowercasing.
-A later deduplication on that key could discard a real customer. Arnio shows
-the first operation that creates each conflict and the original row positions.
+## Three orders. Same total. Wrong customer.
 
-Use Python 3.10 or newer in a fresh virtual environment. The key check below
-requires Arnio 2.1+. Full cleaning previews and the CLI require Arnio 2.2+.
+Asha's customer ID is `AC7`. Ravi's is `ac7`. A routine lowercase step before a join moves an ₹8,000 order from Asha to Ravi. The join still passes a many-to-one check.
+
+| What you check | Original IDs | Lowercased order IDs |
+| --- | ---: | ---: |
+| Orders matched | 3 of 3 | 3 of 3 |
+| Sales total | ₹15,000 | ₹15,000 |
+| Customer on order 101 | Asha | **Ravi** |
+| Amount reassigned | ₹0 | **₹8,000** |
+
+Arnio finds the exact step and the affected rows. You can review the matches locally, change the plan and try again without editing either input.
+
+## Quick start
+
+Use Python 3.10 or newer. The examples below use Arnio 2.3.
 
 ```bash
-python -m pip install --upgrade arnio
-python -c "import arnio; print(arnio.__version__)"
+python -m pip install --upgrade "arnio>=2.3"
 ```
-
-If your index does not yet offer 2.2, run `python -m pip install .` from the
-2.2 source checkout to try the new features. The [quick start](#quick-start)
-also works on 2.0.0.
 
 ```python
 import pandas as pd
 import arnio as ar
 
+orders = pd.DataFrame({
+    "order": [101, 102, 103],
+    "id": ["AC7", "b2", "c3"],
+    "amount": [8000, 5000, 2000],
+})
 customers = pd.DataFrame({
-    "id": [" AC7", "ac7", "B2", "B2"],
-    "balance": [5000, 8000, 10, 11],
+    "id": ["AC7", "ac7", "b2", "c3"],
+    "name": ["Asha", "Ravi", "Ira", "Dev"],
 })
-review = ar.preview_keys(customers, key="id", steps=["strip", "lower"])
-print(review.existing_duplicates)  # ((2, 3),)
-print(review.collisions)  # (Collision(step=2, operation='lower', positions=(0, 1)),)
 
-if review.blocked:
-    rows = customers.iloc[list(review.collisions[0].positions)]
-    print(review.summary())  # counts only
-else:
-    cleaned = review.apply(customers)
-```
-
-Calling `apply` on a blocked plan raises `ar.KeyConflict`. An allowed plan
-returns a copy with the same rows and index. If the key values, key dtype,
-row order of distinct keys or index changed, preview again. Edits to unrelated
-columns are retained. Pre-existing duplicates remain in the output. Check
-uniqueness separately if your pipeline requires it.
-
-The preview handles one nonblank text key and the operations `strip`, `lower`,
-`casefold` and `unpad_digits` (ASCII digits only). Steps start at 1. Row
-positions start at 0 and work even when labels repeat. Read IDs as text during
-import to preserve leading zeros. Only explicitly previewed edits are checked.
-Ordinary pandas operations and `ar.clean` run independently.
-
-The plan stores the key and index in memory. Avoid serializing the whole object
-to logs. Use `summary()` for aggregate counts. See [the complete example](https://github.com/im-anishraj/arnio/blob/main/examples/key_preview.py) for a blocked plan and a safe alternative.
-
-## Preview an entire cleaning pipeline
-
-**Requires Arnio 2.2+.** Use `ar.preview` to inspect changes before applying
-a pipeline. On 2.1, use `ar.preview_keys` to check a single identifier column.
-
-```python
-import arnio as ar
-import pandas as pd
-
-orders = pd.DataFrame({"id": [" Q7", "q7", "B2"], "amount": [25, 25, 10]})
-steps = ["strip_whitespace", "normalize_case", "drop_duplicates"]
-plan = ar.preview(orders, steps, key="id")
+plan = ar.preview_merge(
+    orders, customers, on="id", how="left",
+    steps=["lower"], validate="m:1", protect=["amount"],
+)
 print(plan.report())
-print(plan.removed_positions)  # (1,)
-print(plan.collisions[0].positions)  # (0, 1)
-
-# Keep the distinct IDs. Strip spaces without changing case.
-safe = ar.preview(orders, ["strip_whitespace"], key="id")
-cleaned_orders = safe.apply(orders)
+assert plan.blocked and plan.totals["amount"].reassigned == 8000
 ```
 
-A blocked preview refuses to apply the transformation even with confirmation. When the report says `REVIEW`, inspect the original rows with `orders.iloc[list(plan.removed_positions)]` before calling `plan.apply(orders, confirm=True)`. See the [guide](https://github.com/im-anishraj/arnio/blob/main/docs/cleaning-preview.md) for counts, data handling and memory use.
+The report includes these lines.
 
-Try the [Palmer Penguins walkthrough](https://github.com/im-anishraj/arnio/blob/main/docs/cleaning-preview.md#which-penguin-observations-can-we-keep) to see why a targeted null filter keeps nine additional observations. Review [the benchmark and its limitations](https://github.com/im-anishraj/arnio/blob/main/docs/preview-benchmarks.md) before estimating memory for larger frames.
+```text
+Changed matches: 1   Reassignments: 1
+First change: step 1 (lower), left position 0
+'amount': 15000 -> 15000   Reassigned: 8000
+A left row would switch to a different right match.
+Recommendation: BLOCKED
+```
 
-## Quick Start
+**Keep the original spelling.** The revised preview shows one unused customer record. After checking that it belongs to Ravi, you can confirm the join.
 
 ```python
-import arnio as ar
-import pandas as pd
+safe = ar.preview_merge(orders, customers, on="id", validate="m:1", protect=["amount"])
+assert safe.unmatched_right == (1,) and not safe.unmatched_left
 
-df = pd.DataFrame({
-    "email": ["alice@example.com", "not-an-email", None],
-    "age": [25, -5, 200],
-    "name": ["Alice", "Bob", "Charlie"],
-})
-
-# Profile the data
-report = ar.profile(df)
-print(report.quality_score)  # 0–100
-
-# Validate — check against a schema
-schema = ar.Schema({
-    "email": ar.Email(nullable=False),
-    "age": ar.Int(min=0, max=150),
-    "name": ar.String(min_length=1),
-})
-result = ar.validate(df, schema)
-print(result.passed)   # False
-print(result.issues)   # Structured list of issues
-
-# Clean — declarative cleaning pipeline
-cleaned = ar.clean(df, [
-    "strip_whitespace",
-    "drop_duplicates",
-    ("normalize_case", {"case": "lower"}),
-])
-
-# Review suggested operations
-suggestions = ar.suggest(df)
+joined = safe.apply(orders, customers, confirm=True)
+assert joined["name"].tolist() == ["Asha", "Ira", "Dev"]
 ```
+
+[Run the complete example](https://github.com/im-anishraj/arnio/blob/v2.3.0/examples/protect_orders.py) · [Explore all 16 combinations in the browser](https://arniolib.vercel.app/#merge-playground)
+
+## Choose a check
+
+| Question | Start with |
+| --- | --- |
+| Could a join duplicate revenue or switch a customer? | `ar.preview_merge(left, right, on="id", protect=["amount"])` |
+| Which step makes two IDs identical? | `ar.preview_keys(df, key="id", steps=["strip", "lower"])` |
+| Will cleaning remove rows or change a total? | `ar.preview(df, steps, protect=[ar.preserve_sum("amount")])` |
+| Which records changed since yesterday? | `ar.diff(yesterday, today, key="order")` |
+| What should I investigate first? | `ar.inspect(df, key="order")` |
+| Does this import satisfy my schema? | `ar.validate(df, schema)` or `ar.check(df, schema)` |
+| How complete and consistent is the data? | `ar.profile(df)` and `ar.suggest(df)` |
+
+Pandas users can also call `df.arnio.inspect()`, `df.arnio.preview(steps)`, `df.arnio.diff(other, key="id")` and `df.arnio.preview_merge(other, on="id")`.
+
+## Give cleaning a budget
+
+This import has one missing note. Dropping every row with a missing value would also remove a valid order worth ₹5,000.
+
+```python
+incoming = orders.assign(note=["paid", None, "paid"])
+rules = ar.protect(
+    ar.preserve_sum("amount"),
+    ar.preserve_unique("order"),
+    ar.no_new_nulls("id"),
+    ar.max_row_loss(0.01),
+)
+review = ar.preview(incoming, ["drop_nulls"], protect=rules)
+assert review.blocked and review.removed_positions == (1,)
+
+# Filter only on fields required to fulfil an order.
+revised = ar.preview(incoming, [
+    ("drop_nulls", {"columns": ["order", "id", "amount"]}),
+], protect=rules)
+assert not revised.removed_positions
+cleaned = revised.apply(incoming, confirm=True)
+assert len(cleaned) == 3
+```
+
+| Decision | What happens next |
+| --- | --- |
+| **READY** | Apply the plan to the unchanged input. |
+| **REVIEW** | Inspect changes and pass `confirm=True` when you accept them. |
+| **BLOCKED** | Revise the steps or data. Confirmation cannot override a block. |
+
+Positions are zero-based and refer to the original rows, even when index labels repeat. Steps start at 1. Step 0 means a rule failed on the input. A later step cannot erase an earlier violation.
+
+## Compare imports and inspect a file
+
+```python
+today = orders.assign(amount=[8000, 5500, 2000])
+changes = ar.diff(orders, today, key="order")
+assert changes.modified_positions == ((1, 1),)
+print(changes.report())
+
+inspection = ar.inspect(incoming, key="order")
+print(inspection.report())
+html = inspection.to_html()
+```
+
+Diff aligns records by a unique, nonblank key. Reordering rows does not count as an edit. A changed identifier appears as one removal and one addition. Both reports support `to_json()` and offline `to_html()` exports. These omit individual row values but can reveal column names and aggregate statistics.
+
+## Validate and reuse a pipeline
+
+```python
+schema = ar.Schema({
+    "order": ar.Int(nullable=False, unique=True),
+    "id": ar.String(nullable=False, min_length=1),
+    "amount": ar.Float(min=0, nullable=False),
+}, strict=True)
+
+result = ar.validate(orders, schema)
+assert result.passed
+ar.check(orders, schema)  # Raises ValidationError on failure.
+
+pipeline = ar.Pipeline([("strip_whitespace", {"columns": ["id"]})])
+restored = ar.Pipeline.from_json(pipeline.to_json())
+assert restored.run(orders).equals(orders)
+```
+
+Use `ar.infer_schema(df)` for a starting point. Review it before enforcing it. Save schemas with `ar.schema_to_json(schema)`. Install `arnio[yaml]` for YAML support.
 
 ## Command line
 
-**Requires Arnio 2.2+.** After installation, run these commands in the same environment.
-
 ```bash
-arnio --version
-arnio -v
-arnio --help
+arnio check orders.csv --key order
+arnio check orders.csv --schema orders.json --json
+arnio inspect orders.csv --html inspection.html
+arnio diff yesterday.csv today.csv --key order --fail-on-change
 arnio steps
 arnio info
 ```
 
-Both version flags print the same version. Running `arnio` without arguments
-shows help. Use `arnio steps` to find cleaning operations by name and see a
-short description of each. A new shell process sees the built-in steps.
-Use `ar.list_steps()` inside your application to include its custom registrations.
+The CLI reads local UTF-8 CSV files as text. Leading zeros and literal `NA` survive. Empty fields are missing. Use typed DataFrames for numeric summaries. Without a schema, `check` rejects empty datasets and duplicate rows. A schema replaces the duplicate-row check. Use `--key` to check for missing or repeated identifiers.
 
-`arnio info` reports the Arnio, Python, pandas and optional PyYAML versions,
-the operating system and the number of steps. For scripts, `arnio steps --json`
-returns an array of names and `arnio info --json` returns an object. A missing
-PyYAML installation appears as `null` in JSON.
+Exit codes are **0** for success, **1** for a failed check or requested change detection, and **2** for invalid input or usage. HTML output requires a new file path. Use `python -m arnio` if the launcher is outside your shell's search path.
 
-If your shell cannot find `arnio`, run `python -m arnio --help` or
-`python -m arnio info` with the same interpreter you used to install the package.
+### Check a CSV in GitHub Actions
 
-## Three Core Verbs
+Add this step after checkout and Python setup. Replace the sample paths with files from your repository.
 
-| Verb         | Function                  | Purpose                                      |
-| ------------ | ------------------------- | -------------------------------------------- |
-| **Validate** | `ar.validate(df, schema)` | Check if data matches a contract             |
-| **Clean**    | `ar.clean(df, steps)`     | Apply declarative cleaning operations        |
-| **Profile**  | `ar.profile(df)`          | Measure data quality with scores and metrics |
-
-## Schema Definition
-
-Two ways to define the same schema:
-
-```python
-# Dict-based (dynamic, config-driven)
-schema = ar.Schema({
-    "email": ar.Email(nullable=False),
-    "age": ar.Int(min=0, max=150),
-    "name": ar.String(min_length=1),
-})
-
-# Class-based (IDE-friendly, inheritable)
-class Customers(ar.Schema):
-    email = ar.Email(nullable=False)
-    age = ar.Int(min=0, max=150)
-    name = ar.String(min_length=1)
+```yaml
+- name: Check orders
+  uses: im-anishraj/arnio@v2.3.0
+  with:
+    data: fixtures/orders.csv
+    key: order
+    schema: fixtures/orders.json
 ```
 
-### Available Field Types
+## Limits worth knowing
 
-| Type             | Description                            |
-| ---------------- | -------------------------------------- |
-| `ar.Int`         | Integer with optional min/max          |
-| `ar.Float`       | Float with optional min/max            |
-| `ar.String`      | String with optional length/pattern    |
-| `ar.Bool`        | Boolean                                |
-| `ar.Date`        | Date string with format validation     |
-| `ar.DateTime`    | DateTime string with format validation |
-| `ar.Email`       | Email address                          |
-| `ar.URL`         | HTTP/HTTPS URL                         |
-| `ar.PhoneNumber` | Phone number                           |
-| `ar.IPAddress`   | IPv4 or IPv6 address                   |
-| `ar.UUID`        | UUID string                            |
-| `ar.Regex`       | Custom regex pattern                   |
-
-## Cleaning Pipeline
-
-```python
-# One-shot cleaning
-cleaned = ar.clean(df, [
-    "strip_whitespace",
-    "drop_duplicates",
-    ("fill_nulls", {"column": "email", "value": "unknown"}),
-    "slugify_column_names",
-])
-
-# Reusable pipeline
-pipe = ar.Pipeline([
-    "strip_whitespace",
-    "drop_duplicates",
-    ("normalize_case", {"case": "lower"}),
-])
-cleaned = pipe.run(df)
-
-# Save/load for version control (install arnio[yaml] for PyYAML)
-yaml_str = pipe.to_yaml()
-pipe = ar.Pipeline.from_yaml(yaml_str)
-```
-
-## Quality Gates (CI/CD)
-
-```python
-# The quick start intentionally includes invalid records.
-try:
-    ar.check(df, schema)
-except ar.ValidationError as exc:
-    print(len(exc.issues))  # re-raise to fail a CI job
-```
-
-## pandas Accessor
-
-```python
-import arnio  # Registers the accessor
-
-df.arnio.profile()
-df.arnio.validate(schema)
-df.arnio.clean(["strip_whitespace"])
-df.arnio.suggest()
-df.arnio.is_valid(schema)  # Returns bool
-```
-
-## Works With
-
-- **pandas** DataFrames (primary)
-- **dict** and **list of dicts** for validation, profiling and cleaning through pandas
+- Merge previews support one shared text or whole-number key and the four standard equality joins. Only the left key is edited. Missing-key matches and many-to-many expansions block application.
+- Forecasting counts matches without building the joined table. Previews hold input snapshots in memory. Set `max_rows` to cap the proposed output. [Read the benchmark methodology](https://github.com/im-anishraj/arnio/blob/v2.3.0/docs/preview-benchmarks.md).
+- Protection applies when you use the preview and its `apply` method. Direct calls to `ar.clean`, `Pipeline.run` and pandas run independently.
+- Validation, profiling and cleaning also accept lists of records and dictionaries of columns. Cleaning either form returns a list of records. Full previews and dataset comparisons require pandas DataFrames.
 
 ## Upgrading from 2.0.0
 
-- `Issue.row_index` is a zero-based position for value-level errors. Read the
-  corresponding label with `df.index[issue.row_index]`. Previously some integer
-  labels were returned directly and other labels could fail validation.
-- A capped report prioritizes errors over warnings. With `max_errors=0`,
-  inspect `passed` and `errors_hidden` even if no issues are displayed.
-- `Int` rejects fractions, non-finite numbers and invalid integer text even
-  without bounds. `Float` rejects non-finite numbers. Nullability is separate.
-- For whitespace, case and missing-token steps, `columns=[]` selects nothing.
-  Unknown names are rejected. Case and whitespace edits preserve other types
-  in mixed object columns.
+- Value-level `Issue.row_index` fields are positions. Use `df.iloc[issue.row_index]`. A capped validation result can have hidden errors. Check `passed` before relying on the visible issue count.
+- Integer rules reject fractions and non-finite values. Empty column lists select nothing. Unknown column names raise errors.
+- In 2.3, new JSON pipelines preserve typed replacement keys. Regenerate older pipelines if their numeric keys were converted to strings. Use the 2.3 reader for the new format.
+- For V1 users, see the [migration guide](https://arniolib.vercel.app/docs.html#migration) and [legacy source](https://github.com/im-anishraj/arnio/tree/legacy/native-v1).
 
-## What Arnio Does NOT Do
+## Learn more
 
-Arnio stays in its lane. It does not:
-
-- Query or filter data (use pandas/Polars)
-- Perform analytics (use pandas/Polars/DuckDB)
-- Do feature engineering (use scikit-learn)
-- Create visualizations (use matplotlib/Plotly)
-- Manage file formats (use PyArrow)
-
-## License
-
-[MIT](https://github.com/im-anishraj/arnio/blob/main/LICENSE) — Anish Raj
+- [Merge, comparison and protection guide](https://github.com/im-anishraj/arnio/blob/v2.3.0/docs/data-checks.md)
+- [How a targeted filter saves nine penguin observations](https://github.com/im-anishraj/arnio/blob/v2.3.0/docs/cleaning-preview.md#which-penguin-observations-can-we-keep)
+- [Contribute](https://github.com/im-anishraj/arnio/blob/main/CONTRIBUTING.md) · [Report an issue with synthetic data](https://github.com/im-anishraj/arnio/issues) · [MIT license](https://github.com/im-anishraj/arnio/blob/main/LICENSE)
 

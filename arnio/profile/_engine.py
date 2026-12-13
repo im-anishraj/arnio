@@ -30,9 +30,12 @@ def profile(data: Any) -> ProfileReport:
         A ProfileReport with quality score, column profiles, and suggestions.
     """
     adapter = resolve_adapter(data)
+    names = adapter.column_names()
+    if len(set(names)) != len(names):
+        raise ValueError("Duplicate column names make profiles ambiguous")
     columns: dict[str, ColumnProfile] = {}
 
-    for col in adapter.column_names():
+    for col in names:
         dtype = adapter.column_dtype(col)
         null_count = adapter.null_count(col)
         null_rate = compute_null_rate(adapter, col)
@@ -90,7 +93,7 @@ def profile(data: Any) -> ProfileReport:
 
     # Compute dataset-level metrics
     row_count = adapter.row_count()
-    column_count = len(adapter.column_names())
+    column_count = len(names)
     duplicate_count = adapter.duplicate_count()
 
     # Compute quality score

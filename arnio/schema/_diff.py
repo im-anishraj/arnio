@@ -37,15 +37,17 @@ class SchemaDiff:
     """Result of comparing two schemas.
 
     Attributes:
-        changes: List of per-field diffs.
+        changes: Per-field diffs.
+        policy_changes: Changes to the strict and allow_extra schema options.
         is_identical: True if schemas are equivalent.
     """
 
     changes: tuple[FieldDiff, ...] = ()
+    policy_changes: tuple[str, ...] = ()
 
     @property
     def is_identical(self) -> bool:
-        return len(self.changes) == 0
+        return not self.changes and not self.policy_changes
 
     def __bool__(self) -> bool:
         return not self.is_identical
@@ -53,9 +55,8 @@ class SchemaDiff:
     def __repr__(self) -> str:
         if self.is_identical:
             return "SchemaDiff(identical)"
-        summaries = [
-            f"  {c.change_type}: {c.column}" for c in self.changes
-        ]
+        summaries = [f"  {c.change_type}: {c.column}" for c in self.changes]
+        summaries.extend(f"  {change}" for change in self.policy_changes)
         return "SchemaDiff(\n" + "\n".join(summaries) + "\n)"
 
 
@@ -135,4 +136,8 @@ def diff_schemas(a: Schema, b: Schema) -> SchemaDiff:
             if diff is not None:
                 changes.append(diff)
 
-    return SchemaDiff(changes=tuple(changes))
+    policy = tuple(
+        f"{name} changed from {getattr(a, name)!r} to {getattr(b, name)!r}"
+        for name in ("strict", "allow_extra") if getattr(a, name) != getattr(b, name)
+    )
+    return SchemaDiff(changes=tuple(changes), policy_changes=policy)

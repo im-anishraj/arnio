@@ -1,17 +1,21 @@
-"""Inspect the Arnio installation and discover cleaning steps."""
+"""Check CSV files, generate reports and discover Arnio commands."""
 
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import platform
+import sys
 from importlib.metadata import PackageNotFoundError, version
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pandas as pd
 
 from arnio._version import __version__
 from arnio.clean._registry import get_step, list_steps
+from arnio.exceptions import ArnioError
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -60,7 +64,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     """Run the CLI. With no arguments, show the available commands."""
     parser = argparse.ArgumentParser(
         prog="arnio",
-        description="Inspect Arnio, a Python library for pandas data quality.",
+        description="Check, inspect and compare CSV data with Arnio.",
         allow_abbrev=False,
     )
     parser.add_argument(
@@ -86,11 +90,39 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     info.add_argument("--json", action="store_true", help="print a JSON object")
 
+    for command, description in [
+        ("check", "Fail on empty data, duplicate rows or schema violations."),
+        ("inspect", "Rank CSV quality issues and show review suggestions."),
+        ("diff", "Compare two CSV files by a unique key."),
+    ]:
+        sub = commands.add_parser(command, help=description, description=description,
+                                  allow_abbrev=False)
+        sub.add_argument("file", type=Path, help="UTF-8 CSV with a header")
+        sub.add_argument("--key", required=command == "diff", help="Unique identifier column")
+        output = sub.add_mutually_exclusive_group()
+        output.add_argument("--json", action="store_true", help="Return JSON")
+        if command == "check":
+            sub.add_argument("--schema", type=Path, help="Validate against an Arnio JSON or YAML schema instead of checking duplicate rows")
+        else:
+            output.add_argument("--html", nargs="?", const="-", metavar="OUTPUT",
+                                help="Write a new HTML file or print HTML to stdout")
+        if command == "diff":
+            sub.add_argument("after", type=Path, help="New CSV file")
+            sub.add_argument("--fail-on-change", action="store_true", help="Return 1 for changes")
+
     args = parser.parse_args(argv)
     if args.command == "steps":
         _show_steps(args.json)
     elif args.command == "info":
         _show_info(args.json)
+    elif args.command in ("check", "inspect", "diff"):
+        from arnio._files import run_file_command
+
+        try:
+            return run_file_command(args)
+        except (OSError, csv.Error, ArnioError, ImportError, ValueError, TypeError, KeyError, AttributeError) as exc:
+            print(f"arnio {args.command}: {exc}", file=sys.stderr)
+            return 2
     else:
         parser.print_help()
     return 0

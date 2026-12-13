@@ -7,6 +7,7 @@ can use arnio without requiring pandas as part of their mental model.
 
 from __future__ import annotations
 
+from numbers import Integral
 from typing import TYPE_CHECKING, Any
 
 import pandas as pd
@@ -19,9 +20,27 @@ if TYPE_CHECKING:
 
 def _to_dataframe(data: dict[str, list[Any]] | list[dict[str, Any]]) -> pd.DataFrame:
     """Convert dict-like input to a pandas DataFrame."""
-    if isinstance(data, list):
-        return pd.DataFrame(data)  # type: ignore[no-any-return]
-    return pd.DataFrame(data)  # type: ignore[no-any-return]
+    frame: pd.DataFrame = pd.DataFrame(data)
+    # A missing key can promote an entire column to float64. At 2**53 two
+    # consecutive integers can then compare equal. Recover from the original
+    # records, never by casting the already rounded floats back to integers.
+    for col in frame.columns:
+        series = frame[col]
+        if series.dtype.kind != "f" or not (series.abs() >= 2**53).any():
+            continue
+        values = [row.get(col) for row in data] if isinstance(data, list) else data[col]
+        if not any(isinstance(v, Integral) and abs(int(v)) >= 2**53 for v in values):
+            continue
+        exact = pd.Series(values, index=frame.index, dtype=object)
+        present = exact.dropna()
+        if all(isinstance(v, Integral) and not isinstance(v, bool) for v in present):
+            low, high = min(map(int, present)), max(map(int, present))
+            if low >= -(2**63) and high < 2**63:
+                exact = exact.astype("Int64")
+            elif low >= 0 and high < 2**64:
+                exact = exact.astype("UInt64")
+        frame[col] = exact
+    return frame
 
 
 class DictAdapter:
@@ -145,7 +164,12 @@ class DictAdapter:
     # -- Unwrap returns list[dict] ------------------------------------------
 
     def unwrap(self) -> list[dict[str, Any]]:
-        return self._inner.unwrap().to_dict(orient="records")  # type: ignore[return-value]
+        df = self._inner.unwrap()
+        if not df.columns.is_unique:
+            raise ValueError("Cannot export duplicate column names to records. Use unique names.")
+        if not len(df.columns):
+            return [{} for _ in range(len(df))]
+        return df.to_dict(orient="records")  # type: ignore[return-value]
 
     def __repr__(self) -> str:
         return f"DictAdapter({self.row_count()} rows, {len(self.column_names())} columns)"

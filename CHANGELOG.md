@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.0] — 2026-12-13
+
+### Added
+
+- Preview single-key joins with `preview_merge`. Detect changed customer matches, null matches and unexpected row multiplication before allocating the joined table.
+- Protect cleaning steps with `preserve_sum`, `preserve_unique`, `no_new_nulls` and `max_row_loss`.
+- Compare imports by key with `diff` and review findings with `inspect`. Both include offline HTML and JSON reports and pandas accessor methods.
+- Check, inspect and compare local CSV files from the CLI. Use the included composite GitHub Action to run checks in CI.
+
+### Fixed
+
+- Preserve large integer IDs in records with missing values. Keep empty records when dropping the last column and reject duplicate names before converting a table to records.
+- Compare large numbers accurately in bounds and allowed sets. Support integer checks on Arrow-backed floats, nullable booleans and string casts that preserve missing values. Phone numbers now require a digit.
+- Preserve numeric, boolean and null replacement keys in pipeline JSON. Recreate older JSON pipelines from the original mapping if a key was converted to text. String-only mappings keep their existing format.
+- Reject stale previews after changes to time zones, daylight-saving folds or category order. Isolate built-in pipeline parameters from edits to the original or exported dictionaries.
+- Round-trip base fields in saved schemas. Schema equality and `diff_schemas` now cover `strict` and `allow_extra`. Read `policy_changes` for these differences.
+- Preserve distinct frequency labels in profiles and reject duplicate column names. Reports keep Markdown rows intact and use valid JSON for non-finite values. Undefined statistics serialize as `null`.
+- Mark missing fill values in suggestions with `required_params`. Clarify that cleaning a dictionary of columns returns a list of records.
+
 ## [2.2.0]
 
 - Preview a built-in pandas cleaning pipeline with `arnio.preview`. Inspect changed and removed rows by original position, even after a filter resets the index.

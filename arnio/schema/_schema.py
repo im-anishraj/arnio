@@ -172,4 +172,8 @@ class Schema(metaclass=_SchemaMeta):
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, Schema):
             return NotImplemented
-        return self._fields == other._fields
+        return (
+            self._fields == other._fields
+            and self.strict == other.strict
+            and self.allow_extra == other.allow_extra
+        )

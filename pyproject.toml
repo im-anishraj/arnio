@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "arnio"
-version = "2.2.0"
-description = "Validate pandas DataFrames, profile data quality and preview identifier collisions before cleaning."
+version = "2.3.0"
+description = "Preview pandas joins and cleaning steps, protect totals and identifiers, and compare DataFrames by key."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
@@ -19,6 +19,8 @@ keywords = [
     "data-profiling",
     "schema-validation",
     "duplicate-detection",
+    "data-diff",
+    "pandas-merge",
     "pandas",
     "dataframe",
 ]
@@ -75,6 +77,7 @@ include = [
     "/arnio",
     "/tests",
     "/examples",
+    "/docs/data-checks.md",
     "/LICENSE",
     "/README.md",
     "/CHANGELOG.md",

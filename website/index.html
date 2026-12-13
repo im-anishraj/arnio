@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="css/components.css?v=20261213-3">
   <link rel="stylesheet" href="css/pages.css?v=20261213-3">
   <link rel="stylesheet" href="vendor/react-bits/Antigravity.css">
+  <link rel="stylesheet" href="css/merge-preview.css">
   <script src="js/theme.js?v=3"></script>
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://arniolib.vercel.app/">
@@ -91,9 +92,9 @@
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <a class="release" href="docs.html#preview"><strong>v2.2.0</strong> Preview a cleaning plan <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+          <a class="release" href="#merge-playground"><strong>v2.3.0</strong> Try a merge preview <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
           <h1>Data quality<br>for <em>pandas.</em></h1>
-          <p>Validate DataFrames, clean messy columns, and catch conflicting IDs before you apply changes.</p>
+          <p>Preview joins, catch conflicting IDs and protect totals before you change your data.</p>
           <div class="hero-actions">
             <a href="docs.html#install" class="btn btn-primary">Get started <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
             <a href="docs.html" class="btn btn-secondary"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v14M3 4q5-1.5 9 2 4-3.5 9-2v15q-5-2-9 1-4-3-9-1Z"/></svg> Browse docs</a>
@@ -190,6 +191,39 @@ else:
       </div>
     </section>
 
+    <section id="merge-playground" aria-labelledby="merge-heading" hidden>
+      <div class="container merge-grid">
+        <div>
+          <span class="example-name">ar.preview_merge() · Arnio 2.3</span>
+          <h2 id="merge-heading">Who gets the ₹8,000 order?</h2>
+          <p>Two customers have IDs that differ only by case. Change the join and see whether each order still belongs to the same person.</p>
+          <fieldset>
+            <legend>Try a different merge</legend>
+            <label><input type="checkbox" checked>Lowercase customer IDs in orders</label>
+            <label><input type="checkbox">Duplicate Ira’s customer record</label>
+            <label><input type="checkbox">Remove Dev’s customer record</label>
+            <label><input type="checkbox">Keep only matching orders (inner join)</label>
+          </fieldset>
+        </div>
+        <div class="merge-output">
+          <div class="merge-heading"><strong>Order preview</strong><span id="merge-verdict"></span></div>
+          <table aria-label="Customer matches after joining orders">
+            <thead><tr><th>Order</th><th>ID</th><th>Customer</th><th>Amount</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <div aria-live="polite" aria-atomic="true">
+            <div class="merge-totals"><span id="merge-count"></span><strong id="merge-amount"></strong></div>
+            <p id="merge-reason"></p>
+          </div>
+          <details>
+            <summary>Reproduce in Python</summary>
+            <p>Use Arnio 2.3 or newer. Install with <code>python -m pip install --upgrade arnio</code>.</p>
+            <div class="code-block"><pre><code id="merge-python"></code></pre></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
     <section class="more">
       <div class="container">
         <h2>Explore the docs</h2>
@@ -230,6 +264,7 @@ else:
   <script src="js/code.js" defer></script>
   <script src="js/search.js" defer></script>
   <script src="js/home.js?v=3" defer></script>
+  <script src="js/merge-preview.js" defer></script>
   <script src="js/page-transition.js"></script>
 </body>
 </html>

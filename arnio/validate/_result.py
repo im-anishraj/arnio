@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass, field
 from html import escape
 from typing import Any
+
+from arnio._markdown import cell
 
 
 @dataclass(frozen=True)
@@ -93,7 +96,7 @@ class ValidationResult:
 
     def to_json(self, *, indent: int = 2) -> str:
         """Serialize to a JSON string."""
-        return json.dumps(self.to_dict(), indent=indent, default=str)
+        return json.dumps(self.to_dict(), indent=indent, default=str, allow_nan=False)
 
     def to_pandas(self) -> Any:
         """Convert issues to a pandas DataFrame.
@@ -133,7 +136,7 @@ class ValidationResult:
             "|--------|------|---------|----------|",
         ]
         for i in self.issues:
-            lines.append(f"| {i.column} | {i.rule} | {i.message} | {i.severity} |")
+            lines.append(f"| {cell(i.column)} | {cell(i.rule)} | {cell(i.message)} | {cell(i.severity)} |")
         return "\n".join(lines) + "\n"
 
     def to_html(self) -> str:
@@ -177,6 +180,8 @@ def _serialize_value(value: Any) -> Any:
     """Make a value JSON-serializable."""
     if value is None:
         return None
+    if isinstance(value, float) and not math.isfinite(value):
+        return str(value)
     if isinstance(value, (str, int, float, bool)):
         return value
     return str(value)

@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import math
 import re
 import unicodedata
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 from arnio.adapt._protocol import NumericStats, StringLengthStats
@@ -106,6 +108,15 @@ class PandasAdapter:
 
     def values_in_set(self, column: str, allowed: set[Any]) -> int:
         series = self._df[column].dropna()
+        # Older pandas versions promote integers to floats during isin().
+        # Force object comparison on both sides near a precision boundary.
+        if series.dtype.kind in "iuf" and any(
+            isinstance(v, (int, float, np.integer, np.floating))
+            and (v >= 2**53 or v <= -(2**53))
+            for v in allowed
+        ):
+            exact = pd.Index(list(allowed), dtype=object)
+            return int(series.astype(object).isin(exact).sum())
         return int(series.isin(allowed).sum())
 
     def regex_match_count(self, column: str, pattern: str) -> int:
@@ -156,6 +167,10 @@ class PandasAdapter:
         kind = type(field_def)
         if kind in (schema.Int, schema.Float) and valid.dtype.kind in "iufb":
             if valid.dtype.kind == "f":
+                # After dropna there is no mask to preserve. Widen narrow
+                # floats and use NumPy's modulo even for Arrow-backed data.
+                if valid.dtype != np.dtype("float64"):
+                    valid = valid.astype("float64")
                 finite = ~valid.isin([float("inf"), float("-inf")])
                 report(~finite, "is not finite", include_value=True)
                 valid = valid[finite]
@@ -163,6 +178,11 @@ class PandasAdapter:
                     integral = (valid % 1) == 0
                     report(~integral, "is not an integer", include_value=True)
                     valid = valid[integral]
+            # NumPy can round a large integer in a mixed comparison. Arrow
+            # can overflow converting an unsigned bound to a signed scalar.
+            bounds = (field_def.min, field_def.max)
+            if any(bound is not None and abs(bound) >= 2**53 for bound in bounds):
+                valid = valid.astype(object)
             if field_def.min is not None:
                 report(valid < field_def.min, f"is less than minimum {field_def.min}", include_value=True)
             if field_def.max is not None:
@@ -210,11 +230,15 @@ class PandasAdapter:
             return NumericStats(
                 min=0.0, max=0.0, mean=0.0, std=0.0, q1=0.0, median=0.0, q3=0.0
             )
-        desc = series.describe()
+        # Interpolation between infinities can produce undefined quantiles.
+        # Preserve those as missing statistics instead of reporting zero.
+        with np.errstate(invalid="ignore"):
+            desc = series.describe()
+        nonfinite = math.isinf(desc["min"]) or math.isinf(desc["max"])
 
         def _to_float(val: Any, default: float = 0.0) -> float:
             if pd.isna(val):
-                return default
+                return float("nan") if nonfinite else default
             return float(val)
 
         return NumericStats(
@@ -323,14 +347,7 @@ class PandasAdapter:
         return self
 
     def cast_column(self, column: str, dtype: str) -> PandasAdapter:
-        dtype_map: dict[str, str] = {
-            "int64": "int64",
-            "float64": "float64",
-            "string": "object",
-            "bool": "bool",
-        }
-        pd_dtype = dtype_map.get(dtype, dtype)
-        self._df[column] = self._df[column].astype(pd_dtype)  # type: ignore
+        self._df[column] = self._df[column].astype(dtype)  # type: ignore
         return self
 
     def replace_values(self, column: str, mapping: dict[Any, Any]) -> PandasAdapter:

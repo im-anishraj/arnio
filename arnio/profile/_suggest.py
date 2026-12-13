@@ -83,7 +83,8 @@ def _suggest_from_profiles(
         suggestions.append({
             "step": "fill_nulls",
             "params": {"column": col},
-            "reason": f"Column {col!r} has {cp.null_rate:.0%} null values",
+            "required_params": ["value"],
+            "reason": f"Column {col!r} has {cp.null_rate:.0%} null values. Choose a fill value.",
             "confidence": 0.5,
             "impact": f"{cp.null_count} values would be filled",
         })
@@ -102,6 +103,7 @@ def suggest(data: Any) -> list[dict[str, Any]]:
 
     - **step**: The cleaning step name (compatible with ``ar.clean()``)
     - **params**: Parameters for the step
+    - **required_params**: When present, parameters the caller must supply
     - **reason**: Why this step is suggested
     - **confidence**: How confident Arnio is (0.0 to 1.0)
     - **impact**: Estimated impact description
