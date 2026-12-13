@@ -71,9 +71,11 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Build from source archive and verify package files
         run: |
-          python -m pip install build
+          python -m pip install build twine
           python -m build --outdir "$RUNNER_TEMP/dist"
           python tools/verify_distribution.py "$RUNNER_TEMP/dist"
+          python -m twine check --strict "$RUNNER_TEMP"/dist/*
+          (cd "$RUNNER_TEMP/dist" && sha256sum *.whl *.tar.gz)
       - name: Install wheel with minimum pandas or current dependencies
         run: |
           if [ "${{ matrix.python }}" = "3.10" ]; then
@@ -88,6 +90,17 @@ jobs:
           python -I "$GITHUB_WORKSPACE/examples/quickstart.py"
           python -I "$GITHUB_WORKSPACE/examples/key_preview.py"
           python -I -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests" -q
+      - name: Check the README against the installed wheel
+        working-directory: ${{ runner.temp }}
+        run: python -I "$GITHUB_WORKSPACE/tools/check_readme.py"
+      - name: Retain the tested release files
+        if: matrix.python == '3.13'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: tested-distributions
+          path: ${{ runner.temp }}/dist/
+          if-no-files-found: error
+          retention-days: 14
       - name: Measure key preview on deterministic data
         if: matrix.python == '3.13'
         working-directory: ${{ runner.temp }}
