@@ -1,11 +1,15 @@
 """Exercise the static site in a real Chrome session with only loopback requests."""
 
+import json
 from functools import partial
+from itertools import product
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from shutil import which
 from threading import Thread
 
+import arnio as ar
+import pandas as pd
 from playwright.sync_api import expect, sync_playwright
 
 site = Path(__file__).resolve().parents[1] / "website"
@@ -50,7 +54,44 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
         assert copied == snippet.text_content()
         assert 'orders = pd.DataFrame({"quantity": [2, -1, 4]})' in copied
 
+        # Every state in the static exploration must agree with the installed API.
+        page.goto(origin + "/docs.html#preview")
+        demo = page.locator("#clean-demo")
+        expect(demo).to_be_visible()
+        ids = [" AC7", "ac7", "B2", "B2"]
+        frame = pd.DataFrame({"id": ids})
+        actions = ["strip_whitespace", "normalize_case", "drop_duplicates"]
+        for state in product((False, True), repeat=4):
+            for i, checked in enumerate(state):
+                demo.get_by_role("checkbox").nth(i).set_checked(checked, timeout=5000)
+            steps = [action for i, action in enumerate(actions) if state[i]]
+            plan = ar.preview(frame, steps, key="id" if state[3] else None)
+            counts = plan.summary()
+            expect(demo.locator("#demo-decision")).to_have_text(counts["recommendation"])
+            conflicts = counts["collision_events"] if state[3] else "unchecked"
+            expect(demo.locator("#demo-counts")).to_have_text(
+                f"Cell edits {counts['cell_edits']} · Key collisions {conflicts} · Rows removed {counts['rows_removed']}"
+            )
+            retained = ar.clean(frame, [step for step in steps if step != "drop_duplicates"])
+            proposed = [json.dumps(value) for value in retained["id"]]
+            assert demo.locator("tbody td:nth-child(3)").all_text_contents() == proposed
+            assert demo.locator("tbody td:last-child").all_text_contents() == [
+                "Remove" if i in plan.removed_positions else "Keep" for i in range(len(ids))
+            ]
+            code = demo.locator("#demo-code").text_content()
+            assert f'steps = {json.dumps(steps, separators=(",", ":"))}' in code
+            assert ('key="id"' in code) == state[3]
+        print("All 16 interactive examples agree with the installed Arnio build.")
+
         page.set_viewport_size({"width": 390, "height": 844})
+        expect(demo.get_by_role("checkbox").first).to_be_visible()
+        demo.get_by_role("checkbox").nth(1).uncheck(timeout=5000)
+        expect(demo.locator("#demo-decision")).to_have_text("REVIEW")
+        bounds = demo.bounding_box()
+        assert bounds and bounds["x"] >= 0 and bounds["x"] + bounds["width"] <= 391, bounds
+        demo.locator(".copy-btn").click(timeout=5000)
+        expect(demo.locator(".copy-btn")).to_have_text("Copied!")
+        assert page.evaluate("navigator.clipboard.readText()") == demo.locator("#demo-code").text_content()
         page.goto(origin + "/index.html")
         page.locator(".nav-hamburger").click(timeout=5000)
         expect(page.locator("#mobile-navigation")).to_be_visible()

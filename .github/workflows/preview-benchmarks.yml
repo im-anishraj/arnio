@@ -1,0 +1,50 @@
+name: Cleaning preview benchmarks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "arnio/clean/**"
+      - "arnio/_guard.py"
+      - "arnio/adapt/_pandas.py"
+      - "tools/benchmark_preview.py"
+      - "examples/preview_penguins.py"
+      - ".github/workflows/preview-benchmarks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      POLARS_MAX_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: "3.13"
+      - name: Install the candidate and comparison libraries
+        run: python -m pip install . pandas==3.1.2 polars==1.35.2
+      - name: Check data retention on the pinned Palmer Penguins records
+        run: python -I examples/preview_penguins.py
+      - name: Check out the original draft for a same-run comparison
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          persist-credentials: false
+          ref: 1d922cee36a35141a09dba0c3df5c4a9f1f221ed
+          path: original-preview
+      - name: Verify results and measure runtime and peak memory
+        run: |
+          python -I tools/benchmark_preview.py --sizes 1000 100000 1000000 \
+            --reference original-preview --output preview-results.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: preview-measurements
+          path: preview-results.json
+          if-no-files-found: error

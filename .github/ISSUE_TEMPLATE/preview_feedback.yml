@@ -1,0 +1,38 @@
+name: Cleaning preview feedback
+description: Share how the development preview affected a cleaning decision.
+title: "[Preview] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is a public issue. Use synthetic examples only. Omit real IDs,
+        personal information, private file paths, screenshots of private data and logs.
+        Please report security issues through the project's security policy.
+  - type: input
+    id: version
+    attributes:
+      label: Preview commit or demo version
+      description: Include Python and pandas versions if using Python.
+    validations:
+      required: true
+  - type: textarea
+    id: decision
+    attributes:
+      label: What were you trying to decide?
+      description: What did you expect and what happened? Did the preview change your choice?
+    validations:
+      required: true
+  - type: textarea
+    id: obstacle
+    attributes:
+      label: What was confusing or slow?
+      description: If helpful, include a tiny synthetic example and approximate time to your first useful result.
+  - type: dropdown
+    id: reuse
+    attributes:
+      label: Where have you tried the preview so far?
+      options:
+        - Only the demo or a sample
+        - One real workflow
+        - Multiple real workflows
+        - I could not get started

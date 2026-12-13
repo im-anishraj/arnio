@@ -64,6 +64,30 @@ Ordinary pandas operations and `ar.clean` run independently.
 The plan stores the key and index in memory. Avoid serializing the whole object
 to logs. Use `summary()` for aggregate counts. See [the complete example](https://github.com/im-anishraj/arnio/blob/main/examples/key_preview.py) for a blocked plan and a safe alternative.
 
+## Preview an entire cleaning pipeline
+
+**Development API.** This requires a checkout with `ar.preview` installed via `python -m pip install .`. Arnio 2.1.0 includes the narrower `preview_keys` API.
+
+```python
+import arnio as ar
+import pandas as pd
+
+orders = pd.DataFrame({"id": [" Q7", "q7", "B2"], "amount": [25, 25, 10]})
+steps = ["strip_whitespace", "normalize_case", "drop_duplicates"]
+plan = ar.preview(orders, steps, key="id")
+print(plan.report())
+print(plan.removed_positions)  # (1,)
+print(plan.collisions[0].positions)  # (0, 1)
+
+# Keep the distinct IDs. Strip spaces without changing case.
+safe = ar.preview(orders, ["strip_whitespace"], key="id")
+cleaned_orders = safe.apply(orders)
+```
+
+A blocked preview refuses to apply the transformation even with confirmation. When the report says `REVIEW`, inspect the original rows with `orders.iloc[list(plan.removed_positions)]` before calling `plan.apply(orders, confirm=True)`. See the [guide](docs/cleaning-preview.md) for counts, data handling and memory use.
+
+Try the [Palmer Penguins walkthrough](docs/cleaning-preview.md#which-penguin-observations-can-we-keep) to see why a targeted null filter keeps nine additional observations. Review [the benchmark and its limitations](docs/preview-benchmarks.md) before estimating memory for larger frames.
+
 ## Quick Start
 
 ```python
