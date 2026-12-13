@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "arnio"
-version = "2.1.0"
+version = "2.2.0.dev0"
 description = "Validate pandas DataFrames, profile data quality and preview identifier collisions before cleaning."
 readme = "README.md"
 license = { text = "MIT" }
@@ -41,6 +41,9 @@ classifiers = [
 dependencies = [
     "pandas>=1.5",
 ]
+
+[project.scripts]
+arnio = "arnio.cli:main"
 
 [project.optional-dependencies]
 polars = ["polars>=0.20"]

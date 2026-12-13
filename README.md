@@ -11,7 +11,7 @@ Check a pandas DataFrame and preview changes to its identifiers.
 
 ---
 
-[Quick start](#quick-start) · [Documentation](https://arniolib.vercel.app/docs.html) · [API](https://arniolib.vercel.app/api.html) · [Contributing](https://github.com/im-anishraj/arnio/blob/main/CONTRIBUTING.md)
+[Quick start](#quick-start) · [CLI](#command-line) · [Documentation](https://arniolib.vercel.app/docs.html) · [API](https://arniolib.vercel.app/api.html) · [Contributing](https://github.com/im-anishraj/arnio/blob/main/CONTRIBUTING.md)
 
 **Moving from V1?** V2 uses pandas DataFrames directly. The [migration guide](https://arniolib.vercel.app/docs.html#migration) covers the change. The [native V1 source and docs](https://github.com/im-anishraj/arnio/tree/legacy/native-v1) remain available.
 
@@ -100,6 +100,34 @@ cleaned = ar.clean(df, [
 # Review suggested operations
 suggestions = ar.suggest(df)
 ```
+
+## Command line
+
+**Development version.** The CLI is available from this checkout. The published
+2.1.0 wheel predates these commands. In a virtual environment, run the following
+from the repository root.
+
+```bash
+python -m pip install .
+arnio --version
+arnio -v
+arnio --help
+arnio steps
+arnio info
+```
+
+Both version flags print the same version. Running `arnio` without arguments
+shows help. Use `arnio steps` to find cleaning operations by name and see a
+short description of each. A new shell process sees the built-in steps.
+Use `ar.list_steps()` inside your application to include its custom registrations.
+
+`arnio info` reports the Arnio, Python, pandas and optional PyYAML versions,
+the operating system and the number of steps. For scripts, `arnio steps --json`
+returns an array of names and `arnio info --json` returns an object. A missing
+PyYAML installation appears as `null` in JSON.
+
+If your shell cannot find `arnio`, run `python -m arnio --help` or
+`python -m arnio info` with the same interpreter you used to install the package.
 
 ## Three Core Verbs
 
