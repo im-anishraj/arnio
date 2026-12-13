@@ -158,9 +158,8 @@ else:
         <p>This browser example uses fixed sample data. To run the <a href="https://github.com/im-anishraj/arnio/pull/3313">development version</a> in a separate environment, install the PR checkout with <code>python -m pip install .</code>. The <a href="#keys">2.1.0 example</a> checks a single key.</p>
         <p><a href="api.html#preview">Interpret a cleaning preview</a> · <a href="benchmarks.html#preview">See measured costs</a></p>
 
-        <h3>Keep the observations you need</h3>
-        <p>In the Palmer Penguins sample, eleven rows have missing data but only two lack a body mass. Compare a blanket filter with a targeted one in the <a href="https://github.com/im-anishraj/arnio/blob/feature/cleaning-preview/examples/preview_penguins.py">Python walkthrough</a>. The targeted rule preserves nine more measurements.</p>
-
+        <h3>Keep usable observations</h3>
+        <p>In the <a href="https://github.com/im-anishraj/arnio/blob/feature/cleaning-preview/examples/preview_penguins.py">Palmer Penguins example</a>, dropping every row with missing data removes 11 observations. Checking only body mass removes two. The example verifies the resulting table against pandas and checks that the input is unchanged.</p>
         <h2 id="migration">Migrating from V1</h2>
         <p>V2 uses pandas directly. Replace <code>ar.read_csv</code> with <code>pd.read_csv</code> and keep the resulting DataFrame. Pass it to <code>ar.validate</code>, <code>ar.profile</code> or <code>ar.clean</code>. Replace implicit cleaning with an explicit list of steps.</p>
         <p>Before switching, compare row counts, column types, nulls and identifier values on a representative input. Keep existing V1 projects in their own environment while migrating. Refer to the <a href="https://github.com/im-anishraj/arnio/blob/legacy/native-v1/API_REFERENCE.md">archived V1 API</a> and <a href="https://github.com/im-anishraj/arnio/blob/legacy/native-v1/README.md">native setup guide</a>.</p>

@@ -82,8 +82,8 @@
         </table>
         <p>The first three entries trim, lowercase and deduplicate. Their output rows were checked against the same reference. The last two simulate those operations, retain snapshots and trace conflicts. A protected key collision blocks applying the plan.</p>
         <p>These are medians of three fresh processes per case on one Linux runner with Python 3.13.18, pandas 3.1.2 and Polars 1.35.2. Elapsed time excludes input setup. Peak resident memory includes setup and imports. See <a href="https://github.com/im-anishraj/arnio/actions/runs/49098000897/job/151029358657">the measurements</a> and <a href="https://github.com/im-anishraj/arnio/blob/5080a330fb4984c117bb5c3f6a17a56e43bb0475/tools/benchmark_preview.py">the exact workload</a>. <a href="docs.html#preview">Try a four-row example</a>.</p>
-        <p>On a <a href="https://github.com/im-anishraj/arnio/actions/runs/49098238473/job/151030119306">second runner</a>, the original and updated previews took 6.76 and 2.55 seconds respectively at one million rows. Compare methods within a run because machine performance varies.</p>
 
+        <p>On a <a href="https://github.com/im-anishraj/arnio/actions/runs/49098238473/job/151030119306">second runner</a> the median fell from 6.76 to 2.55 seconds. Both runs used the same preview code. See <a href="https://github.com/im-anishraj/arnio/blob/feature/cleaning-preview/docs/preview-benchmarks.md">the raw trials and limitations</a>.</p>
         <h2 id="run">Reproduce the benchmark</h2>
         <p>Install the source checkout as described in the <a href="contributing.html">contributor guide</a>. Run this command from the repository root.</p>
         <div class="code-block">

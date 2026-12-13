@@ -1,51 +1,38 @@
 name: Cleaning preview feedback
-description: Tell us about a decision made with the development preview.
-title: "Preview feedback — "
+description: Share how the development preview affected a cleaning decision.
+title: "[Preview] "
 body:
   - type: markdown
     attributes:
       value: |
-        This issue is public. Use synthetic values only. Omit real identifiers, data files, credentials, and private logs.
-        For security concerns, please follow the repository security policy.
+        This is a public issue. Use synthetic examples only. Omit real IDs,
+        personal information, private file paths, screenshots of private data and logs.
+        Please report security issues through the project's security policy.
   - type: input
-    id: versions
+    id: version
     attributes:
-      label: Environment
-      description: Include the Arnio commit or version, pandas version, Python version and operating system.
+      label: Preview commit or demo version
+      description: Include Python and pandas versions if using Python.
     validations:
       required: true
+  - type: textarea
+    id: decision
+    attributes:
+      label: What were you trying to decide?
+      description: What did you expect and what happened? Did the preview change your choice?
+    validations:
+      required: true
+  - type: textarea
+    id: obstacle
+    attributes:
+      label: What was confusing or slow?
+      description: If helpful, include a tiny synthetic example and approximate time to your first useful result.
   - type: dropdown
-    id: context
+    id: reuse
     attributes:
-      label: Where did you use the preview?
+      label: Where have you tried the preview so far?
       options:
-        - Browser example
-        - Notebook or local trial
-        - Import or reporting pipeline
-        - Automated validation or CI
-        - Another workflow
-    validations:
-      required: true
-  - type: textarea
-    id: goal
-    attributes:
-      label: Which decision were you trying to make?
-      description: Describe the steps, approximate size and data types. Use a tiny synthetic reproduction when helpful.
-    validations:
-      required: true
-  - type: textarea
-    id: result
-    attributes:
-      label: What did you expect and what happened?
-      description: Did you change your cleaning steps, prevent a mistake, or encounter an unclear warning?
-    validations:
-      required: true
-  - type: input
-    id: time
-    attributes:
-      label: Approximate time to a first useful result
-  - type: textarea
-    id: repeat
-    attributes:
-      label: Have you used it more than once?
-      description: What would make you keep or stop using it?
+        - Only the demo or a sample
+        - One real workflow
+        - Multiple real workflows
+        - I could not get started

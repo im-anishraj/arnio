@@ -10,12 +10,12 @@ Start on 13 December 2026. The dates below are proposed review windows. Release 
 
 ## 20–26 December · Observe independent trials
 
-Invite up to ten pandas users who maintain imports, validation jobs or notebooks. Start with a fixed synthetic example, then let them try their own data privately. Ask for consent to collect feedback. Keep customer data and identifying logs out of public issues.
+Invite up to ten pandas users who maintain imports, validation jobs or notebooks. Start with a fixed synthetic example, then let them try their own data privately. Ask for consent to collect feedback. Keep customer data and identifying logs out of public issues. The [optional feedback form](../.github/ISSUE_TEMPLATE/preview_feedback.yml) lists questions for the trial. It will appear in the issue chooser only after reaching the default branch.
 
 1. Install a fresh checkout of [the preview PR](https://github.com/im-anishraj/arnio/pull/3313) in a virtual environment and run `python -m pip install .`.
 2. Predict the result on the four-ID browser example. Try to turn a blocked plan into a safe one. Explain the difference between an existing duplicate and a new collision.
 3. Run `python examples/preview_penguins.py`. Explain why nine observations can be retained for a body-mass analysis.
-4. Try a real workflow locally. Record time to a first useful result, whether the preview changed a decision and the first obstacle. Share only synthetic data and aggregate observations. See the [feedback form](../.github/ISSUE_TEMPLATE/preview_feedback.yml).
+4. Try a real workflow locally. Record time to a first useful result, whether the preview changed a decision and the first obstacle. Share only synthetic data and aggregate observations.
 5. Ask whether the developer would use this in a second job. Check again two weeks later to measure actual reuse.
 
 ## 27 December–2 January · Prioritize evidence
