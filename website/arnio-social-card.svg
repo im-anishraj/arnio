@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
-  <title>Arnio — Data trust for Python</title>
+  <title>Arnio — Trust every DataFrame.</title>
   <rect width="1200" height="630" fill="#000"/>
   <g transform="translate(749 158) scale(.66 .72)">
   <path fill="#00baaa" d="M0 0h112v81H0zM252 82h112v80H252z"/>
@@ -7,5 +7,5 @@
   <path fill="#f14e24" d="M366 0h112v81H366zM323 163h111v80H323zM209 244h111v80H209z"/>
   </g>
   <text x="142" y="390" fill="white" font-family="Georgia, serif" font-size="232" font-weight="700" letter-spacing="-10">Arnio</text>
-  <text x="164" y="463" fill="#a4abbb" font-family="Arial, sans-serif" font-size="46" font-weight="700">Data trust for Python</text>
+  <text x="164" y="463" fill="#a4abbb" font-family="Arial, sans-serif" font-size="46" font-weight="700">Trust every DataFrame.</text>
 </svg>
