@@ -1,7 +1,7 @@
-name: GSSoC task proposal
-description: Maintainer-scoped task for GSSoC contributors.
-title: "GSSoC: "
-labels: ["gssoc", "status:needs-triage"]
+name: Contributor task
+description: Propose a focused task with a clear scope and acceptance criteria.
+title: "Task: "
+labels: ["status:needs-triage"]
 body:
   - type: markdown
     attributes:
@@ -28,14 +28,13 @@ body:
       required: true
 
   - type: dropdown
-    id: level
+    id: difficulty
     attributes:
-      label: GSSoC level
+      label: Expected difficulty
       options:
-        - level:beginner
-        - level:intermediate
-        - level:advanced
-        - level:critical
+        - Beginner
+        - Intermediate
+        - Advanced
         - Needs maintainer decision
     validations:
       required: true

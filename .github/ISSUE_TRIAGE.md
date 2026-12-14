@@ -9,13 +9,13 @@ This document explains how Arnio maintainers triage incoming issues. It defines 
 Every issue that lands in our backlog gets categorized along key dimensions:
 
 1. **Priority** — how urgent it is
-2. **Level** — how much expertise it needs
+2. **Difficulty** — how much expertise it needs
 3. **Size** — how much effort it'll take
 4. **Status** — where it sits in the workflow
 5. **Type** — what kind of change it is
 6. **Area** — which part of the codebase it touches
 
-This makes the backlog navigable: a beginner GSSoC contributor can filter for `level:beginner` + `size:s` + `status:ready` and instantly find an entry point. Maintainers can spot `priority:critical` + `status:blocked` issues that need unblocking.
+New contributors can filter for `difficulty:beginner`, `size:s` and `status:ready`. Maintainers can combine `priority:critical` and `status:blocked` to find urgent issues that need attention.
 
 ---
 
@@ -34,16 +34,15 @@ How urgent is this issue?
 
 ---
 
-### Level
+### Difficulty
 
 How much expertise does this need?
 
 | Label | Meaning | Who should pick it up |
 |:---|:---|:---|
-| `level:beginner` | Self-contained, well-scoped, no prior repo context required. Touching one or two files. | First-time contributors, students new to open source |
-| `level:intermediate` | Requires reading existing code, following established patterns, writing tests. | Contributors comfortable with Python and the codebase |
-| `level:advanced` | Architecture-level work, pandas optimization, performance-critical paths. | Contributors with pandas experience or deep familiarity |
-| `level:critical` | Release-critical, security-sensitive, or high-risk architectural work. | Maintainers or deeply trusted contributors |
+| `difficulty:beginner` | A self-contained change with clear instructions | First-time contributors |
+| `difficulty:intermediate` | Work across a few modules and their tests | Contributors familiar with the codebase |
+| `difficulty:advanced` | Architectural changes or pandas optimization | Contributors familiar with the affected internals |
 
 ---
 
@@ -74,6 +73,7 @@ What kind of change is this?
 | `type:performance` | Speed or memory improvements |
 | `type:security` | Security fix or hardening |
 | `type:design` | Visual, docs-layout, logo, or product design work |
+| `type:accessibility` | Keyboard navigation, screen readers, and other accessibility improvements |
 | `type:devops` | GitHub Actions, build pipeline, release tooling |
 | `type:discussion` | Needs community input before implementation |
 
@@ -91,6 +91,7 @@ Which part of the codebase does this touch?
 | `area:pipeline` | Step registry, pipeline executor, custom steps |
 | `area:cleaning` | Cleaning primitives — drop_nulls, fill_nulls, dedup, etc. |
 | `area:pandas-interop` | pandas adapter, index and dtype handling |
+| `area:integrations` | Integrations with external libraries and tools |
 | `area:quality` | Data quality engine, profiling, validation, suggestions |
 | `area:schema` | Schema definition, type casting, validation |
 | `area:docs` | README, architecture docs, guides, examples |
@@ -117,23 +118,14 @@ Where is the issue in the lifecycle?
 
 ---
 
-### GSSoC Labels
+### Other labels
 
-For [GSSoC 2026](https://gssoc.girlscript.tech/) participants:
+- Use `good-first-issue` for a well-scoped first contribution and `help-wanted` to invite additional help.
+- Use `memory-safety` for memory safety problems in native code.
+- Use `duplicate`, `invalid`, or `wontfix` to explain a closure.
+- Dependabot and release tooling use `dependencies`, `autorelease: pending`, and `autorelease: tagged`.
 
-| Label | Meaning |
-|:---|:---|
-| `gssoc` | Issue is eligible for GSSoC contribution credit |
-| `gssoc:approved` | PR has been accepted/merged for GSSoC credit |
-| `gssoc:good-first-issue` | Strongly recommended starting point for new GSSoC contributors |
-| `level:beginner` | Beginner-tier scoring |
-| `level:intermediate` | Intermediate-tier scoring |
-| `level:advanced` | Advanced-tier scoring |
-| `level:critical` | Critical-tier scoring |
-| `quality:clean` | Solid, accepted work |
-| `quality:exceptional` | Work that is unusually complete, careful, or high impact |
-
-See [GSSOC_GUIDE.md](../GSSOC_GUIDE.md) for full scoring details.
+The [label list](labels.yml) includes all repository labels.
 
 ---
 
@@ -151,12 +143,12 @@ When a new issue arrives, work through these steps in order:
 Apply labels from each required category:
 
 - ✅ `priority:*` (required)
-- ✅ `level:*` (required for GSSoC-scored issues/PRs)
 - ✅ `size:*` (required)
 - ✅ `status:*` (required — start with `status:needs-triage`)
 - ✅ `type:*` (required)
 - ✅ `area:*` (one or more, required)
-- 🟡 `gssoc:*` (only if appropriate for GSSoC contributors)
+
+For contributor tasks, add a `difficulty:*` label based on the expertise needed.
 
 ### 3. Scope the issue
 
@@ -192,12 +184,11 @@ If any of these are missing, keep the issue at `status:needs-triage`.
 | Label | Value | Reasoning |
 |:---|:---|:---|
 | Priority | `priority:high` | Performance is a roadmap focus for v1.2 |
-| Level | `level:advanced` | Requires Python work in the cleaning engine |
+| Difficulty | `difficulty:advanced` | Requires profiling and optimizing the cleaning engine |
 | Size | `size:l` | Hash-based comparison replacement is multi-file |
 | Status | `status:ready` | Reproducible, well-scoped, fix path is clear |
 | Type | `type:performance` | Performance improvement |
 | Area | `area:python-api` | Lives in `arnio/clean/_steps.py` |
-| GSSoC | `level:advanced` | Advanced-tier scoring if a GSSoC contributor picks it up |
 
 ---
 
@@ -206,12 +197,12 @@ If any of these are missing, keep the issue at `status:needs-triage`.
 When in doubt, default to:
 
 - **Priority** → `priority:medium`
-- **Level** → match the actual code complexity, not the issue description length
+- **Difficulty** → match the complexity of the change
 - **Size** → estimate as a maintainer would do it, not as a beginner would
 - **Status** → start at `status:needs-triage` if anything is unclear; promote to `status:ready` once scoped
 - **Type** → `type:discussion` if direction is unclear
 
-For consistency, every issue should reach `status:ready` before being advertised as a good first issue or GSSoC pickup.
+An issue should reach `status:ready` before being advertised as a good first issue.
 
 ---
 
