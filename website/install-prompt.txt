@@ -1,0 +1,5 @@
+Install Arnio in this project using its existing package manager and Python environment. Check that Python is at least 3.10. Add arnio>=2.5,<3 to the appropriate dependency file and update the lockfile if present. Keep unrelated dependencies and project files unchanged. If the project cannot support Arnio, explain the conflict before changing anything.
+
+Verify with python -m arnio --version and python -m arnio demo --no-input in that environment. Then run arnio.doctor on a small synthetic pandas DataFrame and show a minimal integration example for this project. Do not upload project data or modify source datasets. Run the relevant tests and summarize the changes, installed version and any remaining issues.
+
+See https://arniolib.vercel.app/docs.html for the documentation.

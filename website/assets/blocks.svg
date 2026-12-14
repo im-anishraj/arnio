@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" fill="none" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="violet" x2=".3" y2="1">
+      <stop stop-color="#cbbfff"/><stop offset=".5" stop-color="#9064ff"/><stop offset="1" stop-color="#5526cb"/>
+    </linearGradient>
+    <linearGradient id="mint" x2=".2" y2="1">
+      <stop stop-color="#adfff0"/><stop offset=".5" stop-color="#18dfc5"/><stop offset="1" stop-color="#058d9b"/>
+    </linearGradient>
+    <linearGradient id="coral" x2=".3" y2="1">
+      <stop stop-color="#ffd8b0"/><stop offset=".5" stop-color="#ff8354"/><stop offset="1" stop-color="#ec4035"/>
+    </linearGradient>
+    <g id="block" stroke="#fff" stroke-opacity=".7">
+      <path d="M0 0 44 -24 88 0V48L44 72 0 48Z"/>
+      <path d="M0 0 44 24 88 0 44 -24Z" fill="#fff" fill-opacity=".2"/>
+      <path d="M44 24V72L88 48V0Z" fill="#261661" fill-opacity=".14"/>
+    </g>
+  </defs>
+  <g stroke="#a391fb" stroke-opacity=".56">
+    <path d="m2 177 166-90 199 108m-351 25 235-128 133 72M48 262l334-182M58 72l320 174M94 44l299 163M140 18l240 130"/>
+    <path stroke-dasharray="4 6" d="M100 47v83l177 96v50M243 115V2M330 135v-35l-87-48"/>
+  </g>
+  <g fill="url(#violet)">
+    <use href="#block" x="149" y="122"/><use href="#block" x="149" y="66"/>
+    <use href="#block" transform="translate(304 164) scale(.72)"/>
+  </g>
+  <g fill="url(#mint)">
+    <use href="#block" x="196" y="148"/>
+    <use href="#block" transform="translate(61 90) scale(.48)"/>
+  </g>
+  <g fill="url(#coral)">
+    <use href="#block" transform="translate(108 177) scale(.64)"/>
+    <use href="#block" transform="translate(281 59) scale(.38)"/>
+  </g>
+</svg>

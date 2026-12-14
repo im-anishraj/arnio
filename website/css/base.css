@@ -45,19 +45,10 @@ th { color: var(--ink); font-weight: 600; background: var(--color-bg-alt); }
   pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 }
 
-/* Keep the header steady across same-origin document navigations. */
-@view-transition { navigation: auto; }
+/* Keep motion local to menus and search results. */
 @media (prefers-reduced-motion: no-preference) {
-  .top-nav { view-transition-name: site-navigation; }
-  ::view-transition-group(*) { animation-duration: .24s; }
-  ::view-transition-old(root) { animation: leave-page .14s ease-in both; }
-  ::view-transition-new(root) { animation: enter-page .26s var(--ease) both; }
   .resource-list, .search-results.show { animation: enter-page .18s var(--ease) both; }
   #mobile-navigation[open] { animation: slide-menu .26s var(--ease); }
   @keyframes slide-menu { from { transform: translateX(100%); opacity: .7; } }
-  @keyframes leave-page { to { opacity: 0; } }
   @keyframes enter-page { from { opacity: 0; transform: translateY(7px); } }
-}
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

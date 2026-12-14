@@ -128,10 +128,11 @@
   .search-input { padding-left: 28px; padding-right: 5px; }
   .search-wrapper > svg { left: 7px; width: 15px; }
 }
-@media (max-width: 355px) {
+@media (max-width: 420px) {
   .search-wrapper:not(:focus-within) { width: 40px; }
   .search-wrapper:not(:focus-within) > svg { left: 12px; }
-  .search-wrapper:not(:focus-within) input { color: transparent; }
+  .search-wrapper:not(:focus-within) input { color: transparent; background: transparent; border-color: transparent; cursor: pointer; }
   .search-input::placeholder { color: transparent; }
   .search-wrapper:focus-within { position: absolute; z-index: 1; left: 12px; right: 64px; width: auto; background: var(--paper); }
+  .search-wrapper:focus-within ~ .theme-toggle { visibility: hidden; }
 }

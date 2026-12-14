@@ -14,8 +14,11 @@
       textarea.style.opacity = '0';
       document.body.appendChild(textarea);
       textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
+      try {
+        if (!document.execCommand('copy')) throw new Error('Copy unavailable');
+      } finally {
+        textarea.remove();
+      }
     }
 
     function copyText(text) {
@@ -25,9 +28,58 @@
         });
       }
 
-      fallbackCopyText(text);
-      return Promise.resolve();
+      return Promise.resolve().then(() => fallbackCopyText(text));
     }
+
+    document.querySelectorAll('.manual .docs-content > h2[id]').forEach(function (heading) {
+      const label = heading.textContent.trim();
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'copy-section';
+      button.title = 'Copy link to ' + label;
+      button.setAttribute('aria-label', button.title);
+      heading.setAttribute('aria-label', label);
+      const status = document.createElement('span');
+      status.setAttribute('role', 'status');
+      button.append(status);
+      heading.append(button);
+      let timer;
+      button.addEventListener('click', async function () {
+        const url = new URL(location.pathname, location.origin);
+        url.hash = heading.id;
+        try {
+          await copyText(url.href);
+          status.textContent = 'Link copied';
+        } catch {
+          location.hash = heading.id;
+          status.textContent = 'Copy the address';
+        }
+        clearTimeout(timer);
+        timer = setTimeout(() => { status.textContent = ''; }, 2000);
+      });
+    });
+
+    document.querySelectorAll('[data-copy-prompt]').forEach(function (button) {
+      const source = document.getElementById('install-prompt');
+      const label = button.querySelector('span');
+      const initial = label.textContent;
+      let timer;
+      button.addEventListener('click', async function () {
+        try {
+          await copyText((source.content || source).textContent.trim());
+          label.textContent = 'Prompt copied!';
+        } catch {
+          if (source.content) {
+            location.href = 'agents.html#install-prompt';
+            return;
+          }
+          window.getSelection().selectAllChildren(source);
+          label.textContent = 'Select Copy to finish';
+        }
+        clearTimeout(timer);
+        timer = setTimeout(() => { label.textContent = initial; }, 2400);
+      });
+    });
 
     // ── Add copy buttons to all code blocks ──────────────────
     document.querySelectorAll('.code-block pre, pre[data-copy]').forEach(function (pre) {
@@ -46,6 +98,10 @@
         copyText(text).then(function () {
           btn.textContent = 'Copied!';
           btn.classList.add('copied');
+        }).catch(function () {
+          window.getSelection().selectAllChildren(code);
+          btn.textContent = 'Selected';
+        }).finally(function () {
           setTimeout(function () {
             btn.textContent = 'Copy';
             btn.classList.remove('copied');
@@ -84,8 +140,8 @@
     function handleInstallCommandCopy(el) {
       const cmd = el.getAttribute('data-cmd') || el.textContent.replace(/^\$\s*/, '').replace(/click to copy/i, '').trim();
 
-      copyText(cmd).then(function () {
-        showCopyFeedback(el);
+      copyText(cmd).then(() => showCopyFeedback(el, 'Copied!')).catch(() => {
+        showCopyFeedback(el, 'Copy manually');
       });
     }
 
@@ -105,12 +161,12 @@
       });
     });
 
-    function showCopyFeedback(el) {
+    function showCopyFeedback(el, message) {
       const hint = el.querySelector('.copy-hint');
       if (!hint || hint.classList.contains('copied')) return;
       const original = Array.from(hint.childNodes);
       hint.classList.add('copied');
-      hint.textContent = 'Copied!';
+      hint.textContent = message;
       setTimeout(function () {
         hint.replaceChildren(...original);
         hint.classList.remove('copied');
@@ -140,6 +196,14 @@
     }
 
     document.querySelectorAll('pre code.language-python').forEach(block => highlight(block, python));
+    document.querySelectorAll('#validate pre code').forEach(block => {
+      const copy = block.parentElement.querySelector('.copy-btn');
+      block.addEventListener('examplechange', () => {
+        highlight(block, python);
+        copy.textContent = 'Copy';
+        copy.classList.remove('copied');
+      });
+    });
     document.querySelectorAll('pre code.language-bash').forEach(block => highlight(block, shell));
   });
 })();
