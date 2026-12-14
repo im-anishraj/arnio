@@ -58,9 +58,9 @@
   }
   motion.addEventListener('change', dismiss, options);
   loader.addEventListener('transitionend', dismiss, options);
-  document.body.prepend(loader);
+  document.querySelector('.hero-lockup').prepend(loader);
 
-  // The logo takes 2.15 seconds, followed by a 350 ms fade to the homepage.
+  // Crossfade the assembled mark into its static equivalent at 2.15 seconds.
   function fade() {
     loader.classList.add('is-ready');
   }

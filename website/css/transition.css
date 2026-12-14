@@ -3,40 +3,31 @@
 }
 @media screen and (prefers-reduced-motion: no-preference) {
   .site-loader {
-    position: fixed;
+    position: absolute;
     inset: 0;
-    z-index: 100;
-    display: grid;
-    place-items: center;
-    background:
-      radial-gradient(ellipse 22em 20em at 43% 46%, #00baaa0e, transparent),
-      radial-gradient(ellipse 24em 20em at 57% 54%, #8757ed10, transparent),
-      var(--paper);
-    color: var(--ink);
     pointer-events: none;
-    user-select: none;
-    transition: opacity 220ms ease-out 130ms;
+    display: block;
+    gap: inherit;
+    transition: opacity 350ms ease;
   }
   .site-loader.is-ready {
     opacity: 0;
   }
-  .site-loader.is-ready .loader-brand {
-    animation: hide-brand 130ms ease-in both;
+  .hero-lockup:has(.site-loader:not(.is-ready)) > :is(img, span) {
+    opacity: 0;
   }
   .loader-brand {
-    display: grid;
-    justify-items: center;
-    gap: 0.22em;
-    font:
-      700 clamp(2.5rem, 12vmin, 4.25rem)/1 Georgia,
-      'Times New Roman',
-      serif;
-    letter-spacing: -0.065em;
+    display: flex;
+    gap: inherit;
+    align-items: center;
+    height: 100%;
   }
   .loader-brand svg {
-    width: 2.15em;
+    width: var(--mark);
     overflow: visible;
-    animation: show-squares 160ms ease-out both;
+    animation:
+      show-squares 160ms ease-out both,
+      center-mark 610ms 980ms var(--ease) backwards;
   }
   .loader-brand g {
     animation: place-tile 500ms var(--join) ease-out both;
@@ -50,10 +41,14 @@
       join-mark 500ms var(--join) forwards;
   }
   .loader-brand span {
-    padding-right: 0.065em;
     animation: show-name 360ms 1580ms var(--ease) both;
   }
 
+  @keyframes center-mark {
+    from {
+      transform: translateX(100%) scale(1.5);
+    }
+  }
   @keyframes show-squares {
     from {
       opacity: 0;
@@ -109,12 +104,6 @@
       opacity: 1;
       transform: translateY(0);
       clip-path: inset(0 0 -0.12em);
-    }
-  }
-  @keyframes hide-brand {
-    to {
-      opacity: 0;
-      transform: scale(0.96);
     }
   }
 }

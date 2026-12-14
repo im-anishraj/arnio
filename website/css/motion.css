@@ -1,0 +1,204 @@
+/* Motion is progressive. The page never waits on an observer to become readable. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .top-nav {
+    transition:
+      transform 0.35s var(--ease),
+      background 0.25s;
+  }
+  .top-nav.tucked:not(:focus-within, :has(.resources[open])) {
+    transform: translateY(-102%);
+  }
+  .resources[open] .resource-list,
+  .search-results.show,
+  .mobile-resources[open] a {
+    animation: descend 0.32s var(--ease);
+  }
+  .resource-list a {
+    animation: enter 0.36s 0.055s var(--ease) backwards;
+  }
+  #mobile-navigation[open] {
+    animation: unfold 0.42s var(--ease);
+  }
+  #mobile-navigation[open] .menu-links {
+    animation: enter 0.4s 0.08s var(--ease) backwards;
+  }
+  #mobile-navigation[open]::backdrop {
+    animation: fade 0.32s both;
+  }
+  .nav-github:hover svg {
+    transform: scale(1.08);
+  }
+  .nav-github svg {
+    transition: transform 0.25s var(--ease);
+  }
+  .hero-copy:has(.site-loader) > p,
+  .hero-copy:has(.site-loader) .hero-actions,
+  .hero-copy:has(.site-loader) .install-row {
+    animation: enter 0.64s 1.03s var(--ease) backwards;
+  }
+  .hero-copy:has(.site-loader) .hero-actions {
+    animation-delay: 1.2s;
+  }
+  .hero-copy:has(.site-loader) .install-row {
+    animation-delay: 1.32s;
+  }
+  .hero:has(.site-loader) .data-wave {
+    animation: field-arrive 1.1s 1.18s var(--ease) backwards;
+  }
+  /* Reserve the headline while the deferred script sets up the typing effect. */
+  .hero-copy:has(.site-loader) h1:not(.started) {
+    visibility: hidden;
+  }
+  .typing-line {
+    visibility: hidden;
+  }
+  .typing-line .caret {
+    position: relative;
+  }
+  .typing-line .caret::after {
+    content: '';
+    position: absolute;
+    top: 0.14em;
+    height: 0.98em;
+    width: 0.037em;
+    background: linear-gradient(#00baaa, #632bc6, #f14e24);
+    left: calc(100% + 0.07em);
+    border-radius: 0.05em;
+  }
+  .lab-panel:not([hidden]) > * {
+    animation: slide-example 0.5s var(--ease);
+  }
+  .lab-panel::before {
+    animation: fade 0.45s var(--ease);
+  }
+  .tour-window td {
+    transition:
+      background-color 0.38s,
+      color 0.38s;
+  }
+  .arrived {
+    animation: enter 0.72s var(--ease) backwards;
+  }
+  .arrived:target {
+    animation: none;
+  }
+  .lab.arrived .code-block,
+  .speed-chart.arrived,
+  .merge-output.arrived {
+    animation-delay: 0.09s;
+  }
+  .agent-band.arrived::before,
+  .agent-band.arrived::after {
+    animation: rise 0.95s var(--ease) backwards;
+  }
+  .agent-band:hover::before,
+  .agent-band:hover::after {
+    scale: 1.07;
+  }
+  .agent-band::before,
+  .agent-band::after {
+    transition: scale 0.7s var(--ease);
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 32px;
+    }
+  }
+  .paths .arrived:nth-child(2) {
+    animation-delay: 0.075s;
+  }
+  .paths .arrived:nth-child(3) {
+    animation-delay: 0.15s;
+  }
+  .speed-chart.arrived .measurement div {
+    animation: measure 0.85s 0.12s var(--ease) backwards;
+    transform-origin: left;
+  }
+  .footer-wordmark.arrived {
+    animation: wordmark 0.95s var(--ease) backwards;
+  }
+  .footer-wordmark.arrived img {
+    animation: enter 0.7s 0.14s var(--ease) backwards;
+  }
+  .footer-links a {
+    display: inline-block;
+  }
+  .footer-links a:hover {
+    transform: translateX(4px);
+  }
+  .paths a:hover {
+    transform: translateY(-5px);
+  }
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(22px);
+    }
+  }
+  @keyframes descend {
+    from {
+      opacity: 0;
+      transform: translateY(-9px);
+    }
+  }
+  @keyframes unfold {
+    from {
+      transform: translateY(-14%);
+      opacity: 0;
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes field-arrive {
+    from {
+      opacity: 0;
+      transform: scale(0.7);
+    }
+  }
+  @keyframes slide-example {
+    from {
+      opacity: 0;
+      transform: translateX(var(--slide));
+    }
+  }
+  @keyframes measure {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes wordmark {
+    from {
+      opacity: 0;
+      transform: translateY(15%);
+      clip-path: inset(0 0 65%);
+    }
+  }
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(9px);
+    }
+  }
+  @keyframes page-out {
+    to {
+      opacity: 0;
+    }
+  }
+  ::view-transition-old(root) {
+    animation: page-out 0.14s ease-in both;
+  }
+  ::view-transition-new(root) {
+    animation: page-in 0.32s 0.08s var(--ease) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}

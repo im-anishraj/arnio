@@ -5,9 +5,9 @@
 The site needs no build step. Serve it from the repository root with `python -m http.server 8000 --directory website`.
 Vercel serves this directory directly. Label the minimum version for each example.
 
-The shared styles live in `css/`. Light mode is the default. The theme switch saves the visitor's choice locally. Navigation uses ordinary links. All four examples and the three installation commands remain readable without JavaScript. The display font is [Geist](https://github.com/google/fonts/tree/main/ofl/geist), distributed with its [SIL Open Font License](fonts/OFL.txt).
+The shared styles live in `css/`. Every page uses a light color scheme, including when the operating system prefers dark mode. Navigation uses ordinary links. All four examples and the three installation commands remain readable without JavaScript. The display font is [Geist](https://github.com/google/fonts/tree/main/ofl/geist), distributed with its [SIL Open Font License](fonts/OFL.txt).
 
-On a direct visit or refresh, the homepage opens with a 2.5-second animation. Seven squares jump in a wave, form the Arnio mark and fade into the page. Tapping, scrolling or pressing a key skips the animation. Other pages, internal links, section links, browser history and reduced motion skip it automatically.
+On a direct visit or refresh, the homepage opens with a 2.5-second animation. Seven squares jump into place above the headline while it types in. The links and controls are available immediately. Tapping, scrolling or pressing a key skips the animation. Other pages, internal links, section links, browser history and reduced motion skip it automatically.
 
 ## Licensing
 
@@ -20,11 +20,13 @@ The website source uses the [Apache License 2.0](../LICENSE). Keep the [MIT noti
 - The [sample report](examples/data-doctor.html) is the output of `report.to_html()` from the three-order example in the Data Doctor guide. Regenerate it with synthetic data if the example changes.
 - Add search entries to `js/search.js` and canonical URLs to [sitemap.xml](sitemap.xml) when adding pages. Keep the version query on each changed stylesheet or script consistent across the pages that load it.
 
-## Homepage background
+## Homepage motion and examples
 
 The navigation and footer use the transparent mark from `assets/Icon.png`. The About page and social previews use `assets/arnio_banner.png`. Keep both files in the website's assets directory identical to the originals in the repository's top-level `assets` directory. The [brand assets section](about.html#brand) offers both downloads.
 
-`js/data-wave.js` draws the two groups of isometric data columns on the homepage. On phones, they sit below the installation controls. The columns rise and fall over a fixed grid. The animation pauses when the hero is offscreen or the tab is hidden. Visitors who prefer reduced motion see a still illustration. The guides and AI setup banner use `assets/blocks.svg`.
+`js/data-wave.js` draws the tiles behind the headline and responds to the pointer. Drawing pauses when the hero is offscreen or the tab is hidden. The guides and AI setup banner use `assets/blocks.svg`.
+
+`js/home.js` controls the expanding Data Doctor walkthrough. Keep its three findings in sync with the guide. Playback starts on request and pauses when the walkthrough leaves the screen. The row of guide links follows the scroll position in browsers that support scroll-driven animations. Shared transitions live in `css/motion.css` and `js/main.js`. With reduced motion enabled, the illustration stays still and visitors can step through the walkthrough manually.
 
 The benchmark selector uses the one-million-row median times from the Arnio 2.4 study. Keep its options in sync with the table in `benchmarks.html`. The website tests compare all 12 pairs.
 

@@ -54,13 +54,23 @@ def test_brand_assets_match_originals():
             assert re.search(rf'{tag}"\s+content="{banner}"', content), page
 
 
-def test_only_the_homepage_loads_the_intro_before_page_content():
+def test_light_scheme_is_set_before_scripts():
+    for page in SITE.glob("*.html"):
+        content = read(page.name)
+        head = content.split("</head>")[0]
+        meta = '<meta name="color-scheme" content="only light"'
+        assert meta in head.split("<script", 1)[0], page
+        assert "theme-toggle" not in content and "js/theme.js" not in content, page
+
+
+def test_only_the_homepage_loads_the_inline_intro():
     for page in SITE.glob("*.html"):
         content = read(page.name)
         expected = 1 if page.name == "index.html" else 0
         assert content.count('href="css/transition.css?') == expected, page
         assert content.count('src="js/page-transition.js?') == expected, page
-    assert re.search(r'<body\b[^>]*>\s*<script src="js/page-transition\.js\?', read("index.html"))
+    home = read("index.html")
+    assert home.index('class="hero-lockup"') < home.index('src="js/page-transition.js')
 
 
 def test_benchmark_picker_matches_the_published_million_row_results():

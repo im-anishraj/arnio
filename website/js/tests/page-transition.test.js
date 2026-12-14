@@ -21,7 +21,10 @@ function run({
     },
   };
   const document = Object.assign(new EventTarget(), {
-    body,
+    querySelector(selector) {
+      assert.equal(selector, '.hero-lockup');
+      return body;
+    },
     referrer,
     readyState: 'loading',
     createElement: () =>

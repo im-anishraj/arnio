@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from itertools import product
@@ -27,10 +28,14 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     try:
+        page.emulate_media(color_scheme="dark")
         for path in sorted(site.glob("*.html")):
             page.goto(f"{origin}/{path.name}")
             expect(page.locator("h1")).to_have_count(1)
             expect(page.locator("main")).to_be_visible()
+            expect(page.locator("html")).to_have_css("color-scheme", re.compile(r"^(only light|light only)$"))
+            expect(page.locator("html")).to_have_css("background-color", "rgb(255, 255, 255)")
+            expect(page.locator(".theme-toggle")).to_have_count(0)
             page.evaluate("document.fonts.ready")
             assert page.evaluate("document.fonts.check('16px Geist')"), path.name
             for width in (320, 390, 768, 1024, 1600):
@@ -47,7 +52,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
 
         page.emulate_media(reduced_motion="no-preference")
         page.goto(origin + "/index.html")
-        expect(page.locator("html")).to_have_attribute("data-theme", "light")
+        page.locator(".announcement button").click()
+        expect(page.locator(".announcement")).to_have_count(0)
         for preference in ("no-preference", "reduce"):
             page.emulate_media(reduced_motion=preference)
             expect(page.locator(".data-wave canvas")).to_be_visible()
@@ -66,6 +72,23 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
             )
             assert moving == (preference == "no-preference"), preference
 
+        expect(page.locator(".site-loader")).to_have_count(0)
+        expect(page.locator(".tour")).to_have_css("transform", "matrix(1, 0, 0, 1, 0, 0)")
+        play = page.locator(".tour-play")
+        tour = page.locator(".tour-window")
+        play.click()
+        expect(tour).to_have_attribute("data-step", "1")
+        expect(play).to_contain_text("Pause")
+        play.click()
+        expect(play).to_contain_text("Resume")
+        for step in ("2", "3", "0"):
+            page.locator(".tour-next").click()
+            expect(tour).to_have_attribute("data-step", step)
+        expect(play).to_contain_text("Play demo")
+        page.get_by_role("button", name="Next example").click()
+        expect(page.locator("#clean")).to_be_visible()
+        page.get_by_role("button", name="Previous example").click()
+        expect(page.locator("#validate")).to_be_visible()
         page.locator("#tab-validate").click()
         expect(page.locator("#validate h2")).to_be_in_viewport()
         page.locator("#toggle-qty").click()
@@ -126,13 +149,13 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
         page.goto(origin + "/index.html")
         page.locator(".hero .btn-secondary").click()
         page.wait_for_url("**/docs.html")
-        previous = page.locator("html").get_attribute("data-theme")
-        page.locator(".theme-toggle").click()
-        theme = page.locator("html").get_attribute("data-theme")
-        assert theme in {"light", "dark"} and theme != previous
         page.reload()
-        expect(page.locator("html")).to_have_attribute("data-theme", theme)
-        print("All pages fit five viewport widths. Both homepage links and theme persistence passed.")
+        expect(page.locator("html")).to_have_css("color-scheme", re.compile(r"^(only light|light only)$"))
+        page.locator(".resources summary").hover()
+        expect(page.locator(".resource-list")).to_be_visible()
+        page.keyboard.press("Escape")
+        expect(page.locator(".resource-list")).not_to_be_visible()
+        print("All pages fit five widths and stay light. Homepage links and Resources passed.")
 
         page.goto(origin + "/docs.html")
         search = page.locator("#docs-search")
@@ -259,6 +282,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
         page.goto(origin + "/index.html")
         page.locator(".nav-hamburger").click(timeout=5000)
         expect(page.locator("#mobile-navigation")).to_be_visible()
+        page.locator(".mobile-resources summary").click()
+        expect(page.locator('.mobile-resources a[href="community.html"]')).to_be_visible()
         page.keyboard.press("Escape")
         expect(page.locator("#mobile-navigation")).not_to_be_visible()
         expect(page.locator(".nav-hamburger")).to_be_focused()

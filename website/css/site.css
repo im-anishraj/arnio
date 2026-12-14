@@ -7,14 +7,6 @@
 .search-input {
   background: var(--color-bg-alt);
 }
-.btn-secondary {
-  box-shadow: 0 2px 3px #130d2f06;
-}
-.btn-primary {
-  box-shadow:
-    0 3px 8px #5a36ec24,
-    inset 0 1px 0 #ffffff36;
-}
 .lab-panel .code-block-header {
   text-transform: none;
   letter-spacing: 0;
@@ -30,31 +22,10 @@
     24px 0 #ff7148;
   margin-right: 26px;
 }
-.top-nav .nav-links > a[aria-current='page'] {
-  box-shadow: inset 0 -2px var(--color-accent);
-}
-.site-footer {
-  background: linear-gradient(125deg, var(--color-bg-alt), var(--paper));
-}
-.footer-brand::after {
-  content: '';
-  display: block;
-  margin-top: 28px;
-  width: 76px;
-  height: 5px;
-  background: linear-gradient(
-    to right,
-    #00baaa 30%,
-    transparent 30% 35%,
-    #7842e7 35% 65%,
-    transparent 65% 70%,
-    #f14e24 70%
-  );
-}
 @media (min-width: 1024px) and (max-width: 1160px) {
   .nav-links {
     margin-left: 9px;
-    gap: 15px;
+    gap: 0;
     font-size: 0.89rem;
   }
   .nav-inner {
@@ -135,6 +106,7 @@
 }
 .guide-header h1 {
   font-size: clamp(2.15rem, 4vw, 3.35rem);
+  font-weight: 490;
   letter-spacing: -0.055em;
   margin-block: 12px;
 }
@@ -453,18 +425,6 @@
 }
 
 /* Keep the mark's transparent background and intrinsic proportions. */
-.nav-brand {
-  gap: 9px;
-  font:
-    700 2rem/1 Georgia,
-    'Times New Roman',
-    serif;
-  letter-spacing: -0.065em;
-}
-.nav-brand img {
-  width: 40px;
-  height: auto;
-}
 .brand-kit {
   border: 1px solid var(--color-border);
   border-radius: 16px;
@@ -505,15 +465,6 @@
 .brand-kit a span {
   font: 0.8rem var(--font-mono);
   color: var(--muted);
-}
-@media (max-width: 760px) {
-  .nav-brand {
-    font-size: 1.65rem;
-    gap: 6px;
-  }
-  .nav-brand img {
-    width: 32px;
-  }
 }
 @media (max-width: 440px) {
   .lab-panel .code-block-header::before {

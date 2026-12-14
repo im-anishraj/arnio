@@ -35,20 +35,11 @@ th { color: var(--ink); font-weight: 600; background: var(--color-bg-alt); }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
   a, button, .icon-button span, summary, .feature-icon { transition: color .2s, background-color .2s, border-color .2s, transform .3s var(--ease), box-shadow .2s; }
-
 }
 @media print {
-  :root, :root[data-theme="dark"] { --paper: white; --ink: black; --muted: black; --color-accent: black; --color-bg-alt: #eee; }
+  :root { --paper: white; --ink: black; --muted: black; --color-accent: black; --color-bg-alt: #eee; }
   .top-nav, .site-footer, .announcement, .docs-sidebar, .copy-btn, .scroll-top-btn, .hero-actions { display: none !important; }
   .docs-layout { display: block !important; }
   .page-hero, .page-hero p, .code-block, pre span { color: black !important; background: white !important; }
   pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-}
-
-/* Keep motion local to menus and search results. */
-@media (prefers-reduced-motion: no-preference) {
-  .resource-list, .search-results.show { animation: enter-page .18s var(--ease) both; }
-  #mobile-navigation[open] { animation: slide-menu .26s var(--ease); }
-  @keyframes slide-menu { from { transform: translateX(100%); opacity: .7; } }
-  @keyframes enter-page { from { opacity: 0; transform: translateY(7px); } }
 }

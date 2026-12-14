@@ -3,17 +3,17 @@
 .btn {
   padding: 0 22px;
   border: 1px solid transparent;
-  border-radius: 10px;
-  min-height: 50px;
+  border-radius: 100px;
+  min-height: 48px;
   font-size: 1rem;
-  font-weight: 590;
+  font-weight: 510;
   gap: 12px;
   white-space: nowrap;
 }
 .btn svg, .text-link svg { width: 19px; height: 19px; }
-.btn-primary, .btn-discord { background: var(--action); color: var(--on-action); box-shadow: 0 4px 22px #5a36ec22; }
+.btn-primary, .btn-discord { background: var(--action); color: var(--on-action); }
 .btn-secondary { background: var(--panel); border-color: color-mix(in srgb, var(--muted) 31%, transparent); color: var(--ink); }
-.btn-primary:hover, .btn-discord:hover { background: var(--action-hover); box-shadow: 0 7px 28px #5a36ec33; }
+.btn-primary:hover, .btn-discord:hover { background: var(--action-hover); }
 .btn-secondary:hover { border-color: var(--color-accent); color: var(--color-accent); }
 .text-link { gap: 9px; color: var(--color-accent); font-weight: 570; justify-self: start; }
 .search-wrapper { position: relative; min-width: 0; width: clamp(198px, 17vw, 260px); margin: 0 5px 0 auto; }
@@ -29,7 +29,7 @@
   height: 39px;
   font-size: .93rem;
   color: var(--ink);
-  border-radius: 9px;
+  border-radius: 36px;
 }
 .search-input::placeholder { color: var(--muted); opacity: 1; }
 .search-input:focus ~ kbd, .search-input:not(:placeholder-shown) ~ kbd { display: none; }
@@ -53,7 +53,7 @@
 .search-result, .no-matches { padding: 10px 14px; font-size: .96rem; }
 .search-result.active, .search-result:hover { color: var(--color-accent); background: var(--color-bg-alt); border-radius: 3px; }
 .back-to-top { display: none; }
-.scroll-top-btn { position: fixed; bottom: 18px; right: 18px; width: 44px; height: 44px; border-radius: 5px; background: var(--action); color: var(--on-action); font-size: 24px; border: 1px solid var(--color-border); z-index: 2; }
+.scroll-top-btn { position: fixed; bottom: 18px; right: 18px; width: 44px; height: 44px; border-radius: 50%; background: var(--action); color: var(--on-action); font-size: 24px; border: 1px solid var(--color-border); z-index: 2; }
 .scroll-top-btn:hover { background: var(--action-hover); }
 
 .code-block {
@@ -134,5 +134,4 @@
   .search-wrapper:not(:focus-within) input { color: transparent; background: transparent; border-color: transparent; cursor: pointer; }
   .search-input::placeholder { color: transparent; }
   .search-wrapper:focus-within { position: absolute; z-index: 1; left: 12px; right: 64px; width: auto; background: var(--paper); }
-  .search-wrapper:focus-within ~ .theme-toggle { visibility: hidden; }
 }
