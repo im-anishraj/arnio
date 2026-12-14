@@ -103,3 +103,7 @@ Use the [GitHub Action](https://github.com/im-anishraj/arnio/blob/v2.3.0/action.
 ```
 
 Replace the example paths with your local files. The action installs its own source revision with YAML support and runs the CLI. No hosted service is required.
+
+---
+
+[Arnio — Trust every DataFrame.](https://arniolib.vercel.app/) · [Documentation](https://arniolib.vercel.app/docs.html)

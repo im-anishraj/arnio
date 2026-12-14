@@ -73,3 +73,7 @@ Omit `--reference` to measure only the current checkout and cleaning alternative
 | Review multiple cleaning steps and locate affected original rows | Try the [cleaning preview](cleaning-preview.md) when tracking transformations is worth the extra time and memory. |
 
 The comparison covers these specific operations. It establishes no claim of feature exclusivity.
+
+---
+
+[Arnio — Trust every DataFrame.](https://arniolib.vercel.app/) · [Documentation](https://arniolib.vercel.app/docs.html)

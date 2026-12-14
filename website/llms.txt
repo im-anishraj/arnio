@@ -1,4 +1,4 @@
-# Arnio
+# Arnio — Trust every DataFrame.
 
 > Arnio 2.5.0 checks pandas DataFrames in Python 3.10+. Import arnio as ar.
 

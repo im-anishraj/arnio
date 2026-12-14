@@ -29,3 +29,7 @@ Invite up to ten pandas users who maintain imports, validation jobs or notebooks
 Proposed adoption targets are ten independent trials, five real integrations and three confirmed repeat users after two weeks. Count unique participants, distinguish stated intent from actual use and report the sample size. Record measured results separately. No outreach or tracking is enabled by this repository.
 
 Review the results and open defects with maintainers. A release candidate needs clean project checks, verified installation, documented limitations, no known silent data-loss regression and an explicit release decision. Keep publication manual. Reassess whether a comparison or audit API solves issues observed during the trials before expanding the public surface.
+
+---
+
+[Arnio — Trust every DataFrame.](https://arniolib.vercel.app/) · [Documentation](https://arniolib.vercel.app/docs.html)

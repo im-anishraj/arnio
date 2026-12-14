@@ -114,3 +114,7 @@ Measured on 14 December 2026 on Windows 11 with an Intel Core i5-12450H, 16 GB R
 Each workload, size and method runs in a fresh process per round. The runner rotates method order, warms up once and collects garbage before each timed call. Elapsed time excludes imports, input construction, file reads and verification. Peak working set includes setup, warm-up and timed calls. It is measured before correctness checks.
 
 Each worker compares its result with pandas on a fresh fixture and checks the primary input for changes. Table comparisons include values, row order, index and dtypes. The trials in each process share warmed caches. These results describe one machine and the implementations tested here. Small differences may reverse across runs.
+
+---
+
+[Arnio — Trust every DataFrame.](https://arniolib.vercel.app/) · [Documentation](https://arniolib.vercel.app/docs.html)

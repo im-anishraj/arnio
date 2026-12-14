@@ -17,6 +17,19 @@ def read(name):
     return (SITE / name).read_text(encoding="utf-8")
 
 
+def test_headline_matches_readme_and_site():
+    tagline = "Trust every DataFrame."
+    headline = f"Arnio — {tagline}"
+    assert f"# {headline}" in read("../README.md").splitlines()
+    assert read("llms.txt").splitlines()[0] == f"# {headline}"
+    assert f"<title>{headline}</title>" in read("index.html")
+    for page in SITE.glob("*.html"):
+        content = read(page.name)
+        assert f"<p>{tagline}</p>" in content, page
+        for tag in ("og:image:alt", "twitter:image:alt"):
+            assert f'{tag}" content="{headline}"' in content, page
+
+
 def test_brand_assets_match_originals():
     for filename in ("assets/Icon.png", "assets/arnio_banner.png"):
         assert (SITE / filename).read_bytes() == (SITE.parent / filename).read_bytes()

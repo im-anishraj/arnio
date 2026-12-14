@@ -61,3 +61,7 @@ Data credit goes to Kristen Gorman and Palmer Station LTER, distributed by Horst
 ## Memory and privacy
 
 The preview retains snapshots of the complete input and output, plus row positions. Allow memory for intermediate copies. A sample can help estimate cost, but it cannot rule out collisions elsewhere in the full data. Prefer `preview_keys` for identifier-only changes. Use `report()` for aggregate counts. Keep the plan, original rows and any snapshots out of logs. Applying a preview to modified data raises an error. Create a new preview after any input change.
+
+---
+
+[Arnio — Trust every DataFrame.](https://arniolib.vercel.app/) · [Documentation](https://arniolib.vercel.app/docs.html)

@@ -1,5 +1,7 @@
 # Arnio website
 
+**Trust every DataFrame.**
+
 Serve the static site from the repository root with `python -m http.server 8000 --directory website`.
 Vercel serves this directory directly. Label the minimum version for each example.
 

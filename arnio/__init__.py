@@ -1,6 +1,6 @@
-"""arnio — Data trust for Python.
+"""Arnio — Trust every DataFrame.
 
-Validate, clean, and profile DataFrames before everything else.
+Validate, clean, and profile pandas DataFrames.
 
     import arnio as ar
 
