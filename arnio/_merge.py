@@ -6,17 +6,16 @@ import json
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, Literal
+from decimal import Decimal
+from typing import Any, Literal
 
+import numpy as np
 import pandas as pd
 
 from arnio._guard import _EDITS
-from arnio._matching import Key, _groups, _paired_keys
+from arnio._matching import Key, _groups, _key_column, _paired_keys
 from arnio._protection import ProtectionError, _total
 from arnio.clean._preview import _snapshot, _unchanged
-
-if TYPE_CHECKING:
-    from decimal import Decimal
 
 
 @dataclass(frozen=True)
@@ -63,6 +62,7 @@ class MergePreview:
     _left: pd.DataFrame = field(repr=False)
     _right: pd.DataFrame = field(repr=False)
     _edited: pd.Series | None = field(repr=False)
+    _integers: bool = field(default=False, repr=False)
 
     @property
     def totals(self) -> dict[str, MergeTotal]:
@@ -146,17 +146,101 @@ class MergePreview:
             raise ProtectionError("Merge blocked. " + " ".join(self.blocked_reasons))
         if self.requires_review and confirm is not True:
             raise ValueError("Review the merge before using confirm=True")
-        if not _unchanged(left, self._left) or not _unchanged(right, self._right):
+        if not _unchanged(left, self._left, integers=self._integers) or not _unchanged(
+            right, self._right, integers=self._integers
+        ):
             raise ValueError("Input changed since preview. Preview again.")
-        prepared = _snapshot(self._left)
-        if self._edited is not None:
-            prepared[self.on] = self._edited
-        result: pd.DataFrame = prepared.merge(self._right, on=self.on, how=self.how)
+        result = self._lookup()
+        if result is None:
+            prepared = self._left
+            if self._edited is not None:
+                prepared = _snapshot(prepared)
+                prepared[self.on] = self._edited
+            result = prepared.merge(self._right, on=self.on, how=self.how)
         if len(result) != self.expected_rows:
             raise ProtectionError("Actual row count differs from the preview")
         for column, total in self._totals:
             if _total(result[column]) != total.after:
                 raise ProtectionError("A protected total changed during merge")
+        return result
+
+    def _lookup(self) -> pd.DataFrame | None:
+        """Gather a fully matched integer lookup in verified left-row order."""
+        left, right = self._left, self._right
+        if (
+            self.how != "left"
+            or self._edited is not None
+            or self.unmatched_left
+            or self.expanded_rows
+            or left.empty
+            or type(left) is not pd.DataFrame
+            or type(right) is not pd.DataFrame
+            or not left.flags.allows_duplicate_labels
+            or not right.flags.allows_duplicate_labels
+            or left.attrs
+            or right.attrs
+            or type(left.columns) is not pd.Index
+            or type(right.columns) is not pd.Index
+            or left.columns.dtype != right.columns.dtype
+            or str(left.columns.dtype) not in ("object", "str")
+            or left.columns.name is not None
+            or right.columns.name is not None
+            or len(set(left.columns).intersection(right.columns)) != 1
+        ):
+            return None
+        if self._integers:
+            a = left.to_numpy(copy=False).T
+            b = right.to_numpy(copy=False).T
+            keys = a[left.columns.get_loc(self.on)]
+            ids = b[right.columns.get_loc(self.on)]
+        else:
+            key = left[self.on]
+            if not isinstance(key.dtype, np.dtype) or key.dtype.kind not in "iu":
+                return None
+            ids = right[self.on].to_numpy()
+            keys = key.to_numpy()
+        # A duplicate that matched would have expanded a left row.
+        if self.unmatched_right and not pd.Index(ids).is_unique:
+            return None
+        # The preview proved full coverage. Invert compact IDs once, then
+        # gather by position even if the lookup table is in arbitrary order.
+        high = int(ids.max())
+        offsets = None
+        positions = None
+        if high <= min(4 * len(ids), 1_000_000) and ids.min() >= 0:
+            offsets = np.full(high + 1, -1, dtype=np.intp)
+            offsets[ids] = np.arange(len(ids))
+            if self._integers:
+                # Both inputs are losslessly represented by their native
+                # matrices. Copy the left block once and gather each payload.
+                out = dict(zip(left.columns, a.copy(order="K"), strict=True))
+                for label, values in zip(right.columns, b, strict=True):
+                    if label != self.on:
+                        out[label] = values[offsets][keys]
+                gathered: pd.DataFrame = pd.DataFrame(out, copy=False)
+                return gathered
+        result: pd.DataFrame = left.copy(deep=True)
+        result.index = pd.RangeIndex(len(left))
+        for name in right:
+            if name == self.on:
+                continue
+            column = right[name]
+            if offsets is not None and isinstance(column.dtype, np.dtype):
+                # Index the small payload directly. Gaps in the lookup
+                # cannot be referenced by a fully matched left key.
+                payload = column.to_numpy()[offsets]
+                data = payload[keys]
+            else:
+                if positions is None:
+                    positions = (
+                        offsets[keys]
+                        if offsets is not None
+                        else pd.Index(ids).get_indexer(pd.Index(keys))
+                    )
+                    if (positions < 0).any():
+                        return None
+                data = column.array.take(positions)
+            result[name] = pd.Series(data, dtype=column.dtype, copy=False)
         return result
 
 
@@ -214,6 +298,117 @@ def _edit_keys(
     return current, edited, tuple(changes), collision
 
 
+@dataclass
+class _Counts:
+    unmatched_left: tuple[int, ...]
+    unmatched_right: tuple[int, ...]
+    left_unique: bool
+    right_unique: bool
+    matches: int
+    nulls: int
+    many: int
+    # None means every left row contributes exactly once to protected totals.
+    weights: list[int] | np.ndarray | None
+
+
+def _count_typed(
+    left: pd.Series, right: pd.Series, keep_left: bool, protected: bool
+) -> _Counts:
+    """Count unedited, same-dtype identifiers without boxing individual rows."""
+    dtype = left.dtype
+    size = len(left) + len(right)
+    if isinstance(dtype, np.dtype) and dtype.kind in "iu":
+        # bincount copies read-only Series views on some NumPy versions.
+        # Read the backing arrays directly. Neither input is modified.
+        a, b = np.asarray(left.array), np.asarray(right.array)
+        # A bounded, nonnegative domain (e.g. store IDs) needs no hash table.
+        # Never allocate an array indexed by an arbitrary large identifier.
+        high = max(int(a.max(initial=0)), int(b.max(initial=0)))
+        if (
+            high <= min(size, 1_000_000)
+            and a.min(initial=0) >= 0
+            and b.min(initial=0) >= 0
+        ):
+            return _histogram(
+                a.astype(np.intp, copy=False),
+                b.astype(np.intp, copy=False),
+                high + 1,
+                False,
+                keep_left,
+                protected,
+            )
+        # A sparse dimension table can be much smaller than the fact table.
+        # If it covers all left keys, only index the dimension, not both inputs.
+        if 0 < len(b) <= len(a):
+            index = pd.Index(b)
+            if index.is_unique:
+                positions = index.get_indexer(pd.Index(a))
+                if positions.min(keepdims=True).item() >= 0:
+                    frequencies = np.bincount(positions, minlength=len(b))
+                    unused = tuple(np.flatnonzero(frequencies == 0).tolist())
+                    return _Counts(
+                        (),
+                        unused,
+                        not (frequencies > 1).any(),
+                        True,
+                        len(a),
+                        0,
+                        0,
+                        None,
+                    )
+                del positions
+            del index
+    # Factorize together so the two inputs share a code space. Reserve zero
+    # for missing keys, including pd.NA in nullable integer and text columns.
+    codes, distinct = pd.factorize(pd.concat([left, right], ignore_index=True))
+    codes += 1
+    return _histogram(
+        codes[: len(left)],
+        codes[len(left) :],
+        len(distinct) + 1,
+        True,
+        keep_left,
+        protected,
+    )
+
+
+def _histogram(
+    a: np.ndarray,
+    b: np.ndarray,
+    bins: int,
+    null_bin: bool,
+    keep_left: bool,
+    protected: bool,
+) -> _Counts:
+    left = np.bincount(a, minlength=bins)
+    right = np.bincount(b, minlength=bins)
+    left_only = (left != 0) & (right == 0)
+    right_only = (right != 0) & (left == 0)
+    missing_a = tuple(np.flatnonzero(left_only[a]).tolist()) if left_only.any() else ()
+    missing_b = (
+        tuple(np.flatnonzero(right_only[b]).tolist()) if right_only.any() else ()
+    )
+    repeated_left, repeated_right = left > 1, right > 1
+    many = int(np.count_nonzero(repeated_left & repeated_right))
+    weights = None
+    if protected and (
+        (missing_a and not keep_left) or (repeated_right & ~right_only).any()
+    ):
+        weights = right[a]
+        if keep_left:
+            np.maximum(weights, 1, out=weights)
+    return _Counts(
+        missing_a,
+        missing_b,
+        not repeated_left.any(),
+        not repeated_right.any(),
+        int(left @ right),
+        int(left[0]) * int(right[0]) if null_bin else 0,
+        many,
+        weights,
+    )
+
+
 def preview_merge(
     left: pd.DataFrame,
     right: pd.DataFrame,
@@ -240,7 +435,8 @@ def preview_merge(
     for options in (steps, protect):
         if isinstance(options, (str, bytes)) or not isinstance(options, Sequence):
             raise TypeError("Pass steps and protect as sequences of names")
-    a, b = _paired_keys(left, right, on)
+    lhs, left_ints = _key_column(left, on)
+    rhs, right_ints = _key_column(right, on)
     overlap = (set(left.columns) & set(right.columns)) - {on}
     names = [c + "_x" if c in overlap else c for c in left.columns]
     names += [c + "_y" if c in overlap else c for c in right.columns if c != on]
@@ -253,38 +449,64 @@ def preview_merge(
     # pandas versions disagree on how to combine, for example, int64 and
     # nullable UInt64. Even an apparently successful join can coerce large
     # integers to floats. Do not guess a common representation for callers.
-    same_dtype = left[on].dtype == right[on].dtype
-    text_keys = (
-        left[on].dtype.kind in "OUS"
-        and right[on].dtype.kind in "OUS"
-        and all(v is None or isinstance(v, str) for values in (a, b) for v in values)
-    )
-    groups = _groups(b)
-    keys, edited, changes, collision = _edit_keys(left[on], a, groups, steps)
-    counts = Counter(keys)
-    unmatched_left = tuple(i for i, k in enumerate(keys) if k not in groups)
-    unmatched_right = tuple(i for i, k in enumerate(b) if k not in counts)
+    same_dtype = lhs.dtype == rhs.dtype
     keep_left = how in ("left", "outer")
-    weights = [len(groups[k]) if k in groups else int(keep_left) for k in keys]
-    expected = sum(weights) + (len(unmatched_right) if how in ("right", "outer") else 0)
-    expanded = sum(max(w - 1, 0) for w in weights)
-    nulls = counts[None] * len(groups.get(None, ()))
-    many = sum(n > 1 and len(groups.get(k, ())) > 1 for k, n in counts.items())
+    changes: tuple[MatchChange, ...]
     reasons = []
-    if not same_dtype and not text_keys:
-        reasons.append("Convert both merge keys to the same dtype before joining.")
     if (
-        how in ("outer", "right")
-        and unmatched_right
-        and left[on].dtype.kind == "O"
-        and any(isinstance(v, int) and abs(v) >= 2**53 for v in a)
-    ):
-        reasons.append(
-            "Convert large object IDs to nullable integers or text to avoid rounding."
+        not steps
+        and same_dtype
+        and len(left) * len(right) <= np.iinfo(np.intp).max
+        and (
+            pd.api.types.is_integer_dtype(lhs.dtype)
+            or isinstance(lhs.dtype, pd.StringDtype)
         )
-    if nulls:
+    ):
+        stats = _count_typed(lhs, rhs, keep_left, bool(protect))
+        edited, changes, collision = None, (), False
+    else:
+        a, b = _paired_keys(lhs, rhs)
+        groups = _groups(b)
+        keys, edited, changes, collision = _edit_keys(lhs, a, groups, steps)
+        counts = Counter(keys)
+        missing_a = tuple(i for i, k in enumerate(keys) if k not in groups)
+        missing_b = tuple(i for i, k in enumerate(b) if k not in counts)
+        stats = _Counts(
+            missing_a,
+            missing_b,
+            len(counts) == len(keys),
+            len(groups) == len(b),
+            sum(n * len(groups.get(k, ())) for k, n in counts.items()),
+            counts[None] * len(groups.get(None, ())),
+            sum(n > 1 and len(groups.get(k, ())) > 1 for k, n in counts.items()),
+            [len(groups[k]) if k in groups else int(keep_left) for k in keys]
+            if protect
+            else None,
+        )
+        if not same_dtype and not (
+            lhs.dtype.kind in "OUS"
+            and rhs.dtype.kind in "OUS"
+            and all(
+                v is None or isinstance(v, str) for values in (a, b) for v in values
+            )
+        ):
+            reasons.append("Convert both merge keys to the same dtype before joining.")
+        if (
+            how in ("outer", "right")
+            and missing_b
+            and lhs.dtype.kind == "O"
+            and any(isinstance(v, int) and abs(v) >= 2**53 for v in a)
+        ):
+            reasons.append(
+                "Convert large object IDs to nullable integers or text to avoid rounding."
+            )
+    expected = stats.matches + (len(stats.unmatched_left) if keep_left else 0)
+    if how in ("right", "outer"):
+        expected += len(stats.unmatched_right)
+    expanded = stats.matches - (len(left) - len(stats.unmatched_left))
+    if stats.nulls:
         reasons.append("Missing keys match each other.")
-    if many:
+    if stats.many:
         reasons.append("Many-to-many matches would multiply rows.")
     if collision:
         reasons.append("Key edits combine distinct left identifiers.")
@@ -297,9 +519,9 @@ def preview_merge(
         reasons.append("Expected output exceeds max_rows.")
     if validate:
         relation = _RELATIONSHIPS[validate]
-        if relation.startswith("1") and len(counts) != len(keys):
+        if relation.startswith("1") and not stats.left_unique:
             reasons.append("Left keys must be unique.")
-        if relation.endswith("1") and len(groups) != len(b):
+        if relation.endswith("1") and not stats.right_unique:
             reasons.append("Right keys must be unique.")
     totals: dict[str, MergeTotal] = {}
     for name in protect:
@@ -308,10 +530,11 @@ def preview_merge(
         if name == on or name in overlap:
             raise ValueError("Protect a non-key column unique to the left table")
         column = left[name]
+        before = _total(column)
         total = MergeTotal(
-            _total(column),
-            _total(column, weights),
-            _total(column.take(sorted(reassigned))),
+            before,
+            before if stats.weights is None else _total(column, stats.weights),
+            _total(column.take(sorted(reassigned))) if reassigned else Decimal(0),
         )
         totals[name] = total
     if any(total.before != total.after for total in totals.values()):
@@ -320,10 +543,10 @@ def preview_merge(
         on,
         how,
         expected,
-        unmatched_left,
-        unmatched_right,
-        nulls,
-        many,
+        stats.unmatched_left,
+        stats.unmatched_right,
+        stats.nulls,
+        stats.many,
         expanded,
         changes,
         tuple(reasons),
@@ -331,4 +554,5 @@ def preview_merge(
         _snapshot(left),
         _snapshot(right),
         edited,
+        left_ints and right_ints,
     )

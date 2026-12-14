@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from numbers import Integral
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 import numpy as np
 import pandas as pd
@@ -16,14 +16,20 @@ if TYPE_CHECKING:
 Key = str | int | float | None
 
 
-def _keys(frame: pd.DataFrame, name: str) -> list[Key]:
-    _check_frame(frame)
+def _key_column(frame: pd.DataFrame, name: str) -> tuple[pd.Series, bool]:
+    integers = _check_frame(frame)
     if not isinstance(name, str) or not name:
         raise ValueError("Give one nonempty key column name")
     if name not in frame:
         raise KeyError(name)
+    return frame[name], integers
+
+
+def _keys(series: pd.Series) -> list[Key]:
+    if isinstance(series.dtype, np.dtype) and series.dtype.kind in "iu":
+        return cast("list[Key]", series.to_numpy().tolist())
     values: list[Key] = []
-    for value in frame[name]:
+    for value in series:
         if pd.isna(value):
             values.append(None)
         elif isinstance(value, str):
@@ -45,12 +51,8 @@ def _keys(frame: pd.DataFrame, name: str) -> list[Key]:
     return values
 
 
-def _paired_keys(
-    left: pd.DataFrame,
-    right: pd.DataFrame,
-    key: str,
-) -> tuple[list[Key], list[Key]]:
-    a, b = _keys(left, key), _keys(right, key)
+def _paired_keys(left: pd.Series, right: pd.Series) -> tuple[list[Key], list[Key]]:
+    a, b = _keys(left), _keys(right)
     kinds = {type(v) for values in (a, b) for v in values if v is not None}
     if len(kinds) > 1:
         raise ValueError(

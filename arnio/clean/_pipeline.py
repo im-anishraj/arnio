@@ -7,6 +7,7 @@ from copy import deepcopy
 from typing import Any
 
 from arnio.adapt._detect import resolve_adapter
+from arnio.adapt._pandas import PandasAdapter
 from arnio.clean._registry import _BUILTIN_STEPS, get_step
 from arnio.exceptions import PipelineError
 
@@ -51,6 +52,30 @@ def _mapping_from_items(items: Any) -> dict[Any, Any]:
     return mapping
 
 
+def _fused_case(params: dict[str, Any], following: StepSpec) -> str | None:
+    """Combine only consecutive built-ins with identical, valid selections."""
+    if params.keys() - {"columns"}:
+        return None
+    try:
+        name, options = _normalize_step(following)
+    except TypeError:
+        return None  # Let the usual runner report the invalid step in order.
+    if name != "normalize_case" or options.keys() - {"columns", "case"}:
+        return None
+    cols, other = params.get("columns"), options.get("columns")
+    for names in (cols, other):
+        if names is not None and not (
+            isinstance(names, list)
+            and all(isinstance(n, str) for n in names)
+            and len(set(names)) == len(names)
+        ):
+            return None
+    case = options.get("case", "lower")
+    if cols == other and isinstance(case, str) and case in {"lower", "upper", "title"}:
+        return case
+    return None
+
+
 def clean(data: Any, steps: list[StepSpec]) -> Any:
     """Apply declarative cleaning operations and return cleaned data.
 
@@ -69,11 +94,25 @@ def clean(data: Any, steps: list[StepSpec]) -> Any:
     adapter = resolve_adapter(data)
     adapter = adapter.working_copy()
 
-    for idx, spec in enumerate(steps):
+    remaining = enumerate(steps)
+    for idx, spec in remaining:
         name, params = _normalize_step(spec)
         step_fn = get_step(name)
 
         try:
+            if (
+                name == "strip_whitespace"
+                and isinstance(adapter, PandasAdapter)
+                and isinstance(steps, (list, tuple))
+                and idx + 1 < len(steps)
+            ):
+                case = _fused_case(params, steps[idx + 1])
+                if case is not None:
+                    adapter.normalize_case(
+                        params.get("columns"), case=case, strip_first=True
+                    )
+                    next(remaining)
+                    continue
             adapter = step_fn(adapter, **params)
         except Exception as exc:
             raise PipelineError(name, idx, exc) from exc

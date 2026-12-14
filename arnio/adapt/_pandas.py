@@ -24,6 +24,156 @@ def _is_string_dtype(series: pd.Series) -> bool:
         or dtype_str == "str"
     )
 
+
+def _repeated_text(values: pd.Series) -> bool:
+    # Sampling only chooses the algorithm. Never infer correctness or the
+    # full vocabulary from a sample. Mixed object cells may be unhashable.
+    typed = isinstance(values.dtype, pd.StringDtype)
+    sample = values.iloc[:: max(1, len(values) // 1024)]
+    return (
+        (typed or pd.api.types.infer_dtype(sample, skipna=False) == "string")
+        and int(sample.nunique()) <= len(sample) // 2
+        and (typed or pd.api.types.infer_dtype(values, skipna=False) == "string")
+    )
+
+
+def _packed_duplicates(frame: pd.DataFrame) -> pd.Series | None:
+    """Encode narrow integer and repeated string tuples without collisions."""
+    if (
+        len(frame) < 4096
+        or not 2 <= len(frame.columns) <= 8
+        or not frame.columns.is_unique
+        or not all(
+            (isinstance(d, np.dtype) and d.kind in "iu")
+            or (isinstance(d, pd.StringDtype) and d.storage == "python")
+            for d in frame.dtypes
+        )
+    ):
+        return None
+    bits = 0
+    packed = np.zeros(len(frame), dtype=np.int64)
+    for name in frame:
+        column = frame[name]
+        values = column.to_numpy(copy=False)
+        if isinstance(column.dtype, pd.StringDtype):
+            if not _repeated_text(column):
+                return None
+            # Encode the current values, including collisions after cleaning.
+            # Missing values share code zero, distinct from the empty string.
+            values, _ = pd.factorize(values)
+            values += 1
+        width = int(values.max()).bit_length()
+        bits += width
+        if bits > 63 or values.min() < 0:
+            return None
+        # Each column gets its own disjoint bits. All-zero columns need none.
+        packed <<= width
+        packed |= values.astype(np.int64, copy=False)
+    duplicates: pd.Series = pd.Series(packed, index=frame.index).duplicated()
+    return duplicates
+
+
+def _row_duplicates(frame: pd.DataFrame) -> pd.Series:
+    packed = _packed_duplicates(frame)
+    return frame.duplicated() if packed is None else packed
+
+
+class _TextCache(dict[str, str]):
+    """One bounded cache per object column, discarded after the transform."""
+
+    def __init__(self, action: str, strip_first: bool) -> None:
+        super().__init__()
+        self.action = getattr(str, action)
+        self.strip_first = strip_first
+
+    def __missing__(self, key: str) -> str:
+        if len(self) >= 8192:
+            self.clear()  # The sample may have underestimated the vocabulary.
+        value: str = self.action(str.strip(key) if self.strip_first else key)
+        self[key] = value
+        return value
+
+
+# Arrow's ASCII whitespace kernel omits control codes 28 through 31.
+# Match the Unicode trim used by pandas across the entire ASCII range.
+_ASCII_SPACE = "".join(chr(i) for i in range(128) if chr(i).isspace())
+
+
+def _ascii_strip_case(values: pd.Series, action: str) -> pd.Series | None:
+    """Use single-byte kernels only when every non-null string is ASCII."""
+    import pyarrow.compute as pc
+
+    source = values.array.__arrow_array__()  # type: ignore[attr-defined]
+    if not pc.all(pc.string_is_ascii(source)).as_py():
+        return None
+    convert = pc.ascii_lower if action == "lower" else pc.ascii_upper
+    output = convert(pc.ascii_trim(source, characters=_ASCII_SPACE))
+    result: pd.Series = pd.Series(output, dtype=values.dtype, index=values.index)
+    return result
+
+
+def _text_result(
+    values: pd.Series, action: str, *, strip_first: bool = False
+) -> pd.Series:
+    """Edit a repeated vocabulary once, preserving the column's string backend."""
+    dtype = values.dtype
+    plain = isinstance(dtype, np.dtype) and dtype.kind == "O"
+    typed = isinstance(dtype, pd.StringDtype)
+    if (
+        strip_first
+        and typed
+        and getattr(dtype, "storage", None) == "pyarrow"
+        and action in ("lower", "upper")
+        and len(values) >= 65_536
+        and int(pd.__version__.split(".")[0]) >= 2
+    ):
+        ascii_result = _ascii_strip_case(values, action)
+        if ascii_result is not None:
+            return ascii_result
+    if len(values) >= 4096 and (typed or plain) and _repeated_text(values):
+        if plain:
+            # The full-column check above excludes missing and mixed cells.
+            # Stream references directly to the output without a codes array.
+            cache = _TextCache(action, strip_first)
+            raw = values.to_numpy(copy=False)
+            data = np.fromiter(map(cache.__getitem__, raw), dtype=object, count=len(raw))
+            strings: pd.Series = pd.Series(
+                data, dtype=object, index=values.index, copy=False
+            )
+            return strings
+        # Avoid rebuilding a full Python StringArray just to obtain the
+        # codes. Keep Arrow buffers native. Both reserve -1 for nulls.
+        source = (
+            values.to_numpy(copy=False)
+            if getattr(dtype, "storage", None) == "python"
+            else values
+        )
+        codes, unique = pd.factorize(source)
+        vocab = pd.Series(unique, dtype=dtype)
+        if strip_first:
+            vocab = vocab.str.strip()
+        edited = getattr(vocab.str, action)()
+        result: pd.Series = pd.Series(
+            edited.array.take(codes, allow_fill=True),
+            dtype=dtype,
+            index=values.index,
+        )
+        return result
+    if plain or (strip_first and typed and getattr(dtype, "storage", None) == "python"):
+        # Preserve non-strings and different missing sentinels in object data.
+        fn = getattr(str, action)
+        raw = values.to_numpy(copy=False)
+        if strip_first:
+            items = [fn(str.strip(v)) if isinstance(v, str) else v for v in raw]
+        else:
+            items = [fn(v) if isinstance(v, str) else v for v in raw]
+        result = pd.Series(items, index=values.index, dtype=dtype)
+        return result
+    if strip_first:
+        values = values.str.strip()
+    return getattr(values.str, action)()  # type: ignore[no-any-return]
+
+
 # Default tokens treated as missing values by standardize_missing.
 _DEFAULT_MISSING_TOKENS: frozenset[str] = frozenset({
     "", "n/a", "N/A", "na", "NA", "nan", "NaN", "NAN",
@@ -90,7 +240,10 @@ class PandasAdapter:
     # -- Null analysis ------------------------------------------------------
 
     def null_count(self, column: str) -> int:
-        return int(self._df[column].isna().sum())
+        series = self._df[column]
+        if isinstance(series.dtype, np.dtype) and series.dtype.kind in "iub":
+            return 0
+        return int(np.count_nonzero(series.isna().to_numpy()))
 
     # -- Uniqueness ---------------------------------------------------------
 
@@ -98,7 +251,7 @@ class PandasAdapter:
         return int(self._df[column].nunique(dropna=True))
 
     def duplicate_count(self) -> int:
-        return int(self._df.duplicated().sum())
+        return int(_row_duplicates(self._df).sum())
 
     # -- Value inspection ---------------------------------------------------
 
@@ -126,6 +279,59 @@ class PandasAdapter:
     def column_values(self, column: str) -> list[Any]:
         return self._df[column].tolist()  # type: ignore[no-any-return]
 
+    def accepts_numeric(self, column: str, field: Any) -> bool:
+        """Prove all the field's constraints or defer to the detailed checks."""
+        import arnio.schema as schema
+
+        kind = type(field)
+        if (
+            kind not in (schema.Int, schema.Float)
+            or field.unique
+            or field.allowed is not None
+        ):
+            return False
+        source = self._df[column]
+        dtype = source.dtype
+        if not isinstance(dtype, np.dtype):
+            return False
+        floating = dtype.kind == "f" and dtype.itemsize <= 8 and kind is schema.Float
+        if dtype.kind not in "iu" and not floating:
+            return False
+        values = source.to_numpy(copy=False)
+        if not values.size:
+            return True
+        # A negative signed integer becomes larger than the signed maximum
+        # when viewed as unsigned. One reduction can prove both bounds.
+        if (
+            dtype.kind == "i"
+            and dtype.isnative
+            and field.min == 0
+            and field.max is not None
+            and field.max <= np.iinfo(dtype.name).max
+        ):
+            unsigned = values.view(np.dtype(f"u{dtype.itemsize}"))
+            return bool(unsigned.max().item() <= field.max)
+        # Non-nullable floats propagate NaN to the extrema. Nullable floats
+        # ignore NaN. Use Python scalars to keep integer comparisons exact.
+        skipna = floating and field.nullable
+        if floating or field.min is not None:
+            low = (
+                np.fmin.reduce(values, keepdims=True) if skipna else values.min()
+            ).item()
+            if floating and (math.isinf(low) or (not skipna and math.isnan(low))):
+                return False
+            if field.min is not None and low < field.min:
+                return False
+        if floating or field.max is not None:
+            high = (
+                np.fmax.reduce(values, keepdims=True) if skipna else values.max()
+            ).item()
+            if floating and math.isinf(high):
+                return False
+            if field.max is not None and high > field.max:
+                return False
+        return True
+
     def check_per_value(
         self, column: str, field_def: Any, max_issues: int | None = None
     ) -> list[Any]:
@@ -135,8 +341,10 @@ class PandasAdapter:
 
         if max_issues is not None and max_issues <= 0:
             return []
+        kind = type(field_def)
+        source = self._df[column]
         # Keep the original positions when missing values are excluded.
-        series = self._df[column].copy(deep=False)
+        series = source.copy(deep=False)
         series.index = pd.RangeIndex(len(series))
         valid = series.dropna()
         issues: list[Issue] = []
@@ -155,29 +363,38 @@ class PandasAdapter:
                 )
             )
 
-        def report(failures: pd.Series, message: str, *, include_value: bool = False) -> None:
+        def report(
+            failures: pd.Series, message: str, *, include_value: bool = False
+        ) -> None:
+            if not failures.any() or (
+                max_issues is not None and len(issues) >= max_issues
+            ):
+                return
             positions = failures[failures].index
             if max_issues is not None:
                 positions = positions[: max(0, max_issues - len(issues))]
-            for pos, value in zip(positions.tolist(), series.iloc[positions], strict=True):
+            for pos, value in zip(
+                positions.tolist(), series.iloc[positions], strict=True
+            ):
                 # Keep user patterns literal, including {n} and {n,m} quantifiers.
                 detail = f"Value {value} {message}" if include_value else message
                 record(pos, value, detail)
 
-        kind = type(field_def)
         if kind in (schema.Int, schema.Float) and valid.dtype.kind in "iufb":
             if valid.dtype.kind == "f":
                 # After dropna there is no mask to preserve. Widen narrow
                 # floats and use NumPy's modulo even for Arrow-backed data.
                 if valid.dtype != np.dtype("float64"):
                     valid = valid.astype("float64")
-                finite = ~valid.isin([float("inf"), float("-inf")])
-                report(~finite, "is not finite", include_value=True)
-                valid = valid[finite]
+                finite = np.isfinite(valid)
+                if not finite.all():
+                    report(~finite, "is not finite", include_value=True)
+                    valid = valid[finite]
                 if kind is schema.Int:
-                    integral = (valid % 1) == 0
-                    report(~integral, "is not an integer", include_value=True)
-                    valid = valid[integral]
+                    integral = valid == np.trunc(valid)
+                    if not integral.all():
+                        report(~integral, "is not an integer", include_value=True)
+                        valid = valid[integral]
             # NumPy can round a large integer in a mixed comparison. Arrow
             # can overflow converting an unsigned bound to a signed scalar.
             bounds = (field_def.min, field_def.max)
@@ -290,25 +507,19 @@ class PandasAdapter:
             raise KeyError(f"Unknown text columns {missing!r}")
         return columns
 
-    def _edit_text(self, column: str, action: str) -> None:
-        values = self._df[column]
-        if values.dtype == object:
-            # Series.str would silently turn non-strings into missing values.
-            fn = getattr(str, action)
-            updated = [fn(v) if isinstance(v, str) else v for v in values]
-            self._df[column] = pd.Series(updated, index=values.index, dtype=object)
-        else:
-            self._df[column] = getattr(values.str, action)()
-
     def strip_whitespace(self, columns: list[str] | None = None) -> PandasAdapter:
         cols = self._text_columns(columns)
         for col in cols:
             if col in self._df.columns and _is_string_dtype(self._df[col]):
-                self._edit_text(col, "strip")
+                self._df[col] = _text_result(self._df[col], "strip")
         return self
 
     def normalize_case(
-        self, columns: list[str] | None = None, *, case: str = "lower"
+        self,
+        columns: list[str] | None = None,
+        *,
+        case: str = "lower",
+        strip_first: bool = False,
     ) -> PandasAdapter:
         cols = self._text_columns(columns)
 
@@ -317,11 +528,21 @@ class PandasAdapter:
 
         for col in cols:
             if col in self._df.columns and _is_string_dtype(self._df[col]):
-                self._edit_text(col, case)
+                self._df[col] = _text_result(
+                    self._df[col], case, strip_first=strip_first
+                )
         return self
 
     def drop_duplicates(self) -> PandasAdapter:
-        self._df = self._df.drop_duplicates().reset_index(drop=True)
+        if self._df.empty:
+            self._df.index = pd.RangeIndex(len(self._df))
+            return self
+        packed = _packed_duplicates(self._df)
+        if packed is None:
+            self._df = self._df.drop_duplicates(ignore_index=True)
+        else:
+            self._df = self._df.iloc[~packed.to_numpy()]
+            self._df.index = pd.RangeIndex(len(self._df))
         return self
 
     def drop_nulls(

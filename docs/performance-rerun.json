@@ -1,0 +1,2445 @@
+{
+  "date": "2026-12-14",
+  "cpu": "Intel Core i5-12450H",
+  "ram_gb": 16,
+  "seed": 20261214,
+  "warmups": 1,
+  "repeats_per_worker": 7,
+  "runner_sha256_lf": "e3be7e3877c336e20ee7db70dfd7c5b3a017b9d51e4f10ada972062d77645e4b",
+  "synthetic_runs": [
+    {
+      "python": "3.13.15",
+      "platform": "Windows-11-10.0.26340-SP0",
+      "versions": {
+        "pandas": "3.1.2",
+        "numpy": "2.5.5",
+        "pyarrow": "26.0.0",
+        "arnio": "2.3.0"
+      },
+      "results": [
+        {
+          "case": "text-repeated",
+          "rows": 1000000,
+          "method": "pandas",
+          "ms": 231.6605,
+          "samples_ms": [
+            255.3944,
+            250.7461,
+            236.232,
+            231.6605,
+            229.7085,
+            228.3459,
+            226.4361
+          ],
+          "peak_mib": 246.05078125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "text-repeated",
+          "rows": 1000000,
+          "method": "arnio",
+          "ms": 55.8947,
+          "samples_ms": [
+            55.8947,
+            56.5533,
+            55.9803,
+            56.3319,
+            53.2679,
+            54.0192,
+            54.8297
+          ],
+          "peak_mib": 142.08203125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "text-repeated",
+          "rows": 1000000,
+          "method": "alternative",
+          "ms": 85.2137,
+          "samples_ms": [
+            87.6227,
+            83.3446,
+            82.8222,
+            82.6047,
+            85.2137,
+            85.3657,
+            88.4115
+          ],
+          "peak_mib": 126.78515625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "text-unique",
+          "rows": 1000000,
+          "method": "arnio",
+          "ms": 182.5372,
+          "samples_ms": [
+            175.3918,
+            182.5372,
+            184.186,
+            182.3868,
+            187.7829,
+            193.1205,
+            175.6035
+          ],
+          "peak_mib": 270.33203125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "text-unique",
+          "rows": 1000000,
+          "method": "alternative",
+          "ms": 318.688,
+          "samples_ms": [
+            327.1288,
+            305.3654,
+            321.402,
+            311.0446,
+            297.3516,
+            318.688,
+            326.1257
+          ],
+          "peak_mib": 370.453125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "text-unique",
+          "rows": 1000000,
+          "method": "pandas",
+          "ms": 241.978,
+          "samples_ms": [
+            236.5506,
+            241.978,
+            247.1968,
+            251.7269,
+            243.97,
+            234.4424,
+            234.1881
+          ],
+          "peak_mib": 305.55859375,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "object-repeated",
+          "rows": 1000000,
+          "method": "pandas",
+          "ms": 235.9024,
+          "samples_ms": [
+            243.2143,
+            235.9024,
+            244.9386,
+            235.8064,
+            236.1824,
+            227.6728,
+            233.359
+          ],
+          "peak_mib": 250.19140625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "object-repeated",
+          "rows": 1000000,
+          "method": "arnio",
+          "ms": 43.7052,
+          "samples_ms": [
+            41.8834,
+            41.8649,
+            42.8079,
+            43.7052,
+            43.725,
+            44.9568,
+            45.0062
+          ],
+          "peak_mib": 126.7109375,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "object-repeated",
+          "rows": 1000000,
+          "method": "alternative",
+          "ms": 47.2883,
+          "samples_ms": [
+            45.5373,
+            45.7338,
+            50.004,
+            48.3273,
+            47.2883,
+            45.876,
+            47.3692
+          ],
+          "peak_mib": 126.9921875,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "arrow-repeated",
+          "rows": 1000000,
+          "method": "arnio",
+          "ms": 23.2093,
+          "samples_ms": [
+            23.3633,
+            23.0123,
+            23.2093,
+            23.2721,
+            22.8579,
+            23.5644,
+            22.9642
+          ],
+          "peak_mib": 173.0625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "arrow-repeated",
+          "rows": 1000000,
+          "method": "alternative",
+          "ms": 50.3113,
+          "samples_ms": [
+            50.3113,
+            50.5537,
+            52.9313,
+            52.7346,
+            49.7205,
+            48.9106,
+            48.3609
+          ],
+          "peak_mib": 161.52734375,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "arrow-repeated",
+          "rows": 1000000,
+          "method": "pandas",
+          "ms": 70.5833,
+          "samples_ms": [
+            81.2974,
+            75.1675,
+            71.4547,
+            70.5833,
+            70.2007,
+            69.313,
+            69.3709
+          ],
+          "peak_mib": 172.4453125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "arrow-unique",
+          "rows": 1000000,
+          "method": "pandas",
+          "ms": 72.0635,
+          "samples_ms": [
+            68.3021,
+            67.7504,
+            64.4388,
+            76.6691,
+            73.6082,
+            72.0635,
+            72.5243
+          ],
+          "peak_mib": 213.43359375,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "arrow-unique",
+          "rows": 1000000,
+          "method": "arnio",
+          "ms": 23.587,
+          "samples_ms": [
+            23.6463,
+            23.9375,
+            23.2837,
+            23.5241,
+            24.9755,
+            23.587,
+            23.4693
+          ],
+          "peak_mib": 212.47265625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "arrow-unique",
+          "rows": 1000000,
+          "method": "alternative",
+          "ms": 266.7822,
+          "samples_ms": [
+            260.4214,
+            257.432,
+            277.3869,
+            264.7361,
+            266.7822,
+            267.4035,
+            278.707
+          ],
+          "peak_mib": 312.5234375,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "clean-dedup",
+          "rows": 1000000,
+          "method": "arnio",
+          "ms": 123.9778,
+          "samples_ms": [
+            123.9778,
+            124.5753,
+            126.04,
+            124.4252,
+            120.0365,
+            116.3247,
+            116.3884
+          ],
+          "peak_mib": 142.51953125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "clean-dedup",
+          "rows": 1000000,
+          "method": "alternative",
+          "ms": 187.318,
+          "samples_ms": [
+            191.6701,
+            191.3084,
+            187.318,
+            189.8465,
+            185.0228,
+            180.349,
+            176.4335
+          ],
+          "peak_mib": 157.921875,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "clean-dedup",
+          "rows": 1000000,
+          "method": "pandas",
+          "ms": 361.7101,
+          "samples_ms": [
+            375.125,
+            377.7932,
+            372.3286,
+            356.7481,
+            361.7101,
+            353.6998,
+            353.8774
+          ],
+          "peak_mib": 246.49609375,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "numeric",
+          "rows": 1000000,
+          "method": "pandas",
+          "ms": 5.7116,
+          "samples_ms": [
+            5.7232,
+            5.7116,
+            5.4578,
+            5.4681,
+            5.4971,
+            6.388,
+            6.3087
+          ],
+          "peak_mib": 117.3671875,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "numeric",
+          "rows": 1000000,
+          "method": "arnio",
+          "ms": 2.0102,
+          "samples_ms": [
+            2.3436,
+            2.3718,
+            2.0102,
+            2.0973,
+            1.9444,
+            1.9816,
+            1.9273
+          ],
+          "peak_mib": 117.7578125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "numeric",
+          "rows": 1000000,
+          "method": "alternative",
+          "ms": 1.9546,
+          "samples_ms": [
+            1.9645,
+            2.004,
+            1.9546,
+            1.9507,
+            1.9006,
+            2.0267,
+            1.9446
+          ],
+          "peak_mib": 117.51953125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "forecast",
+          "rows": 1000000,
+          "method": "pandas",
+          "ms": 11.3667,
+          "samples_ms": [
+            11.7837,
+            11.07,
+            11.5978,
+            11.1939,
+            11.3667,
+            11.7344,
+            11.2829
+          ],
+          "peak_mib": 117.5625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "forecast",
+          "rows": 1000000,
+          "method": "arnio",
+          "ms": 8.0264,
+          "samples_ms": [
+            9.2467,
+            7.7157,
+            7.8967,
+            8.0264,
+            8.4767,
+            7.5304,
+            8.357
+          ],
+          "peak_mib": 119.17578125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "forecast-sparse",
+          "rows": 1000000,
+          "method": "arnio",
+          "ms": 45.2945,
+          "samples_ms": [
+            44.3309,
+            43.6266,
+            45.7799,
+            47.5031,
+            45.2945,
+            42.1561,
+            45.3986
+          ],
+          "peak_mib": 133.03125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "forecast-sparse",
+          "rows": 1000000,
+          "method": "pandas",
+          "ms": 119.182,
+          "samples_ms": [
+            119.182,
+            126.2939,
+            111.4827,
+            117.6253,
+            119.4583,
+            117.3139,
+            119.9238
+          ],
+          "peak_mib": 130.87109375,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "forecast-expansion",
+          "rows": 1000000,
+          "method": "pandas",
+          "ms": 25.7881,
+          "samples_ms": [
+            25.7881,
+            26.1825,
+            23.8956,
+            25.6569,
+            26.245,
+            26.4345,
+            23.5242
+          ],
+          "peak_mib": 120.30078125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "forecast-expansion",
+          "rows": 1000000,
+          "method": "arnio",
+          "ms": 14.0089,
+          "samples_ms": [
+            14.6543,
+            14.6063,
+            14.0089,
+            15.2211,
+            12.8738,
+            13.4288,
+            13.0792
+          ],
+          "peak_mib": 126.5546875,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "join",
+          "rows": 1000000,
+          "method": "arnio",
+          "ms": 16.1922,
+          "samples_ms": [
+            16.5586,
+            15.8357,
+            16.9806,
+            16.3006,
+            16.1127,
+            16.1922,
+            16.1763
+          ],
+          "peak_mib": 141.83984375,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "join",
+          "rows": 1000000,
+          "method": "alternative",
+          "ms": 21.3715,
+          "samples_ms": [
+            20.7885,
+            21.3715,
+            21.4393,
+            22.3591,
+            21.3099,
+            21.7494,
+            20.6938
+          ],
+          "peak_mib": 129.66796875,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "join",
+          "rows": 1000000,
+          "method": "pandas",
+          "ms": 41.3993,
+          "samples_ms": [
+            41.2963,
+            43.3726,
+            41.1935,
+            41.3993,
+            42.1587,
+            42.8867,
+            39.9338
+          ],
+          "peak_mib": 129.16796875,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "dedup",
+          "rows": 1000000,
+          "method": "arnio",
+          "ms": 46.5273,
+          "samples_ms": [
+            47.0305,
+            47.27,
+            46.5273,
+            45.9529,
+            43.9699,
+            46.9935,
+            38.408
+          ],
+          "peak_mib": 151.12109375,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "dedup",
+          "rows": 1000000,
+          "method": "pandas",
+          "ms": 79.9379,
+          "samples_ms": [
+            81.5117,
+            87.7998,
+            77.5375,
+            79.9379,
+            76.2076,
+            77.5765,
+            88.0591
+          ],
+          "peak_mib": 144.06640625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "text-repeated",
+          "rows": 100000,
+          "method": "arnio",
+          "ms": 6.7353,
+          "samples_ms": [
+            6.6105,
+            6.7123,
+            6.7388,
+            6.7353,
+            6.8497,
+            7.2603,
+            6.4645
+          ],
+          "peak_mib": 93.98828125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "text-repeated",
+          "rows": 100000,
+          "method": "alternative",
+          "ms": 10.0668,
+          "samples_ms": [
+            9.8506,
+            9.4247,
+            10.4732,
+            10.9968,
+            9.606,
+            11.1832,
+            10.0668
+          ],
+          "peak_mib": 92.41796875,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "text-repeated",
+          "rows": 100000,
+          "method": "pandas",
+          "ms": 24.3444,
+          "samples_ms": [
+            26.9294,
+            24.3296,
+            25.2243,
+            24.4733,
+            23.6762,
+            23.887,
+            24.3444
+          ],
+          "peak_mib": 104.36328125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "text-unique",
+          "rows": 100000,
+          "method": "alternative",
+          "ms": 33.2694,
+          "samples_ms": [
+            33.7254,
+            32.7261,
+            33.2694,
+            33.3402,
+            34.0109,
+            32.6157,
+            31.3039
+          ],
+          "peak_mib": 119.3984375,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "text-unique",
+          "rows": 100000,
+          "method": "pandas",
+          "ms": 21.8586,
+          "samples_ms": [
+            22.6724,
+            21.7529,
+            21.2239,
+            21.43,
+            24.4359,
+            21.8586,
+            22.6155
+          ],
+          "peak_mib": 110.08984375,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "text-unique",
+          "rows": 100000,
+          "method": "arnio",
+          "ms": 17.6781,
+          "samples_ms": [
+            17.5133,
+            17.6781,
+            16.4137,
+            21.9866,
+            18.7152,
+            17.8841,
+            16.2471
+          ],
+          "peak_mib": 108.296875,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "object-repeated",
+          "rows": 100000,
+          "method": "arnio",
+          "ms": 4.7629,
+          "samples_ms": [
+            5.0681,
+            4.7629,
+            4.9672,
+            4.7547,
+            4.6583,
+            4.8293,
+            4.669
+          ],
+          "peak_mib": 92.53125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "object-repeated",
+          "rows": 100000,
+          "method": "alternative",
+          "ms": 5.251,
+          "samples_ms": [
+            5.9065,
+            5.1853,
+            5.2168,
+            5.251,
+            5.1809,
+            5.2756,
+            5.4185
+          ],
+          "peak_mib": 92.46875,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "object-repeated",
+          "rows": 100000,
+          "method": "pandas",
+          "ms": 24.4222,
+          "samples_ms": [
+            25.1591,
+            23.9601,
+            24.4222,
+            24.2004,
+            25.2104,
+            24.7195,
+            23.43
+          ],
+          "peak_mib": 104.5390625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "arrow-repeated",
+          "rows": 100000,
+          "method": "alternative",
+          "ms": 5.6982,
+          "samples_ms": [
+            5.8656,
+            5.5596,
+            5.5851,
+            5.7881,
+            5.6982,
+            5.796,
+            5.677
+          ],
+          "peak_mib": 100.78515625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "arrow-repeated",
+          "rows": 100000,
+          "method": "pandas",
+          "ms": 7.3873,
+          "samples_ms": [
+            7.2636,
+            7.3873,
+            8.6911,
+            7.2833,
+            7.7009,
+            7.8576,
+            7.162
+          ],
+          "peak_mib": 98.4453125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "arrow-repeated",
+          "rows": 100000,
+          "method": "arnio",
+          "ms": 2.9093,
+          "samples_ms": [
+            3.1308,
+            3.8621,
+            4.45,
+            2.7568,
+            2.7186,
+            2.8669,
+            2.9093
+          ],
+          "peak_mib": 99.26171875,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "arrow-unique",
+          "rows": 100000,
+          "method": "arnio",
+          "ms": 2.798,
+          "samples_ms": [
+            2.8407,
+            3.157,
+            2.7733,
+            2.798,
+            2.847,
+            2.7782,
+            2.7789
+          ],
+          "peak_mib": 101.92578125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "arrow-unique",
+          "rows": 100000,
+          "method": "alternative",
+          "ms": 26.047,
+          "samples_ms": [
+            32.3543,
+            25.1459,
+            25.6319,
+            26.047,
+            27.7801,
+            25.6762,
+            27.3344
+          ],
+          "peak_mib": 118.95703125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "arrow-unique",
+          "rows": 100000,
+          "method": "pandas",
+          "ms": 7.0591,
+          "samples_ms": [
+            7.1671,
+            7.2035,
+            7.0591,
+            6.9002,
+            7.1794,
+            6.9399,
+            6.8709
+          ],
+          "peak_mib": 102.5625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "clean-dedup",
+          "rows": 100000,
+          "method": "alternative",
+          "ms": 20.308,
+          "samples_ms": [
+            20.308,
+            20.073,
+            20.8635,
+            20.8095,
+            20.5785,
+            19.8515,
+            19.703
+          ],
+          "peak_mib": 97.0625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "clean-dedup",
+          "rows": 100000,
+          "method": "pandas",
+          "ms": 40.4401,
+          "samples_ms": [
+            42.6246,
+            40.239,
+            40.4401,
+            40.583,
+            40.4318,
+            41.3687,
+            37.982
+          ],
+          "peak_mib": 104.83984375,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "clean-dedup",
+          "rows": 100000,
+          "method": "arnio",
+          "ms": 13.4386,
+          "samples_ms": [
+            13.4386,
+            14.236,
+            13.6028,
+            13.2449,
+            13.1739,
+            13.9607,
+            13.3806
+          ],
+          "peak_mib": 94.53125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "numeric",
+          "rows": 100000,
+          "method": "arnio",
+          "ms": 0.4688,
+          "samples_ms": [
+            0.5049,
+            0.4713,
+            0.4744,
+            0.4688,
+            0.4433,
+            0.42,
+            0.4127
+          ],
+          "peak_mib": 90.12890625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "numeric",
+          "rows": 100000,
+          "method": "alternative",
+          "ms": 0.6792,
+          "samples_ms": [
+            0.5997,
+            0.682,
+            0.6792,
+            0.6147,
+            0.8271,
+            0.6912,
+            0.5733
+          ],
+          "peak_mib": 90.046875,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "numeric",
+          "rows": 100000,
+          "method": "pandas",
+          "ms": 0.8513,
+          "samples_ms": [
+            0.8513,
+            0.8681,
+            0.8733,
+            0.8654,
+            0.8434,
+            0.7868,
+            0.787
+          ],
+          "peak_mib": 90.42578125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "forecast",
+          "rows": 100000,
+          "method": "pandas",
+          "ms": 2.3882,
+          "samples_ms": [
+            2.4933,
+            2.3718,
+            2.3559,
+            2.3882,
+            2.4289,
+            2.4451,
+            2.3483
+          ],
+          "peak_mib": 90.80078125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "forecast",
+          "rows": 100000,
+          "method": "arnio",
+          "ms": 1.3785,
+          "samples_ms": [
+            1.3472,
+            1.405,
+            1.3256,
+            1.4458,
+            1.5255,
+            1.3535,
+            1.3785
+          ],
+          "peak_mib": 91.4765625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "forecast-sparse",
+          "rows": 100000,
+          "method": "arnio",
+          "ms": 2.7045,
+          "samples_ms": [
+            2.7358,
+            2.7635,
+            2.5838,
+            2.9708,
+            2.7045,
+            2.6882,
+            2.6339
+          ],
+          "peak_mib": 92.90625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "forecast-sparse",
+          "rows": 100000,
+          "method": "pandas",
+          "ms": 5.2258,
+          "samples_ms": [
+            5.5414,
+            5.5846,
+            5.2258,
+            4.9322,
+            4.9996,
+            7.1998,
+            4.9262
+          ],
+          "peak_mib": 92.7890625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "forecast-expansion",
+          "rows": 100000,
+          "method": "pandas",
+          "ms": 4.2373,
+          "samples_ms": [
+            4.1525,
+            4.2373,
+            4.6803,
+            4.7251,
+            5.1269,
+            4.2182,
+            4.1283
+          ],
+          "peak_mib": 91.71875,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "forecast-expansion",
+          "rows": 100000,
+          "method": "arnio",
+          "ms": 1.8203,
+          "samples_ms": [
+            1.9163,
+            1.8203,
+            2.0519,
+            1.8023,
+            1.7869,
+            1.7438,
+            2.1305
+          ],
+          "peak_mib": 92.015625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "join",
+          "rows": 100000,
+          "method": "alternative",
+          "ms": 2.7709,
+          "samples_ms": [
+            2.7709,
+            2.7808,
+            2.9523,
+            2.6426,
+            2.5992,
+            2.7499,
+            2.8765
+          ],
+          "peak_mib": 92.60546875,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "join",
+          "rows": 100000,
+          "method": "pandas",
+          "ms": 7.4859,
+          "samples_ms": [
+            7.4859,
+            7.6003,
+            6.8668,
+            7.8193,
+            7.7215,
+            6.8002,
+            7.2496
+          ],
+          "peak_mib": 93.28515625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "join",
+          "rows": 100000,
+          "method": "arnio",
+          "ms": 2.711,
+          "samples_ms": [
+            2.8374,
+            2.8507,
+            2.6228,
+            2.764,
+            2.634,
+            2.523,
+            2.711
+          ],
+          "peak_mib": 93.890625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "dedup",
+          "rows": 100000,
+          "method": "arnio",
+          "ms": 4.4254,
+          "samples_ms": [
+            4.5694,
+            4.3867,
+            4.8651,
+            4.3147,
+            4.4622,
+            4.4254,
+            4.2676
+          ],
+          "peak_mib": 94.1015625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "dedup",
+          "rows": 100000,
+          "method": "pandas",
+          "ms": 6.5448,
+          "samples_ms": [
+            6.9742,
+            7.9755,
+            6.1919,
+            6.5448,
+            6.6755,
+            6.2476,
+            6.4144
+          ],
+          "peak_mib": 94.24609375,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        }
+      ]
+    },
+    {
+      "python": "3.13.15",
+      "platform": "Windows-11-10.0.26340-SP0",
+      "versions": {
+        "pandas": "3.1.2",
+        "numpy": "2.5.5",
+        "pyarrow": "26.0.0",
+        "arnio": "2.3.0"
+      },
+      "results": [
+        {
+          "case": "text-repeated",
+          "rows": 100000,
+          "method": "pandas",
+          "ms": 23.2113,
+          "samples_ms": [
+            22.7821,
+            23.3581,
+            22.3393,
+            22.764,
+            23.7873,
+            24.497,
+            23.2113
+          ],
+          "peak_mib": 104.0546875,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "text-repeated",
+          "rows": 100000,
+          "method": "arnio",
+          "ms": 8.1593,
+          "samples_ms": [
+            8.2778,
+            8.6562,
+            8.124,
+            8.099,
+            8.8945,
+            8.1593,
+            8.1452
+          ],
+          "peak_mib": 93.9296875,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "text-repeated",
+          "rows": 100000,
+          "method": "alternative",
+          "ms": 9.1755,
+          "samples_ms": [
+            9.2812,
+            9.1755,
+            8.9933,
+            9.5594,
+            9.0524,
+            8.6916,
+            9.9439
+          ],
+          "peak_mib": 92.3203125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "text-unique",
+          "rows": 100000,
+          "method": "arnio",
+          "ms": 15.4438,
+          "samples_ms": [
+            15.8589,
+            15.4438,
+            14.8223,
+            15.2668,
+            17.7357,
+            17.0454,
+            14.4421
+          ],
+          "peak_mib": 108.125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "text-unique",
+          "rows": 100000,
+          "method": "alternative",
+          "ms": 33.0158,
+          "samples_ms": [
+            33.0158,
+            30.8845,
+            33.7294,
+            32.1946,
+            34.3627,
+            33.7214,
+            32.7652
+          ],
+          "peak_mib": 119.10546875,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "text-unique",
+          "rows": 100000,
+          "method": "pandas",
+          "ms": 25.3902,
+          "samples_ms": [
+            24.9326,
+            26.8996,
+            27.131,
+            22.6887,
+            23.1126,
+            25.3902,
+            26.3039
+          ],
+          "peak_mib": 110.30859375,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "object-repeated",
+          "rows": 100000,
+          "method": "pandas",
+          "ms": 23.9236,
+          "samples_ms": [
+            24.1528,
+            24.2756,
+            26.1861,
+            23.7452,
+            23.2522,
+            23.9236,
+            23.2047
+          ],
+          "peak_mib": 104.4140625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "object-repeated",
+          "rows": 100000,
+          "method": "arnio",
+          "ms": 4.4958,
+          "samples_ms": [
+            4.6036,
+            4.4958,
+            4.5319,
+            4.4191,
+            4.4063,
+            4.5258,
+            4.3822
+          ],
+          "peak_mib": 92.0703125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "object-repeated",
+          "rows": 100000,
+          "method": "alternative",
+          "ms": 5.2343,
+          "samples_ms": [
+            5.2343,
+            5.3856,
+            4.8373,
+            5.5993,
+            5.4809,
+            4.975,
+            5.0286
+          ],
+          "peak_mib": 93.83984375,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "arrow-repeated",
+          "rows": 100000,
+          "method": "arnio",
+          "ms": 2.8573,
+          "samples_ms": [
+            2.8573,
+            2.787,
+            2.7934,
+            2.8701,
+            2.8547,
+            2.9292,
+            3.1373
+          ],
+          "peak_mib": 99.26953125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "arrow-repeated",
+          "rows": 100000,
+          "method": "alternative",
+          "ms": 5.9623,
+          "samples_ms": [
+            6.2326,
+            5.9623,
+            5.9154,
+            6.2005,
+            5.8537,
+            5.8015,
+            6.1641
+          ],
+          "peak_mib": 100.37109375,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "arrow-repeated",
+          "rows": 100000,
+          "method": "pandas",
+          "ms": 6.9592,
+          "samples_ms": [
+            6.9592,
+            7.1442,
+            6.8753,
+            8.1603,
+            7.5796,
+            6.8058,
+            6.9302
+          ],
+          "peak_mib": 98.15625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "arrow-unique",
+          "rows": 100000,
+          "method": "pandas",
+          "ms": 7.2566,
+          "samples_ms": [
+            7.5956,
+            7.0308,
+            7.2421,
+            7.2791,
+            7.3056,
+            6.8893,
+            7.2566
+          ],
+          "peak_mib": 101.296875,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "arrow-unique",
+          "rows": 100000,
+          "method": "arnio",
+          "ms": 3.2743,
+          "samples_ms": [
+            3.4821,
+            3.2743,
+            3.1898,
+            2.9151,
+            3.2511,
+            3.3254,
+            3.5887
+          ],
+          "peak_mib": 101.92578125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "arrow-unique",
+          "rows": 100000,
+          "method": "alternative",
+          "ms": 27.7895,
+          "samples_ms": [
+            27.7895,
+            26.7546,
+            27.9625,
+            27.8463,
+            25.8794,
+            25.8905,
+            27.8945
+          ],
+          "peak_mib": 120.1171875,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "clean-dedup",
+          "rows": 100000,
+          "method": "arnio",
+          "ms": 16.7286,
+          "samples_ms": [
+            18.2761,
+            19.7285,
+            18.7471,
+            16.3419,
+            16.5833,
+            15.9531,
+            16.7286
+          ],
+          "peak_mib": 94.35546875,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "clean-dedup",
+          "rows": 100000,
+          "method": "alternative",
+          "ms": 20.8188,
+          "samples_ms": [
+            20.0464,
+            20.3231,
+            20.5924,
+            21.0305,
+            20.8188,
+            21.23,
+            21.3502
+          ],
+          "peak_mib": 96.52734375,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "clean-dedup",
+          "rows": 100000,
+          "method": "pandas",
+          "ms": 36.9936,
+          "samples_ms": [
+            35.8732,
+            36.4042,
+            36.4378,
+            36.9936,
+            40.3495,
+            39.6954,
+            39.667
+          ],
+          "peak_mib": 104.5234375,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "numeric",
+          "rows": 100000,
+          "method": "pandas",
+          "ms": 0.7756,
+          "samples_ms": [
+            0.8594,
+            0.7867,
+            0.7862,
+            0.7482,
+            0.7475,
+            0.7486,
+            0.7756
+          ],
+          "peak_mib": 90.5078125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "numeric",
+          "rows": 100000,
+          "method": "arnio",
+          "ms": 0.4168,
+          "samples_ms": [
+            0.4749,
+            0.4454,
+            0.4108,
+            0.4168,
+            0.4299,
+            0.4128,
+            0.4104
+          ],
+          "peak_mib": 89.66015625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "numeric",
+          "rows": 100000,
+          "method": "alternative",
+          "ms": 0.6182,
+          "samples_ms": [
+            0.5399,
+            0.5101,
+            0.5785,
+            0.6929,
+            0.7611,
+            0.6182,
+            0.692
+          ],
+          "peak_mib": 90.16015625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "forecast",
+          "rows": 100000,
+          "method": "pandas",
+          "ms": 2.4368,
+          "samples_ms": [
+            2.7776,
+            2.4368,
+            2.4073,
+            2.4723,
+            2.4487,
+            2.4217,
+            2.3647
+          ],
+          "peak_mib": 90.609375,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "forecast",
+          "rows": 100000,
+          "method": "arnio",
+          "ms": 1.369,
+          "samples_ms": [
+            1.4485,
+            1.3543,
+            1.4676,
+            1.354,
+            1.3488,
+            1.369,
+            1.3713
+          ],
+          "peak_mib": 91.44921875,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "forecast-sparse",
+          "rows": 100000,
+          "method": "arnio",
+          "ms": 3.2244,
+          "samples_ms": [
+            3.8851,
+            3.5422,
+            3.2244,
+            2.9959,
+            2.944,
+            2.9465,
+            3.2639
+          ],
+          "peak_mib": 92.90625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "forecast-sparse",
+          "rows": 100000,
+          "method": "pandas",
+          "ms": 6.272,
+          "samples_ms": [
+            6.2092,
+            6.3839,
+            6.272,
+            6.2099,
+            7.0573,
+            6.3883,
+            5.9338
+          ],
+          "peak_mib": 93.13671875,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "forecast-expansion",
+          "rows": 100000,
+          "method": "pandas",
+          "ms": 4.1625,
+          "samples_ms": [
+            4.0846,
+            4.1625,
+            4.1424,
+            4.4869,
+            4.5633,
+            4.9121,
+            3.9922
+          ],
+          "peak_mib": 91.65234375,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "forecast-expansion",
+          "rows": 100000,
+          "method": "arnio",
+          "ms": 1.6722,
+          "samples_ms": [
+            1.6404,
+            2.0339,
+            1.6722,
+            1.6131,
+            1.7435,
+            1.5987,
+            2.2201
+          ],
+          "peak_mib": 92.20703125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "join",
+          "rows": 100000,
+          "method": "arnio",
+          "ms": 3.0821,
+          "samples_ms": [
+            2.6771,
+            3.7123,
+            3.0821,
+            3.2573,
+            4.5974,
+            2.7132,
+            2.8338
+          ],
+          "peak_mib": 93.91796875,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "join",
+          "rows": 100000,
+          "method": "alternative",
+          "ms": 2.939,
+          "samples_ms": [
+            2.8155,
+            3.6539,
+            2.939,
+            2.89,
+            3.6062,
+            2.95,
+            2.7631
+          ],
+          "peak_mib": 92.9765625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "join",
+          "rows": 100000,
+          "method": "pandas",
+          "ms": 5.7651,
+          "samples_ms": [
+            5.92,
+            5.8315,
+            5.5423,
+            5.9836,
+            5.7651,
+            5.3961,
+            5.4956
+          ],
+          "peak_mib": 93.828125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "dedup",
+          "rows": 100000,
+          "method": "arnio",
+          "ms": 5.5306,
+          "samples_ms": [
+            5.4118,
+            5.7044,
+            5.1262,
+            5.5306,
+            5.61,
+            5.4767,
+            5.8786
+          ],
+          "peak_mib": 94.01953125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "dedup",
+          "rows": 100000,
+          "method": "pandas",
+          "ms": 7.6417,
+          "samples_ms": [
+            7.601,
+            7.6112,
+            7.6417,
+            7.9873,
+            7.6786,
+            7.8541,
+            7.5305
+          ],
+          "peak_mib": 94.35546875,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "text-repeated",
+          "rows": 1000000,
+          "method": "arnio",
+          "ms": 58.2373,
+          "samples_ms": [
+            56.4298,
+            60.0019,
+            58.0402,
+            58.3442,
+            57.9628,
+            58.2373,
+            58.4077
+          ],
+          "peak_mib": 142.53515625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "text-repeated",
+          "rows": 1000000,
+          "method": "alternative",
+          "ms": 79.8472,
+          "samples_ms": [
+            83.6877,
+            79.6741,
+            81.9265,
+            79.8472,
+            81.0498,
+            78.6943,
+            77.4601
+          ],
+          "peak_mib": 127.05859375,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "text-repeated",
+          "rows": 1000000,
+          "method": "pandas",
+          "ms": 233.9315,
+          "samples_ms": [
+            232.5682,
+            234.6439,
+            233.9315,
+            227.4678,
+            226.5653,
+            237.9641,
+            234.6281
+          ],
+          "peak_mib": 246.578125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "text-unique",
+          "rows": 1000000,
+          "method": "alternative",
+          "ms": 327.2977,
+          "samples_ms": [
+            342.1688,
+            327.2977,
+            330.5185,
+            330.414,
+            313.4649,
+            324.3434,
+            312.0338
+          ],
+          "peak_mib": 370.3828125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "text-unique",
+          "rows": 1000000,
+          "method": "pandas",
+          "ms": 246.1137,
+          "samples_ms": [
+            234.3477,
+            237.9993,
+            238.3066,
+            255.265,
+            247.1268,
+            246.1137,
+            247.5298
+          ],
+          "peak_mib": 305.2890625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "text-unique",
+          "rows": 1000000,
+          "method": "arnio",
+          "ms": 181.9197,
+          "samples_ms": [
+            181.9197,
+            189.021,
+            183.887,
+            184.7621,
+            180.6107,
+            174.1061,
+            175.3866
+          ],
+          "peak_mib": 269.9375,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "object-repeated",
+          "rows": 1000000,
+          "method": "arnio",
+          "ms": 41.442,
+          "samples_ms": [
+            40.9982,
+            41.8178,
+            41.8312,
+            41.442,
+            42.2023,
+            40.8646,
+            40.5268
+          ],
+          "peak_mib": 126.91796875,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "object-repeated",
+          "rows": 1000000,
+          "method": "alternative",
+          "ms": 44.1599,
+          "samples_ms": [
+            42.8945,
+            43.6826,
+            47.8219,
+            44.1599,
+            43.7277,
+            49.0563,
+            47.7713
+          ],
+          "peak_mib": 126.984375,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "object-repeated",
+          "rows": 1000000,
+          "method": "pandas",
+          "ms": 239.3568,
+          "samples_ms": [
+            239.3568,
+            237.7833,
+            236.1024,
+            233.7045,
+            243.435,
+            245.1941,
+            251.0547
+          ],
+          "peak_mib": 248.78125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "arrow-repeated",
+          "rows": 1000000,
+          "method": "alternative",
+          "ms": 56.2889,
+          "samples_ms": [
+            57.6716,
+            58.7718,
+            57.1536,
+            56.2889,
+            54.8535,
+            53.2889,
+            51.4497
+          ],
+          "peak_mib": 161.12890625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "arrow-repeated",
+          "rows": 1000000,
+          "method": "pandas",
+          "ms": 67.1397,
+          "samples_ms": [
+            67.1397,
+            67.477,
+            67.9456,
+            65.9932,
+            65.8858,
+            67.5882,
+            66.6235
+          ],
+          "peak_mib": 172.91796875,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "arrow-repeated",
+          "rows": 1000000,
+          "method": "arnio",
+          "ms": 24.1232,
+          "samples_ms": [
+            25.0873,
+            24.0387,
+            24.8925,
+            24.0131,
+            24.1232,
+            24.6299,
+            23.9732
+          ],
+          "peak_mib": 173.3046875,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "arrow-unique",
+          "rows": 1000000,
+          "method": "arnio",
+          "ms": 21.8548,
+          "samples_ms": [
+            21.8614,
+            22.9079,
+            21.8548,
+            21.3377,
+            21.4018,
+            22.2151,
+            21.3004
+          ],
+          "peak_mib": 212.57421875,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "arrow-unique",
+          "rows": 1000000,
+          "method": "alternative",
+          "ms": 274.5714,
+          "samples_ms": [
+            261.2883,
+            262.0181,
+            274.8298,
+            283.9703,
+            274.5714,
+            272.1753,
+            275.2739
+          ],
+          "peak_mib": 311.984375,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "arrow-unique",
+          "rows": 1000000,
+          "method": "pandas",
+          "ms": 68.922,
+          "samples_ms": [
+            70.2544,
+            69.2482,
+            68.922,
+            71.6654,
+            66.9876,
+            67.8382,
+            66.7137
+          ],
+          "peak_mib": 212.62890625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "clean-dedup",
+          "rows": 1000000,
+          "method": "alternative",
+          "ms": 187.7659,
+          "samples_ms": [
+            192.6801,
+            194.2698,
+            187.7659,
+            187.1856,
+            190.1046,
+            187.649,
+            182.3596
+          ],
+          "peak_mib": 158.1796875,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "clean-dedup",
+          "rows": 1000000,
+          "method": "pandas",
+          "ms": 366.1298,
+          "samples_ms": [
+            383.5765,
+            366.1298,
+            358.4861,
+            364.4623,
+            362.8074,
+            401.4107,
+            442.177
+          ],
+          "peak_mib": 246.453125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "clean-dedup",
+          "rows": 1000000,
+          "method": "arnio",
+          "ms": 124.635,
+          "samples_ms": [
+            123.842,
+            128.0249,
+            123.611,
+            124.502,
+            128.1424,
+            124.635,
+            132.0994
+          ],
+          "peak_mib": 142.7890625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "numeric",
+          "rows": 1000000,
+          "method": "arnio",
+          "ms": 1.9834,
+          "samples_ms": [
+            1.988,
+            1.9463,
+            1.564,
+            1.9577,
+            1.9834,
+            2.0051,
+            2.1154
+          ],
+          "peak_mib": 117.43359375,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "numeric",
+          "rows": 1000000,
+          "method": "alternative",
+          "ms": 2.519,
+          "samples_ms": [
+            2.4927,
+            2.3512,
+            2.7743,
+            2.519,
+            2.6637,
+            2.0881,
+            2.6713
+          ],
+          "peak_mib": 117.32421875,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "numeric",
+          "rows": 1000000,
+          "method": "pandas",
+          "ms": 5.3869,
+          "samples_ms": [
+            5.3869,
+            5.759,
+            5.8194,
+            5.2559,
+            5.3334,
+            5.2772,
+            5.5913
+          ],
+          "peak_mib": 117.265625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "forecast",
+          "rows": 1000000,
+          "method": "pandas",
+          "ms": 11.8598,
+          "samples_ms": [
+            12.0677,
+            12.3515,
+            11.2038,
+            11.2577,
+            11.8598,
+            12.0696,
+            11.7551
+          ],
+          "peak_mib": 117.48828125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "forecast",
+          "rows": 1000000,
+          "method": "arnio",
+          "ms": 7.8415,
+          "samples_ms": [
+            8.0432,
+            7.8415,
+            7.7702,
+            7.9483,
+            7.7982,
+            8.1432,
+            7.7854
+          ],
+          "peak_mib": 119.05078125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "forecast-sparse",
+          "rows": 1000000,
+          "method": "arnio",
+          "ms": 43.7164,
+          "samples_ms": [
+            44.2526,
+            46.5107,
+            45.0424,
+            42.2921,
+            43.1045,
+            41.0535,
+            43.7164
+          ],
+          "peak_mib": 133.0234375,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "forecast-sparse",
+          "rows": 1000000,
+          "method": "pandas",
+          "ms": 116.038,
+          "samples_ms": [
+            118.9093,
+            115.3003,
+            131.3158,
+            109.9564,
+            116.038,
+            120.5891,
+            105.9737
+          ],
+          "peak_mib": 130.12109375,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "forecast-expansion",
+          "rows": 1000000,
+          "method": "pandas",
+          "ms": 23.9243,
+          "samples_ms": [
+            23.9243,
+            23.9394,
+            23.7083,
+            23.761,
+            26.1168,
+            23.494,
+            24.1634
+          ],
+          "peak_mib": 120.1484375,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "forecast-expansion",
+          "rows": 1000000,
+          "method": "arnio",
+          "ms": 13.3615,
+          "samples_ms": [
+            14.1832,
+            13.076,
+            12.0837,
+            13.5245,
+            13.6872,
+            12.7529,
+            13.3615
+          ],
+          "peak_mib": 126.75,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "join",
+          "rows": 1000000,
+          "method": "alternative",
+          "ms": 21.0695,
+          "samples_ms": [
+            21.5918,
+            23.6099,
+            21.7291,
+            19.9165,
+            21.0695,
+            20.1037,
+            20.7588
+          ],
+          "peak_mib": 129.69140625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "join",
+          "rows": 1000000,
+          "method": "pandas",
+          "ms": 41.4614,
+          "samples_ms": [
+            41.385,
+            41.0018,
+            42.3598,
+            41.4148,
+            41.4614,
+            43.1873,
+            47.3125
+          ],
+          "peak_mib": 129.9453125,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "join",
+          "rows": 1000000,
+          "method": "arnio",
+          "ms": 16.6233,
+          "samples_ms": [
+            17.5982,
+            16.6233,
+            16.7748,
+            16.4705,
+            15.6692,
+            17.044,
+            16.4157
+          ],
+          "peak_mib": 142.2265625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "dedup",
+          "rows": 1000000,
+          "method": "arnio",
+          "ms": 44.39,
+          "samples_ms": [
+            48.5561,
+            44.4141,
+            44.39,
+            38.2267,
+            46.3738,
+            44.1505,
+            42.2644
+          ],
+          "peak_mib": 151.47265625,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        },
+        {
+          "case": "dedup",
+          "rows": 1000000,
+          "method": "pandas",
+          "ms": 76.5934,
+          "samples_ms": [
+            80.6902,
+            76.5004,
+            76.5934,
+            72.9215,
+            84.6997,
+            81.6879,
+            72.1334
+          ],
+          "peak_mib": 143.984375,
+          "version": "2.3.0",
+          "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+        }
+      ]
+    }
+  ],
+  "taxi": {
+    "python": "3.13.15",
+    "platform": "Windows-11-10.0.26340-SP0",
+    "versions": {
+      "pandas": "3.1.2",
+      "numpy": "2.5.5",
+      "pyarrow": "26.0.0",
+      "arnio": "2.3.0"
+    },
+    "results": [
+      {
+        "case": "forecast",
+        "rows": 2964624,
+        "method": "pandas",
+        "ms": 27.148,
+        "samples_ms": [
+          26.3715,
+          27.1268,
+          28.7762,
+          27.6926,
+          27.148,
+          26.294,
+          27.9353
+        ],
+        "peak_mib": 288.16796875,
+        "version": "2.3.0",
+        "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+      },
+      {
+        "case": "forecast",
+        "rows": 2964624,
+        "method": "arnio",
+        "ms": 21.7081,
+        "samples_ms": [
+          22.0606,
+          21.7081,
+          21.6543,
+          25.6287,
+          20.3392,
+          20.658,
+          22.949
+        ],
+        "peak_mib": 288.3203125,
+        "version": "2.3.0",
+        "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+      },
+      {
+        "case": "join",
+        "rows": 2964624,
+        "method": "arnio",
+        "ms": 82.1906,
+        "samples_ms": [
+          75.2659,
+          79.9076,
+          88.2378,
+          85.8997,
+          80.417,
+          84.7497,
+          82.1906
+        ],
+        "peak_mib": 354.00390625,
+        "version": "2.3.0",
+        "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+      },
+      {
+        "case": "join",
+        "rows": 2964624,
+        "method": "alternative",
+        "ms": 90.932,
+        "samples_ms": [
+          88.4719,
+          92.0774,
+          93.0492,
+          94.9467,
+          90.932,
+          85.4723,
+          87.9117
+        ],
+        "peak_mib": 308.95703125,
+        "version": "2.3.0",
+        "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+      },
+      {
+        "case": "join",
+        "rows": 2964624,
+        "method": "pandas",
+        "ms": 147.1169,
+        "samples_ms": [
+          146.7033,
+          152.8155,
+          151.149,
+          146.4168,
+          156.1153,
+          147.1169,
+          135.8373
+        ],
+        "peak_mib": 308.8671875,
+        "version": "2.3.0",
+        "arnio_source_sha256": "e3878d611f679af9b16882bf95a41e8f26a42bc85908addd9258f122b6e17982"
+      }
+    ],
+    "input_hashes": {
+      "yellow_tripdata_2024-01.parquet": "c4d59da7bbc8abaeeeb1727947ee93d9891a71acb42854bd80db1571b2030510",
+      "taxi_zone_lookup.csv": "1a99e105092230f8620f301edcca7f80d3080642ff404d28ed957d3fa222c8ed"
+    }
+  }
+}

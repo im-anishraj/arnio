@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.0] — 2026-12-14
+
+### Performance
+
+- Forecast joins with dense integer counts, indexed lookups or shared key codes. Fully matched integer left joins can gather the right columns directly. Previews still detect stale inputs, verify row counts and protect exact totals.
+- Combine compatible trim and case steps, reuse repeated labels and use ASCII kernels for eligible Arrow columns after checking every string. Cleaning previews still report edits for each step separately.
+- Detect duplicate rows using exact codes for eligible integer and repeated string columns. Validate common numeric ranges with fewer scans while retaining detailed failures.
+
+### Benchmarks
+
+- Added a [reproducible comparison with pandas](https://github.com/im-anishraj/arnio/blob/v2.4.0/docs/performance.md) covering 12 workloads at two sizes and a protected join on 2,964,624 taxi trips. The report includes timings, peak memory, raw samples and the two comparisons that changed winners between runs.
+
 ## [2.3.0] — 2026-12-13
 
 ### Added

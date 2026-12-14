@@ -7,11 +7,13 @@ from dataclasses import dataclass, field
 from datetime import datetime, time
 from typing import TYPE_CHECKING, Any
 
+import numpy as np
 import pandas as pd
 from pandas.api.types import is_object_dtype, is_scalar
 
 from arnio._guard import Collision, KeyConflict, _duplicates
 from arnio._protection import Protection, ProtectionError, Violation, _Checks
+from arnio.adapt._pandas import _row_duplicates
 from arnio.clean._pipeline import Pipeline, _normalize_step, clean
 from arnio.clean._registry import _BUILTIN_STEPS
 from arnio.exceptions import PipelineError
@@ -131,16 +133,26 @@ def _snapshot(frame: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-def _check_frame(frame: pd.DataFrame) -> None:
+def _check_frame(frame: pd.DataFrame) -> bool:
+    """Validate scalar cells and identify tables of one native integer dtype."""
     if not isinstance(frame, pd.DataFrame):
         raise TypeError("Expected a pandas DataFrame")
     if not frame.columns.is_unique or not all(isinstance(c, str) for c in frame.columns):
         raise ValueError("Preview requires unique string column names")
-    for column, dtype in frame.dtypes.items():
+    dtypes = frame.dtypes
+    first = next(iter(dtypes), None)
+    if (
+        isinstance(first, np.dtype)
+        and first.kind in "iu"
+        and all(dtype == first for dtype in dtypes)
+    ):
+        return True
+    for column, dtype in dtypes.items():
         if not is_object_dtype(dtype) and not isinstance(dtype, pd.CategoricalDtype):
             continue
         if not all(is_scalar(value) for value in frame[column]):
             raise TypeError("Preview requires scalar cells. Expand nested data first.")
+    return False
 
 
 def _same_representation(a: Any, b: Any) -> bool:
@@ -166,7 +178,9 @@ def _same_index(left: pd.Index, right: pd.Index) -> bool:
     )
 
 
-def _unchanged(frame: pd.DataFrame, source: pd.DataFrame) -> bool:
+def _unchanged(
+    frame: pd.DataFrame, source: pd.DataFrame, *, integers: bool = False
+) -> bool:
     if not (
         isinstance(frame, pd.DataFrame)
         and _same_index(frame.index, source.index)
@@ -174,6 +188,8 @@ def _unchanged(frame: pd.DataFrame, source: pd.DataFrame) -> bool:
         and frame.equals(source)
     ):
         return False
+    if integers:
+        return True  # Frame equality already checked the dtype and each integer.
     # Pandas ignores the order of unordered categories in equality, even
     # though it affects category codes and the result of sorting.
     for col, dtype in source.dtypes.items():
@@ -202,7 +218,7 @@ def _duplicate_rows(frame: pd.DataFrame) -> pd.Series:
     if not len(frame.columns):
         empty: pd.Series = pd.Series(False, index=pd.RangeIndex(len(frame)), dtype=bool)
         return empty
-    return frame.duplicated().reset_index(drop=True)
+    return _row_duplicates(frame).reset_index(drop=True)
 
 
 def _filter_mask(

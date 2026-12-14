@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from arnio.adapt._detect import resolve_adapter
+from arnio.adapt._pandas import PandasAdapter
 from arnio.schema._schema import Schema
 from arnio.validate._result import Issue, ValidationResult
 from arnio.validate._rules import (
@@ -112,6 +113,11 @@ def validate(
         if exists_issue is not None:
             _add(exists_issue)
             continue  # Can't check further if column doesn't exist
+
+        if isinstance(adapter, PandasAdapter) and adapter.accepts_numeric(
+            col_name, field_def
+        ):
+            continue
 
         # 2. Dtype compatibility
         _add(check_dtype_compatibility(adapter, col_name, field_def))

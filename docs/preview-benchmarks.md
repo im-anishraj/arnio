@@ -1,5 +1,7 @@
 # Cleaning previews under load
 
+For the Phase 2 comparison of cleaning, validation and protected joins with pandas, see [performance measurements](performance.md).
+
 ## What was measured
 
 A preview traces changes and retains snapshots. A plain cleaning operation returns a transformed table. Compare cleaning with cleaning, and one preview implementation with the other.
