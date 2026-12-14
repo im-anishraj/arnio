@@ -205,6 +205,16 @@ The CLI reads local UTF-8 CSV files as text. Leading zeros and literal `NA` surv
 
 Exit codes are **0** for success, **1** for a failed check or requested change detection, and **2** for invalid input or usage. HTML output requires a new file path. Use `python -m arnio` if the launcher is outside your shell's search path.
 
+### Update notices (unreleased)
+
+After a successful text command in an interactive terminal, Arnio checks PyPI at most once every 24 hours. When a newer stable release supports your Python environment, a notice on stderr shows both versions and the upgrade command. You decide when to run it.
+
+To check immediately, run `arnio update-check` or use `print(ar.check_for_updates())` in Python. For scripts, `arnio update-check --json` returns `installed`, `latest` and `update_available`. If the check is inconclusive, the last two fields are `null` and the command exits with code 2.
+
+Set `ARNIO_DISABLE_UPDATE_CHECK=1` to disable automatic checks. They also stay off in CI, with `PIP_NO_INDEX`, when streams are redirected, and for help, version, JSON or HTML output. Explicit checks still work. Imports and Python data operations never trigger a check.
+
+The request fetches Arnio's public package listing from PyPI. It sends no filenames, data, installed version or usage statistics. An empty file in the user cache records the time of the last automatic attempt. Offline failures are silent during normal commands.
+
 ### Check a CSV in GitHub Actions
 
 Add this step after checkout and Python setup. Replace the sample paths with files from your repository.

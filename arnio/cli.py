@@ -89,6 +89,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         allow_abbrev=False,
     )
     info.add_argument("--json", action="store_true", help="print a JSON object")
+    updates = commands.add_parser(
+        "update-check",
+        help="check PyPI for a compatible Arnio release",
+        description="Check PyPI for a stable Arnio update without installing it.",
+        allow_abbrev=False,
+    )
+    updates.add_argument("--json", action="store_true", help="print a JSON object")
 
     for command, description in [
         ("check", "Fail on empty data, duplicate rows or schema violations."),
@@ -111,6 +118,18 @@ def main(argv: Sequence[str] | None = None) -> int:
             sub.add_argument("--fail-on-change", action="store_true", help="Return 1 for changes")
 
     args = parser.parse_args(argv)
+    if args.command == "update-check":
+        from dataclasses import asdict
+
+        from arnio._updates import check_for_updates
+
+        result = check_for_updates()
+        if args.json:
+            print(json.dumps(asdict(result)))
+        else:
+            print(result, file=sys.stderr if result.latest is None else sys.stdout)
+        return 2 if result.latest is None else 0
+
     if args.command == "steps":
         _show_steps(args.json)
     elif args.command == "info":
@@ -119,12 +138,20 @@ def main(argv: Sequence[str] | None = None) -> int:
         from arnio._files import run_file_command
 
         try:
-            return run_file_command(args)
+            status = run_file_command(args)
         except (OSError, csv.Error, ArnioError, ImportError, ValueError, TypeError, KeyError, AttributeError) as exc:
             print(f"arnio {args.command}: {exc}", file=sys.stderr)
             return 2
+        if status:
+            return status
     else:
         parser.print_help()
+        return 0
+
+    if argv is None and not args.json and getattr(args, "html", None) is None:
+        from arnio._updates import notify_if_outdated
+
+        notify_if_outdated()
     return 0
 
 
