@@ -14,6 +14,8 @@ import arnio.integrations  # noqa: F401
 from arnio._diff import ColumnDelta as ColumnDelta
 from arnio._diff import DatasetDiff as DatasetDiff
 from arnio._diff import diff as diff
+from arnio._doctor import DoctorReport as DoctorReport
+from arnio._doctor import doctor as doctor
 from arnio._guard import Collision as Collision
 from arnio._guard import KeyConflict as KeyConflict
 from arnio._guard import KeyPreview as KeyPreview
@@ -110,6 +112,7 @@ __all__ = [
     "DatasetDiff",
     "Date",
     "DateTime",
+    "DoctorReport",
     "Email",
     # Field types
     "Field",
@@ -149,6 +152,7 @@ __all__ = [
     "clean",
     "diff",
     "diff_schemas",
+    "doctor",
     "infer_schema",
     "inspect",
     "list_steps",

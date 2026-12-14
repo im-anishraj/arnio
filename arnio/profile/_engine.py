@@ -29,6 +29,11 @@ def profile(data: Any) -> ProfileReport:
     Returns:
         A ProfileReport with quality score, column profiles, and suggestions.
     """
+    return _profile(data, include_details=True)
+
+
+def _profile(data: Any, *, include_details: bool) -> ProfileReport:
+    """Inspection only needs aggregate counts and the same quality score."""
     adapter = resolve_adapter(data)
     names = adapter.column_names()
     if len(set(names)) != len(names):
@@ -41,7 +46,7 @@ def profile(data: Any) -> ProfileReport:
         null_rate = compute_null_rate(adapter, col)
         unique_count = adapter.unique_count(col)
         unique_ratio = compute_unique_ratio(adapter, col)
-        top_values = adapter.value_counts(col, top_n=10)
+        top_values = adapter.value_counts(col, top_n=10) if include_details else {}
         is_constant = compute_constant_column(adapter, col)
 
         warnings: list[str] = []
@@ -51,13 +56,14 @@ def profile(data: Any) -> ProfileReport:
         string_lengths = None
         empty_string_count = 0
 
-        if dtype in ("int64", "float64"):
+        if include_details and dtype in ("int64", "float64"):
             with contextlib.suppress(Exception):
                 numeric_stats = adapter.numeric_stats(col)
 
         if dtype in ("string", "object"):
-            with contextlib.suppress(Exception):
-                string_lengths = adapter.string_lengths(col)
+            if include_details:
+                with contextlib.suppress(Exception):
+                    string_lengths = adapter.string_lengths(col)
             empty_string_count = compute_empty_string_count(adapter, col)
 
         # Detect quality warnings
@@ -100,7 +106,7 @@ def profile(data: Any) -> ProfileReport:
     quality_score = _compute_quality_score(columns, row_count, duplicate_count)
 
     # Generate suggestions
-    suggestions = _suggest_from_profiles(columns, duplicate_count)
+    suggestions = _suggest_from_profiles(columns, duplicate_count) if include_details else []
 
     return ProfileReport(
         quality_score=quality_score,

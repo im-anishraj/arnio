@@ -62,6 +62,11 @@ class ArnioPandasAccessor:
         from arnio._inspect import inspect
         return inspect(self._df, key=key)
 
+    def doctor(self, *, key: str | None = None) -> Any:
+        """Diagnose data quality and estimate memory savings without editing data."""
+        from arnio._doctor import doctor
+        return doctor(self._df, key=key)
+
     def diff(self, after: pd.DataFrame, *, key: str) -> Any:
         """Compare this snapshot with a newer one by key."""
         from arnio._diff import diff

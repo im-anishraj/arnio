@@ -73,7 +73,20 @@ def _packed_duplicates(frame: pd.DataFrame) -> pd.Series | None:
     return duplicates
 
 
+def _dense_column(series: pd.Series) -> pd.Series:
+    """Retain labels when a pandas operation requires a dense representation."""
+    if isinstance(series.dtype, pd.SparseDtype):
+        dense: pd.Series = pd.Series(series.to_numpy(), index=series.index, name=series.name)
+        return dense
+    return series
+
+
 def _row_duplicates(frame: pd.DataFrame) -> pd.Series:
+    # pandas 1.5 sends a single sparse column to a dense-only duplicate check.
+    if len(frame.columns) == 1:
+        column = frame[frame.columns[0]]
+        if isinstance(column.dtype, pd.SparseDtype):
+            return _dense_column(column).duplicated()
     packed = _packed_duplicates(frame)
     return frame.duplicated() if packed is None else packed
 
@@ -240,7 +253,7 @@ class PandasAdapter:
     # -- Null analysis ------------------------------------------------------
 
     def null_count(self, column: str) -> int:
-        series = self._df[column]
+        series = _dense_column(self._df[column])
         if isinstance(series.dtype, np.dtype) and series.dtype.kind in "iub":
             return 0
         return int(np.count_nonzero(series.isna().to_numpy()))
@@ -248,7 +261,7 @@ class PandasAdapter:
     # -- Uniqueness ---------------------------------------------------------
 
     def unique_count(self, column: str) -> int:
-        return int(self._df[column].nunique(dropna=True))
+        return int(_dense_column(self._df[column]).nunique(dropna=True))
 
     def duplicate_count(self) -> int:
         return int(_row_duplicates(self._df).sum())

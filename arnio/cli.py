@@ -96,9 +96,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         allow_abbrev=False,
     )
     updates.add_argument("--json", action="store_true", help="print a JSON object")
+    demo = commands.add_parser(
+        "demo",
+        help="try Data Doctor and catch a wrong-customer join with sample orders",
+        description="Run an offline demonstration using three fictional orders.",
+        allow_abbrev=False,
+    )
+    demo.add_argument("--no-input", action="store_true", help="skip the interactive question")
+    demo.add_argument("--json", action="store_true", help="print the demo results as JSON")
 
     for command, description in [
         ("check", "Fail on empty data, duplicate rows or schema violations."),
+        ("doctor", "Diagnose CSV quality, estimate memory savings and suggest fixes."),
         ("inspect", "Rank CSV quality issues and show review suggestions."),
         ("diff", "Compare two CSV files by a unique key."),
     ]:
@@ -113,11 +122,19 @@ def main(argv: Sequence[str] | None = None) -> int:
         else:
             output.add_argument("--html", nargs="?", const="-", metavar="OUTPUT",
                                 help="Write a new HTML file or print HTML to stdout")
+        if command == "doctor":
+            sub.add_argument("--fail-on-error", action="store_true", help="Return 1 if the report contains errors")
         if command == "diff":
             sub.add_argument("after", type=Path, help="New CSV file")
             sub.add_argument("--fail-on-change", action="store_true", help="Return 1 for changes")
 
     args = parser.parse_args(argv)
+    if args.command == "demo":
+        from arnio._demo import run_demo
+
+        run_demo(as_json=args.json, no_input=args.no_input or argv is not None)
+        return 0
+
     if args.command == "update-check":
         from dataclasses import asdict
 
@@ -134,7 +151,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         _show_steps(args.json)
     elif args.command == "info":
         _show_info(args.json)
-    elif args.command in ("check", "inspect", "diff"):
+    elif args.command in ("check", "inspect", "doctor", "diff"):
         from arnio._files import run_file_command
 
         try:

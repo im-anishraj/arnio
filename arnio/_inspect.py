@@ -13,8 +13,9 @@ import pandas as pd
 from arnio._guard import preview_keys
 from arnio._protection import preserve_unique
 from arnio._reporting import _page, _table
+from arnio.adapt._pandas import _dense_column
 from arnio.clean._preview import _check_frame, preview
-from arnio.profile import profile
+from arnio.profile._engine import _profile
 
 if TYPE_CHECKING:
     from arnio.clean._preview import CleaningPreview
@@ -119,7 +120,7 @@ def inspect(frame: pd.DataFrame, *, key: str | None = None) -> Inspection:
     _check_frame(frame)
     if key is not None and key not in frame:
         raise KeyError(key)
-    report = profile(frame)
+    report = _profile(frame, include_details=False)
     findings: list[Finding] = []
     trim: list[str] = []
     steps: list[tuple[str, tuple[str, ...]]] = []
@@ -151,7 +152,8 @@ def inspect(frame: pd.DataFrame, *, key: str | None = None) -> Inspection:
             index=frame.index,
             dtype=bool,
         )
-        repeated = frame[key].duplicated(keep=False) & ~invalid
+        keys = _dense_column(frame[key])
+        repeated = keys.duplicated(keep=False) & ~invalid
         if invalid.any():
             findings.append(
                 Finding(
@@ -171,7 +173,9 @@ def inspect(frame: pd.DataFrame, *, key: str | None = None) -> Inspection:
                     key,
                     int(repeated.sum()),
                     "Compare the records sharing each identifier.",
-                    f"df[df.duplicated(subset=[{key!r}], keep=False)]",
+                    f"df[df[{key!r}].sparse.to_dense().duplicated(keep=False)]"
+                    if isinstance(frame[key].dtype, pd.SparseDtype)
+                    else f"df[df.duplicated(subset=[{key!r}], keep=False)]",
                 )
             )
     stats = []
