@@ -60,20 +60,16 @@ Share what you tried, the exact command or code, the error output, and your oper
 
 ## Good First Contributions
 
-Start with issues labeled:
-- `gssoc:good-first-issue`
-- `level:beginner`
+Look for issues with these labels.
+
+- `good-first-issue`
+- `difficulty:beginner`
 - `size:xs` or `size:s`
 - `status:ready`
 
 Good first tasks usually involve tests, docs, examples, small API validation, or focused Python wrappers.
 
-For GSSoC scoring, PR labels must use the official exact strings where
-applicable: `gssoc:approved`, `level:beginner`, `level:intermediate`,
-`level:advanced`, `level:critical`, `quality:clean`, `quality:exceptional`,
-and `type:*` labels such as `type:bug`, `type:feature`, `type:docs`,
-`type:testing`, `type:security`, `type:performance`, `type:design`, and
-`type:refactor`.
+See the [triage guide](.github/ISSUE_TRIAGE.md) for the current issue labels.
 
 ## Contribution Levels
 

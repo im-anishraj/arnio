@@ -8,7 +8,7 @@ Every issue should have:
 - One `type:*` label.
 - One or more `area:*` labels.
 - One `priority:*` label when impact is clear.
-- One `level:*` label for GSSoC-scored or contributor-ready work.
+- One `difficulty:*` label for contributor-ready work.
 - One `size:*` label for estimated PR scope.
 - One workflow label such as `status:needs-triage`, `status:ready`, `status:claimed`, or `status:blocked`.
 
@@ -31,8 +31,7 @@ Before merging, check:
 - Published examples work with the latest stable version.
 - CI passes on supported Python versions.
 - The PR title follows Conventional Commits.
-- GSSoC PR labels use the exact official strings where applicable:
-  `gssoc:approved`, `level:*`, `quality:*`, and `type:*`.
+- Labels match the [repository label list](.github/labels.yml).
 
 ## Release Notes
 
