@@ -10,12 +10,25 @@ if (searchInput && resultsBox) {
   resultsBox.id = "search-results";
 
   const searchIndex = [
+    { title: "Brand assets · Arnio logo, icon and banner", page: "about.html#brand", keywords: "download media png" },
     { title: "Try a cleaning plan · ar.preview", page: "docs.html#preview" },
     { title: "CleaningPreview.summary and apply", page: "api.html#preview" },
-    { title: "Install Arnio", page: "docs.html#install" },
+    { title: "Install Arnio · pip, uv and Poetry", page: "docs.html#install", keywords: "installation python" },
+    { title: "Create a virtual environment · venv", page: "docs.html#install", keywords: "windows powershell macos linux" },
+    { title: "AI setup · copy installation prompt", page: "agents.html#prompt", keywords: "install agent assistant" },
+    { title: "Agent resources · llms.txt", page: "agents.html#resources" },
+    { title: "Data Doctor · diagnose a CSV or DataFrame", page: "docs.html#doctor", keywords: "arnio doctor email missing html report" },
+    { title: "ar.doctor and DoctorReport", page: "api.html#doctor", keywords: "data doctor report" },
+    { title: "Run the demo · arnio demo --no-input", page: "docs.html#install" },
+    { title: "Update notices · check_for_updates", page: "api.html#updates", keywords: "disable update-check upgrade" },
+    { title: "Preview a merge", page: "docs.html#merge-preview", keywords: "pandas join" },
+    { title: "preview_merge, diff and inspect", page: "api.html#merge", keywords: "compare protection join" },
+    { title: "Merge playground", page: "index.html#merge-playground", keywords: "join interactive" },
+    { title: "Benchmarks · Arnio vs pandas", page: "benchmarks.html#pandas", keywords: "performance speed" },
+    { title: "Changelog · Arnio 2.5.0", page: "changelog.html#v250", keywords: "release notes" },
     { title: "CLI · Command line, arnio --version, arnio -v, arnio --help", page: "docs.html#cli" },
     { title: "arnio steps and arnio info · JSON output", page: "docs.html#cli" },
-    { title: "Quick start", page: "docs.html#quickstart" },
+    { title: "Quick start", page: "docs.html#quickstart", keywords: "quickstart" },
     { title: "Cleaning and profiling", page: "docs.html#clean" },
     { title: "Preview key collisions", page: "docs.html#keys" },
     { title: "Migrating from V1", page: "docs.html#migration" },
@@ -28,8 +41,6 @@ if (searchInput && resultsBox) {
     { title: "clean and Pipeline", page: "api.html#clean" },
     { title: "preview_keys and KeyPreview", page: "api.html#keys" },
     { title: "Exceptions", page: "api.html#exceptions" },
-    { title: "Installation", page: "docs.html#install" },
-    { title: "Quickstart", page: "docs.html#quickstart" },
     { title: "CSV and ArFrame migration", page: "docs.html#migration" },
     { title: "Int, String, DateTime, Email, URL and Regex", page: "api.html#schema" },
     { title: "Validation errors", page: "api.html#validate" },
@@ -82,9 +93,12 @@ if (searchInput && resultsBox) {
 
   function search() {
     const query = searchInput.value.trim().toLowerCase();
-    render(query ? searchIndex.filter((item) =>
-      item.title.toLowerCase().includes(query)
-    ) : []);
+    const words = query.split(/\s+/);
+    const matches = searchIndex.filter(item => {
+      const terms = (item.title + " " + (item.keywords || "")).toLowerCase();
+      return words.every(word => terms.includes(word));
+    });
+    render(query ? matches : []);
   }
 
   searchInput.addEventListener("input", search);
@@ -113,7 +127,10 @@ if (searchInput && resultsBox) {
     if (!results.length) return;
     if (e.key === "Enter") {
       e.preventDefault();
-      results[Math.max(0, selectedIndex)].click();
+      const destination = results[Math.max(0, selectedIndex)].href;
+      closeResults();
+      searchInput.blur();
+      window.location.assign(destination);
       return;
     }
     if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;

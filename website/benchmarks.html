@@ -5,37 +5,47 @@
   <link rel="preload" href="fonts/geist.ttf" as="font" type="font/ttf" crossorigin>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Benchmarks — Arnio</title>
-  <meta name="description" content="Compare cleaning and preview costs on repeatable synthetic customer data.">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta name="description" content="Compare join previews, cleaning and validation on 100,000 and one million rows.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
   <link rel="stylesheet" href="css/variables.css?v=20261213-3">
-  <link rel="stylesheet" href="css/base.css?v=20261213-3">
+  <link rel="stylesheet" href="css/base.css?v=c090bfd0">
   <link rel="stylesheet" href="css/layout.css?v=20261213-3">
-  <link rel="stylesheet" href="css/components.css?v=20261213-3">
-  <link rel="stylesheet" href="css/pages.css?v=20261213-3">
+  <link rel="stylesheet" href="css/components.css?v=ce87f447">
+  <link rel="stylesheet" href="css/pages.css?v=487d82db">
   <script src="js/theme.js?v=3"></script>
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://arniolib.vercel.app/benchmarks.html">
   <link rel="canonical" href="https://arniolib.vercel.app/benchmarks.html">
   <meta property="og:title" content="Benchmarks — Arnio">
-  <meta property="og:description" content="Compare cleaning and preview costs on repeatable synthetic customer data.">
-  <meta property="og:image" content="https://arniolib.vercel.app/arnio-social-card.svg">
+  <meta property="og:description" content="Compare join previews, cleaning and validation on 100,000 and one million rows.">
+  <meta property="og:image" content="https://arniolib.vercel.app/assets/arnio_banner.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1776">
+  <meta property="og:image:height" content="592">
+  <meta property="og:image:alt" content="Arnio — Data trust for Python">
+  <meta name="twitter:image:alt" content="Arnio — Data trust for Python">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Benchmarks — Arnio">
-  <meta name="twitter:description" content="Compare cleaning and preview costs on repeatable synthetic customer data.">
-  <meta name="twitter:image" content="https://arniolib.vercel.app/arnio-social-card.svg">
+  <meta name="twitter:description" content="Compare join previews, cleaning and validation on 100,000 and one million rows.">
+  <meta name="twitter:image" content="https://arniolib.vercel.app/assets/arnio_banner.png">
+  <link rel="stylesheet" href="css/site.css?v=b713c287">
+  <script defer src="js/site.js?v=bf95070f"></script>
 </head>
 <body class="benchmarks interior">
   <a href="#main-content" class="skip-link">Skip to content</a>
   <nav class="top-nav" aria-label="Main navigation">
     <div class="nav-inner">
-      <a href="index.html" class="nav-brand" aria-label="Arnio home"><img src="arnio-icon.svg" width="35" height="37" alt="">Arnio</a>
+      <a href="index.html" class="nav-brand" aria-label="Arnio home"><img src="assets/Icon.png" width="478" height="324" alt="">Arnio</a>
       <div class="nav-links">
         <a href="docs.html">Docs</a>
-        <a href="api.html">API</a>
-        <a href="benchmarks.html">Benchmarks</a>
+        <a href="api.html">API Reference</a>
+        <a href="index.html#merge-playground">Playground</a>
+        <a href="agents.html">AI setup</a>
         <details class="resources">
           <summary>Resources <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
           <div class="resource-list">
+            <a href="benchmarks.html">Benchmarks</a>
+            <a href="docs.html#doctor">Data Doctor</a>
             <a href="community.html">Community</a>
             <a href="contributing.html">Contributing</a>
             <a href="architecture.html">Architecture</a>
@@ -65,8 +75,8 @@
   </nav>
   <dialog id="mobile-navigation" aria-label="Site navigation">
     <div class="menu-top">
-      <a class="nav-brand" href="index.html"><img src="arnio-icon.svg" width="35" height="37" alt="">Arnio</a>
-      
+      <a class="nav-brand" href="index.html"><img src="assets/Icon.png" width="478" height="324" alt="">Arnio</a>
+
       <button class="menu-close icon-button" type="button" aria-label="Close menu" autofocus>
         <svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2"><path d="M5 5 19 19M5 19 19 5"/></svg>
       </button>
@@ -75,6 +85,8 @@
       <a href="index.html">Home</a>
       <a href="docs.html">Documentation</a>
       <a href="api.html">API reference</a>
+      <a href="index.html#merge-playground">Playground</a>
+      <a href="agents.html">AI setup</a>
       <a href="benchmarks.html">Benchmarks</a>
       <a href="architecture.html">Architecture</a>
       <a href="roadmap.html">Roadmap</a>
@@ -86,26 +98,53 @@
     <div class="menu-foot"><a href="https://github.com/im-anishraj/arnio">GitHub ↗</a><a href="https://pypi.org/project/arnio/">PyPI ↗</a><a href="https://discord.gg/xsEw7r78M">Discord ↗</a></div>
   </dialog>
 
-  <header class="page-hero">
-    <div class="container">
-      <h1>Benchmarks</h1>
-      <p>Compare cleaning and preview costs on repeatable synthetic customer data.</p>
-    </div>
-  </header>
-  <main id="main-content" class="main-content">
+  <main id="main-content" class="main-content manual">
     <div class="container docs-layout">
       <aside class="docs-sidebar">
-        <div class="sidebar-nav-group">
+        <button class="contents-toggle" aria-controls="contents" aria-expanded="false" type="button" hidden>On this page <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="sidebar-nav-group" id="contents">
           <div class="sidebar-nav-title">On this page</div>
-          <a href="#preview" class="sidebar-nav-link">Cleaning preview</a>
-          <a href="#run" class="sidebar-nav-link">Reproduce the benchmark</a>
+          <a href="#pandas" class="sidebar-nav-link">Arnio vs pandas</a>
+        <a href="#method" class="sidebar-nav-link">How we measured</a>
+        <a href="#preview" class="sidebar-nav-link">Cleaning preview</a>
+          <a href="#run" class="sidebar-nav-link">Run the key benchmark</a>
           <a href="#results" class="sidebar-nav-link">Reference run</a>
         </div>
       </aside>
       <article class="docs-content">
+        <header class="guide-header">
+          <span class="kicker">PERFORMANCE &nbsp; / &nbsp; v2.4.0</span>
+          <h1>Benchmarks</h1>
+          <p>Compare join previews, cleaning and validation on 100,000 and one million rows.</p>
+        </header>
+        <h2 id="pandas">Arnio vs pandas</h2>
+        <p>Arnio 2.4 had a lower pooled median time than the fastest pandas implementation tested in all 12 synthetic workloads at both sizes. Two results were near ties. Your data types, hardware and task can change the outcome.</p>
+        <div class="table-wrap" role="region" tabindex="0" aria-label="Benchmark timings and speedups">
+          <table class="timings">
+            <caption>Median times at 1M rows in milliseconds. Speedup is pandas time divided by Arnio time.</caption>
+            <thead><tr><th scope="col">Workload</th><th scope="col">Arnio<br>1M (ms)</th><th scope="col">pandas<br>1M (ms)</th><th scope="col">Speedup<br>1M</th><th scope="col">Speedup<br>100K</th></tr></thead>
+            <tbody><tr><th scope="row">Preview a join with dense IDs</th><td>7.922</td><td>11.666</td><td><strong>1.47×</strong></td><td>1.77×</td></tr>
+            <tr><th scope="row">Preview a join with sparse IDs</th><td>44.292</td><td>118.267</td><td><strong>2.67×</strong></td><td>2.06×</td></tr>
+            <tr><th scope="row">Detect a 4× join expansion</th><td>13.477</td><td>24.051</td><td><strong>1.78×</strong></td><td>2.36×</td></tr>
+            <tr><th scope="row">Preview and apply a protected left join</th><td>16.443</td><td>21.341</td><td><strong>1.30×</strong></td><td>1.02×</td></tr>
+            <tr><th scope="row">Clean repeated Python strings</th><td>56.492</td><td>82.713</td><td><strong>1.46×</strong></td><td>1.25×</td></tr>
+            <tr><th scope="row">Clean unique Python strings</th><td>182.462</td><td>242.974</td><td><strong>1.33×</strong></td><td>1.37×</td></tr>
+            <tr><th scope="row">Clean repeated object strings</th><td>41.874</td><td>46.582</td><td><strong>1.11×</strong></td><td>1.13×</td></tr>
+            <tr><th scope="row">Clean repeated Arrow strings</th><td>23.769</td><td>52.833</td><td><strong>2.22×</strong></td><td>2.03×</td></tr>
+            <tr><th scope="row">Clean unique Arrow strings</th><td>23.096</td><td>69.085</td><td><strong>2.99×</strong></td><td>2.36×</td></tr>
+            <tr><th scope="row">Clean and deduplicate</th><td>124.464</td><td>187.707</td><td><strong>1.51×</strong></td><td>1.36×</td></tr>
+            <tr><th scope="row">Deduplicate integer rows</th><td>45.183</td><td>78.757</td><td><strong>1.74×</strong></td><td>1.51×</td></tr>
+            <tr><th scope="row">Validate numeric ranges</th><td>1.986</td><td>2.057</td><td><strong>1.04×</strong></td><td>1.49×</td></tr></tbody>
+          </table>
+        </div>
+        <h2 id="method">How we measured</h2>
+        <p>Two processes ran each implementation seven times. The table uses the median of the 14 timings. Numeric validation at 1M rows and the protected join at 100K changed winners between rounds. Arnio led in both rounds for the other 22 combinations.</p>
+        <p>The Windows 11 machine used a Core i5-12450H, 16 GB of RAM, Python 3.13.15 and pandas 3.1.2. These measurements cover the code shipped in 2.4.0.</p>
+        <p><a href="https://github.com/im-anishraj/arnio/blob/v2.4.0/docs/performance.md">Method and memory use</a> · <a href="https://github.com/im-anishraj/arnio/blob/v2.4.0/docs/performance-rerun.json">Raw timings</a> · <a href="https://github.com/im-anishraj/arnio/blob/v2.4.0/tools/benchmark_phase2.py">Benchmark script</a></p>
+
         <h2 id="preview">Cleaning preview on one million rows</h2>
         <p>The tested preview build identified 10,000 new ID collisions and 20,000 proposed row removals. Its median preview time fell from 4.20 to 1.45 seconds in the same run. The example covers two columns with ASCII identifiers. Results depend on data types and how many rows change.</p>
-        <table>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Cleaning preview timings"><table>
           <thead><tr><th>Operation</th><th>Time (ms)</th><th>Peak RSS (MiB)</th></tr></thead>
           <tbody>
             <tr><td>pandas</td><td>309.5</td><td>325.0</td></tr>
@@ -114,12 +153,12 @@
             <tr><td>Updated preview</td><td>1445.6</td><td>395.1</td></tr>
             <tr><td>Original preview</td><td>4198.5</td><td>461.8</td></tr>
           </tbody>
-        </table>
+        </table></div>
         <p>The first three entries trim, lowercase and deduplicate. Their output rows were checked against the same reference. The last two simulate those operations, retain snapshots and trace conflicts. A protected key collision blocks applying the plan.</p>
         <p>These are medians of three fresh processes per case on one Linux runner with Python 3.13.18, pandas 3.1.2 and Polars 1.35.2. Elapsed time excludes input setup. Peak resident memory includes setup and imports. See <a href="https://github.com/im-anishraj/arnio/actions/runs/49098000897/job/151029358657">the measurements</a> and <a href="https://github.com/im-anishraj/arnio/blob/5080a330fb4984c117bb5c3f6a17a56e43bb0475/tools/benchmark_preview.py">the exact workload</a>. <a href="docs.html#preview">Try a four-row example</a>.</p>
 
         <p>On a <a href="https://github.com/im-anishraj/arnio/actions/runs/49098238473/job/151030119306">second runner</a> the median fell from 6.76 to 2.55 seconds. Both runs used the same preview code. See <a href="https://github.com/im-anishraj/arnio/blob/main/docs/preview-benchmarks.md">the raw trials and limitations</a>.</p>
-        <h2 id="run">Reproduce the benchmark</h2>
+        <h2 id="run">Run the key benchmark</h2>
         <p>Install the source checkout as described in the <a href="contributing.html">contributor guide</a>. Run this command from the repository root.</p>
         <div class="code-block">
             <div class="code-block-header">Shell</div>
@@ -135,8 +174,8 @@
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
-        <div class="footer-brand"><a class="nav-brand" href="index.html"><img src="arnio-icon.svg" width="35" height="37" alt="">Arnio</a><p>Data quality checks for pandas, from import to analysis.</p></div>
-        <div><h4 class="footer-heading">Project</h4><ul class="footer-links"><li><a href="docs.html">Docs</a></li><li><a href="api.html">API</a></li><li><a href="https://pypi.org/project/arnio/">PyPI</a></li><li><a href="about.html">About</a></li><li><a href="changelog.html">Changelog</a></li></ul></div>
+        <div class="footer-brand"><a class="nav-brand" href="index.html"><img src="assets/Icon.png" width="478" height="324" alt="">Arnio</a><p>Data trust for Python. Built for pandas.</p></div>
+        <div><h4 class="footer-heading">Project</h4><ul class="footer-links"><li><a href="docs.html">Docs</a></li><li><a href="agents.html">AI setup</a></li><li><a href="api.html">API</a></li><li><a href="https://pypi.org/project/arnio/">PyPI</a></li><li><a href="about.html">About</a></li><li><a href="about.html#brand">Brand assets</a></li><li><a href="changelog.html">Changelog</a></li></ul></div>
         <div><h4 class="footer-heading">Engineering</h4><ul class="footer-links"><li><a href="architecture.html">Architecture</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="roadmap.html">Roadmap</a></li></ul></div>
         <div><h4 class="footer-heading">Community</h4><ul class="footer-links"><li><a href="contributing.html">Contributing</a></li><li><a href="community.html">Community</a></li>
          <li><a href="https://discord.gg/xsEw7r78M">Discord</a></li>
@@ -158,8 +197,7 @@
     </div>
   </footer>
   <script src="js/main.js" defer></script>
-  <script src="js/code.js" defer></script>
-  <script src="js/search.js" defer></script>
-  <script src="js/page-transition.js"></script>
+  <script src="js/code.js?v=c1308cc2" defer></script>
+  <script src="js/search.js?v=81107474" defer></script>
 </body>
 </html>

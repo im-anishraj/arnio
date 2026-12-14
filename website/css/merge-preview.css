@@ -1,7 +1,5 @@
 #merge-playground {
-  border-top: 1px solid var(--color-border);
-  padding-block: clamp(44px, 7vw, 90px);
-  scroll-margin-top: var(--bar);
+  padding-top: clamp(44px, 6vw, 84px);
 }
 .merge-grid {
   display: grid;
@@ -19,14 +17,53 @@
 .merge-grid p { color: var(--muted); line-height: 1.6; }
 .merge-grid fieldset { min-inline-size: 0; border: 0; margin: 24px 0 0; padding: 0; }
 .merge-grid legend { font-weight: 600; margin-bottom: 6px; }
-.merge-grid label { display: flex; gap: 10px; align-items: center; min-height: 44px; cursor: pointer; }
-.merge-grid input { accent-color: var(--color-accent); width: 18px; height: 18px; flex-shrink: 0; }
+.merge-grid label {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding-block: 8px;
+  border-bottom: 1px solid var(--color-border);
+  cursor: pointer;
+}
+.merge-grid label:hover { color: var(--color-accent); }
+.merge-grid input {
+  appearance: none;
+  flex: none;
+  order: 1;
+  width: 38px;
+  height: 22px;
+  margin: 0;
+  background: var(--muted);
+  border-radius: 20px;
+  cursor: pointer;
+}
+.merge-grid input::before {
+  content: "";
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 3px;
+  background: var(--paper);
+  border-radius: 50%;
+}
+.merge-grid input:checked { background: var(--action); }
+.merge-grid input:checked::before { transform: translateX(16px); }
+@media (prefers-reduced-motion: no-preference) {
+  .merge-grid input::before { transition: transform .17s ease; }
+}
+@media (forced-colors: active) {
+  .merge-grid input { appearance: auto; }
+  .merge-grid input::before { display: none; }
+}
 .merge-output {
   min-width: 0;
   padding: clamp(12px, 2.4vw, 28px);
   border: 1px solid var(--color-border);
   border-radius: 16px;
   background: var(--panel);
+  box-shadow: var(--shadow);
   font-variant-numeric: tabular-nums;
 }
 .merge-heading, .merge-totals {
@@ -36,8 +73,9 @@
   align-items: center;
   gap: 8px;
 }
-#merge-verdict { font: 600 .82rem var(--font-mono); color: var(--color-warning); letter-spacing: .04em; }
+#merge-verdict { padding: 6px 11px; border-radius: 7px; font: 600 .8rem var(--font-mono); color: var(--color-warning); letter-spacing: .04em; }
 #merge-playground[data-state="BLOCKED"] #merge-verdict, .merge-output .affected { color: var(--color-danger); }
+#merge-verdict, .merge-output .affected { background: color-mix(in srgb, currentColor 7%, transparent); }
 .merge-output table { width: 100%; margin: 20px 0; border-collapse: collapse; }
 .merge-output th, .merge-output td {
   padding: 11px 4px;

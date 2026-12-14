@@ -5,39 +5,66 @@
   <link rel="preload" href="fonts/geist.ttf" as="font" type="font/ttf" crossorigin>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Arnio — Data quality checks for pandas</title>
-  <meta name="description" content="Validate, profile and clean pandas data with Arnio. Preview changes to identifiers before applying them.">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta name="description" content="Trust every DataFrame. Check pandas data with Data Doctor, validate schemas, and preview joins before changing a row.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
   <link rel="stylesheet" href="css/variables.css?v=20261213-3">
-  <link rel="stylesheet" href="css/base.css?v=20261213-3">
+  <link rel="stylesheet" href="css/transition.css?v=8c6ee06a">
+  <link rel="stylesheet" href="css/base.css?v=c090bfd0">
   <link rel="stylesheet" href="css/layout.css?v=20261213-3">
-  <link rel="stylesheet" href="css/components.css?v=20261213-3">
-  <link rel="stylesheet" href="css/pages.css?v=20261213-3">
-  <link rel="stylesheet" href="vendor/react-bits/Antigravity.css">
-  <link rel="stylesheet" href="css/merge-preview.css">
+  <link rel="stylesheet" href="css/components.css?v=ce87f447">
+  <link rel="stylesheet" href="css/pages.css?v=487d82db">
+  <link rel="stylesheet" href="css/merge-preview.css?v=7ec3a6e6">
   <script src="js/theme.js?v=3"></script>
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://arniolib.vercel.app/">
   <link rel="canonical" href="https://arniolib.vercel.app/">
   <meta property="og:title" content="Arnio — Data quality checks for pandas">
-  <meta property="og:description" content="Validate, profile and clean pandas data with Arnio. Preview changes to identifiers before applying them.">
-  <meta property="og:image" content="https://arniolib.vercel.app/arnio-social-card.svg">
+  <meta property="og:description" content="Trust every DataFrame. Check pandas data with Data Doctor, validate schemas, and preview joins before changing a row.">
+  <meta property="og:image" content="https://arniolib.vercel.app/assets/arnio_banner.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1776">
+  <meta property="og:image:height" content="592">
+  <meta property="og:image:alt" content="Arnio — Data trust for Python">
+  <meta name="twitter:image:alt" content="Arnio — Data trust for Python">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Arnio — Data quality checks for pandas">
-  <meta name="twitter:description" content="Validate, profile and clean pandas data with Arnio. Preview changes to identifiers before applying them.">
-  <meta name="twitter:image" content="https://arniolib.vercel.app/arnio-social-card.svg">
+  <meta name="twitter:description" content="Trust every DataFrame. Check pandas data with Data Doctor, validate schemas, and preview joins before changing a row.">
+  <meta name="twitter:image" content="https://arniolib.vercel.app/assets/arnio_banner.png">
+  <link rel="stylesheet" href="css/site.css?v=b713c287">
+  <script defer src="js/site.js?v=bf95070f"></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "Arnio",
+  "url": "https://arniolib.vercel.app/",
+  "description": "Data quality checks, cleaning previews and merge diagnostics for pandas DataFrames.",
+  "programmingLanguage": "Python",
+  "logo": "https://arniolib.vercel.app/assets/Icon.png",
+  "codeRepository": "https://github.com/im-anishraj/arnio",
+  "license": "https://github.com/im-anishraj/arnio/blob/main/LICENSE",
+  "version": "2.5.0",
+  "softwareRequirements": "Python 3.10+"
+}
+  </script>
+  <link rel="alternate" type="text/plain" title="Arnio for AI agents" href="llms.txt">
 </head>
 <body class="home">
+  <script src="js/page-transition.js?v=c02fb737"></script>
   <a href="#main-content" class="skip-link">Skip to content</a>
   <nav class="top-nav" aria-label="Main navigation">
     <div class="nav-inner">
-      <a href="index.html" class="nav-brand" aria-label="Arnio home"><img src="arnio-icon.svg" width="35" height="37" alt="">Arnio</a>
+      <a href="index.html" class="nav-brand" aria-label="Arnio home"><img src="assets/Icon.png" width="478" height="324" alt="">Arnio</a>
       <div class="nav-links">
         <a href="docs.html">Docs</a>
-        <a href="api.html">API</a>
-        <a href="benchmarks.html">Benchmarks</a>
+        <a href="api.html">API Reference</a>
+        <a href="index.html#merge-playground">Playground</a>
+        <a href="agents.html">AI setup</a>
         <details class="resources">
           <summary>Resources <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
           <div class="resource-list">
+            <a href="benchmarks.html">Benchmarks</a>
+            <a href="docs.html#doctor">Data Doctor</a>
             <a href="community.html">Community</a>
             <a href="contributing.html">Contributing</a>
             <a href="architecture.html">Architecture</a>
@@ -67,8 +94,8 @@
   </nav>
   <dialog id="mobile-navigation" aria-label="Site navigation">
     <div class="menu-top">
-      <a class="nav-brand" href="index.html"><img src="arnio-icon.svg" width="35" height="37" alt="">Arnio</a>
-      
+      <a class="nav-brand" href="index.html"><img src="assets/Icon.png" width="478" height="324" alt="">Arnio</a>
+
       <button class="menu-close icon-button" type="button" aria-label="Close menu" autofocus>
         <svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2"><path d="M5 5 19 19M5 19 19 5"/></svg>
       </button>
@@ -77,6 +104,8 @@
       <a href="index.html">Home</a>
       <a href="docs.html">Documentation</a>
       <a href="api.html">API reference</a>
+      <a href="index.html#merge-playground">Playground</a>
+      <a href="agents.html">AI setup</a>
       <a href="benchmarks.html">Benchmarks</a>
       <a href="architecture.html">Architecture</a>
       <a href="roadmap.html">Roadmap</a>
@@ -90,89 +119,91 @@
 
   <main id="main-content">
     <section class="hero">
-      <div class="container hero-grid">
+      <div class="data-wave" aria-hidden="true"><canvas></canvas></div>
+      <div class="container hero-inner">
         <div class="hero-copy">
-          <a class="release" href="#merge-playground"><strong>v2.3.0</strong> Try a merge preview <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
-          <h1>Data quality<br>for <em>pandas.</em></h1>
-          <p>Preview joins, catch conflicting IDs and protect totals before you change your data.</p>
+          <a class="release" href="changelog.html#v250"><strong>v2.5.0</strong> Meet Data Doctor <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+          <h1>Trust every <em>DataFrame<span>.</span></em></h1>
+          <p>Check pandas data for missing values, duplicate IDs and broken joins before they reach production.</p>
           <div class="hero-actions">
-            <a href="docs.html#install" class="btn btn-primary">Get started <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
-            <a href="docs.html" class="btn btn-secondary"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v14M3 4q5-1.5 9 2 4-3.5 9-2v15q-5-2-9 1-4-3-9-1Z"/></svg> Browse docs</a>
+            <a href="docs.html#install" class="btn btn-primary">Get started <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+            <a href="docs.html" class="btn btn-secondary"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v14M3 4q5-1.5 9 2 4-3.5 9-2v15q-5-2-9 1-4-3-9-1Z"/></svg> Read the docs</a>
           </div>
-          <button type="button" class="hero-install" data-cmd="python -m pip install arnio" aria-label="Copy install command">
-            <span class="prompt" aria-hidden="true">$</span><span>python -m pip install arnio</span>
-            <span class="copy-hint" aria-live="polite"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></svg></span>
-          </button>
-        </div>
-        <div class="visual">
-          <div id="antigravity" aria-hidden="true"></div>
-          <button type="button" class="motion-control" aria-label="Pause animation" title="Pause animation" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 5v14M15.5 5v14" stroke-width="3"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v16l13-8Z"/></svg></button>
+          <div class="install-row">
+            <button type="button" class="hero-install" data-cmd="pip install arnio" aria-label="Copy pip install arnio"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 6 6-6 6m9 0h7"/></svg>pip install arnio<span class="copy-hint" aria-live="polite"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10q0-2 2-2h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2ZM15 5V4q0-1-1-1H5Q3 3 3 5v9q0 1 1 1h1"/></svg></span></button>
+            <button class="copy-prompt" type="button" data-copy-prompt><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3c1 6 2 7 8 8-6 1-7 2-8 9-1-7-2-8-8-9 6-1 7-2 8-8ZM19 2v5m-2.5-2.5h5M19 16v5m-2.5-2.5h5"/></svg><span aria-live="polite">Copy AI prompt</span></button>
+          </div>
+          <template id="install-prompt">Install Arnio in this project using its existing package manager and Python environment. Check that Python is at least 3.10. Add arnio&gt;=2.5,&lt;3 to the appropriate dependency file and update the lockfile if present. Keep unrelated dependencies and project files unchanged. If the project cannot support Arnio, explain the conflict before changing anything.
+
+Verify with python -m arnio --version and python -m arnio demo --no-input in that environment. Then run arnio.doctor on a small synthetic pandas DataFrame and show a minimal integration example for this project. Do not upload project data or modify source datasets. Run the relevant tests and summarize the changes, installed version and any remaining issues.
+
+See https://arniolib.vercel.app/docs.html for the documentation.</template>
         </div>
       </div>
     </section>
 
-    <section class="examples" aria-label="Arnio examples">
-      <div class="container">
-        <div class="feature-tabs" aria-label="Choose an example" hidden>
-        <button type="button" id="tab-validate" data-panel="validate">
-          <span class="feature-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3.8 5.3v6.2c0 5.5 4.7 8.9 8.2 10.5 3.5-1.6 8.2-5 8.2-10.5V5.3Z"/><path d="m8.4 11.6 2.5 2.5 4.9-5.2"/></svg></span>
-          <span class="feature-text"><strong>Validate</strong><span>Check values against a schema.</span></span>
-        </button>
-        <button type="button" id="tab-clean" data-panel="clean">
-          <span class="feature-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 4 2.2 6.5 6.3 2.2-6.3 2.1L9.5 21l-2.1-6.2L1 12.7l6.4-2.2L9.5 4ZM19 2v6m-3-3h6m-2 12v4m-2-2h4"/></svg></span>
-          <span class="feature-text"><strong>Clean</strong><span>Transform columns in order.</span></span>
-        </button>
-        <button type="button" id="tab-preview" data-panel="preview">
-          <span class="feature-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></span>
-          <span class="feature-text"><strong>Preview IDs</strong><span>Find collisions before editing.</span></span>
-        </button>
-        </div>
-        <article class="example" id="validate">
-          <div class="explanation">
-            <span class="example-name">ar.validate()</span>
-            <h2>Catch a bad order</h2>
-            <p>A negative quantity is still an integer. Set a minimum of one and see which order fails before it affects sales totals.</p>
-            <a class="text-link" href="docs.html#quickstart">Try the quick start <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
-          </div>
-          <div class="code-block">
-            <div class="code-block-header">Python</div>
-            <pre><code class="language-python" data-example="published-validate">import arnio as ar
-import pandas as pd
+    <section class="lab container" aria-label="Arnio examples">
+      <div class="lab-bar">
+        <div class="feature-tabs" aria-label="Choose an example" hidden><button type="button" id="tab-validate" data-panel="validate"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3 8 8 11 5-3 8-6 8-11V5ZM8.4 11.6l2.5 2.5 4.9-5.2"/></svg>Validate</button><button type="button" id="tab-clean" data-panel="clean"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3c1 6 2 7 8 8-6 1-7 2-8 9-1-7-2-8-8-9 6-1 7-2 8-8ZM19 2v5m-2.5-2.5h5M19 16v5m-2.5-2.5h5"/></svg>Clean</button><button type="button" id="tab-doctor" data-panel="doctor"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>Data Doctor</button><button type="button" id="tab-preview" data-panel="preview"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5v14m12-14v3c0 7-12 1-12 8M4 4a2 2 0 1 0 4 0 2 2 0 1 0-4 0M16 4a2 2 0 1 0 4 0 2 2 0 1 0-4 0M4 20a2 2 0 1 0 4 0 2 2 0 1 0-4 0"/></svg>Preview IDs</button></div>
+        <a class="lab-link" href="#merge-playground">Try playground <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      </div>
+      <article class="example lab-panel" id="validate">
+        <div class="code-block"><div class="code-block-header">validate.py</div><pre><code class="language-python" data-example="published-validate">import pandas as pd
+import arnio as ar
 
 orders = pd.DataFrame({"quantity": [2, -1, 4]})
 schema = ar.Schema({"quantity": ar.Int(min=1)})
+
 result = ar.validate(orders, schema)
-print(result.passed)  # False
-print(result.issues)  # The second order has a negative quantity.</code></pre>
-            <div class="outcome"><span>Result</span>The second order fails the minimum quantity check.</div>
+print(result.passed)  # False</code></pre></div>
+        <div class="lab-copy">
+          <span class="kicker">ARNIO 2.0+</span>
+          <h2>Catch a bad order</h2>
+          <p>Each order needs at least one item. Edit a quantity to see the Python code and result update together.</p>
+          <div class="qty" role="group" aria-label="Order quantities">
+            <label>Order 1<input type="number" step="1" value="2" required disabled></label>
+            <label>Order 2<input type="number" step="1" value="-1" required disabled aria-invalid="true"></label>
+            <label>Order 3<input type="number" step="1" value="4" required disabled></label>
           </div>
-        </article>
-        <article class="example" id="clean">
-          <div class="explanation">
-            <span class="example-name">ar.clean()</span>
-            <h2>Make each step count</h2>
-            <p>Trim the spaces first. Now the two entries for Ada match, and the next step can remove the duplicate.</p>
-            <a class="text-link" href="docs.html#clean">Explore cleaning <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
-          </div>
-          <div class="code-block">
-            <div class="code-block-header">Python</div>
-            <pre><code class="language-python" data-example="published-clean">import arnio as ar
+          <div class="verdict" id="qty-result" aria-live="polite">Row 2 failed · Minimum quantity is 1</div>
+          <button type="button" id="toggle-qty" hidden>Fix quantity <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+          <a class="text-link" href="docs.html#quickstart">Validate guide <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        </div>
+      </article>
+<article class="example lab-panel" id="clean">
+        <div class="code-block"><div class="code-block-header">clean.py</div><pre><code class="language-python" data-example="published-clean">import arnio as ar
 import pandas as pd
 
 people = pd.DataFrame({"name": [" Ada ", "Ada", "Lin"]})
 cleaned = ar.clean(people, ["strip_whitespace", "drop_duplicates"])
 print(cleaned["name"].tolist())  # ['Ada', 'Lin']
-print(ar.profile(cleaned).quality_score)</code></pre>
-            <div class="outcome"><span>Result</span>Two names remain, Ada and Lin.</div>
-          </div>
-        </article>
-        <article class="example" id="preview">
-        <span class="example-name">ar.preview_keys()</span>
-        <h2>Will two customer IDs become one?</h2>
-        <p class="section-lede"><strong>Requires Arnio 2.1+.</strong> Trimming and lowercasing turn “ AC7” and “ac7” into the same ID. Arnio identifies the step that caused the collision and separates it from the two existing B2 records. <a href="docs.html#keys">Check your version</a> to try it. <a href="docs.html#preview">Explore a cleaning plan in the browser</a>.</p>
-        <div class="code-block">
-            <div class="code-block-header">Python</div>
-            <pre><code class="language-python" data-example="development-keys">import arnio as ar
+print(ar.profile(cleaned).quality_score)</code></pre></div>
+        <div class="lab-copy">
+          <span class="kicker">ARNIO 2.0+</span>
+          <h2>Clean up repeated names</h2><p>Strip spaces before removing duplicates so both entries for Ada match.</p>
+          <div class="row-sample"><code>" Ada "</code><code>"Ada"</code><code>"Lin"</code></div><div class="verdict success">2 names remain · Ada and Lin</div>
+          <a class="text-link" href="docs.html#clean">Clean guide <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        </div>
+      </article>
+<article class="example lab-panel" id="doctor">
+        <div class="code-block"><div class="code-block-header">doctor.py</div><pre><code class="language-python" data-example="doctor">import pandas as pd
+import arnio as ar
+
+orders = pd.DataFrame({
+    "id": [101, 102, 102],
+    "email": ["a@example.org", "bad", None],
+})
+report = ar.doctor(orders, key="id")
+report.show()</code></pre></div>
+        <div class="lab-copy">
+          <span class="kicker">ARNIO 2.5+</span>
+          <h2>Inspect a new dataset</h2><p>Check key integrity, email formats, missing cells and memory usage with a single call.</p>
+          <ul class="checks"><li>Repeated key <b>2 rows</b></li><li>Invalid email format <b>1 cell</b></li><li>Missing values <b>1 cell</b></li></ul>
+          <a class="text-link" href="docs.html#doctor">Data Doctor guide <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        </div>
+      </article>
+<article class="example lab-panel" id="preview">
+        <div class="code-block"><div class="code-block-header">preview.py</div><pre><code class="language-python" data-example="development-keys">import arnio as ar
 import pandas as pd
 
 customers = pd.DataFrame({"id": [" AC7", "ac7", "B2", "B2"]})
@@ -183,18 +214,54 @@ print(plan.collisions)  # Step 2 merges positions 0 and 1.
 if plan.blocked:
     print(plan.summary())
 else:
-    cleaned = plan.apply(customers)</code></pre>
-          <div class="outcome"><span>Result</span>Lowercasing merges IDs at positions 0 and 1.</div>
+    cleaned = plan.apply(customers)</code></pre></div>
+        <div class="lab-copy">
+          <span class="kicker">ARNIO 2.1+</span>
+          <h2>Keep IDs distinct</h2><p>Trimming and lowercasing turn “ AC7” and “ac7” into one ID. Arnio separates this new collision from existing B2 duplicates.</p>
+          <div class="row-sample"><code> AC7</code> + <code>ac7</code> → <code>ac7</code></div><div class="verdict">Blocked · Step 2 merges two IDs</div>
+          <a class="text-link" href="docs.html#keys">Preview IDs guide <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
         </div>
-        <a class="text-link" href="api.html#keys">Explore key previews <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
-        </article>
+      </article>
+
+    </section>
+
+    <section class="speed" aria-labelledby="speed-title" hidden>
+      <div class="container speed-layout">
+        <div>
+          <span class="kicker">PERFORMANCE &nbsp; / &nbsp; 1 MILLION ROWS</span>
+          <h2 id="speed-title">Arnio vs pandas</h2>
+          <p>See how long 12 tasks took on one million synthetic rows. Each comparison uses the fastest pandas implementation we tested for that task.</p>
+          <a class="text-link" href="benchmarks.html#method">How we measured <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+        </div>
+        <div class="speed-chart">
+          <label for="workload">Choose a task</label>
+          <select id="workload">
+            <option data-arnio="7.922" data-pandas="11.666">Preview a join with dense IDs</option>
+            <option data-arnio="44.292" data-pandas="118.267">Preview a join with sparse IDs</option>
+            <option data-arnio="13.477" data-pandas="24.051">Detect a 4× join expansion</option>
+            <option data-arnio="16.443" data-pandas="21.341">Preview and apply a protected left join</option>
+            <option data-arnio="56.492" data-pandas="82.713">Clean repeated Python strings</option>
+            <option data-arnio="182.462" data-pandas="242.974">Clean unique Python strings</option>
+            <option data-arnio="41.874" data-pandas="46.582">Clean repeated object strings</option>
+            <option data-arnio="23.769" data-pandas="52.833">Clean repeated Arrow strings</option>
+            <option data-arnio="23.096" data-pandas="69.085">Clean unique Arrow strings</option>
+            <option data-arnio="124.464" data-pandas="187.707">Clean and deduplicate</option>
+            <option data-arnio="45.183" data-pandas="78.757">Deduplicate integer rows</option>
+            <option data-arnio="1.986" data-pandas="2.057">Validate numeric ranges</option>
+          </select>
+          <div class="measurements" aria-live="polite" aria-atomic="true">
+            <div class="measurement"><b>Arnio 2.4.0</b><span></span><div aria-hidden="true"></div></div>
+            <div class="measurement"><b>pandas 3.1.2</b><span></span><div aria-hidden="true"></div></div>
+            <p class="speed-caption"></p>
+          </div>
+        </div>
       </div>
     </section>
 
     <section id="merge-playground" aria-labelledby="merge-heading" hidden>
       <div class="container merge-grid">
         <div>
-          <span class="example-name">ar.preview_merge() · Arnio 2.3</span>
+          <span class="example-name">MERGE PLAYGROUND   /   ARNIO 2.3+</span>
           <h2 id="merge-heading">Who gets the ₹8,000 order?</h2>
           <p>Two customers have IDs that differ only by case. Change the join and see whether each order still belongs to the same person.</p>
           <fieldset>
@@ -224,12 +291,13 @@ else:
       </div>
     </section>
 
+    <section class="container agent-band"><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3c1 6 2 7 8 8-6 1-7 2-8 9-1-7-2-8-8-9 6-1 7-2 8-8ZM19 2v5m-2.5-2.5h5M19 16v5m-2.5-2.5h5"/></svg><h2>Let your AI agent set up Arnio</h2><p>Copy one prompt to install Arnio, check the version and run Data Doctor.</p></div><a href="agents.html" class="btn btn-primary">Set up with AI <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></section>
     <section class="more">
       <div class="container">
         <h2>Explore the docs</h2>
         <div class="paths">
           <a href="api.html#schema"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v14M3 4q5-1.5 9 2 4-3.5 9-2v15q-5-2-9 1-4-3-9-1Z"/></svg><span>API reference<small>Fields, schemas and validation results</small></span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
-          <a href="benchmarks.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18V9m6 9V3m6 15v-5m5 8H2"/></svg><span>Benchmarks<small>Measure a million customer IDs</small></span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+          <a href="benchmarks.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18V9m6 9V3m6 15v-5m5 8H2"/></svg><span>Benchmarks<small>Compare 12 workloads with pandas</small></span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
           <a href="docs.html#migration"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 4 5 4-5 4m5-4H4m5 4-5 4 5 4m-5-4h16"/></svg><span>Migration guide<small>Move your V1 workflow to pandas</small></span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
         </div>
       </div>
@@ -238,8 +306,8 @@ else:
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
-        <div class="footer-brand"><a class="nav-brand" href="index.html"><img src="arnio-icon.svg" width="35" height="37" alt="">Arnio</a><p>Data quality checks for pandas, from import to analysis.</p></div>
-        <div><h4 class="footer-heading">Project</h4><ul class="footer-links"><li><a href="docs.html">Docs</a></li><li><a href="api.html">API</a></li><li><a href="https://pypi.org/project/arnio/">PyPI</a></li><li><a href="about.html">About</a></li><li><a href="changelog.html">Changelog</a></li></ul></div>
+        <div class="footer-brand"><a class="nav-brand" href="index.html"><img src="assets/Icon.png" width="478" height="324" alt="">Arnio</a><p>Data trust for Python. Built for pandas.</p></div>
+        <div><h4 class="footer-heading">Project</h4><ul class="footer-links"><li><a href="docs.html">Docs</a></li><li><a href="agents.html">AI setup</a></li><li><a href="api.html">API</a></li><li><a href="https://pypi.org/project/arnio/">PyPI</a></li><li><a href="about.html">About</a></li><li><a href="about.html#brand">Brand assets</a></li><li><a href="changelog.html">Changelog</a></li></ul></div>
         <div><h4 class="footer-heading">Engineering</h4><ul class="footer-links"><li><a href="architecture.html">Architecture</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="roadmap.html">Roadmap</a></li></ul></div>
         <div><h4 class="footer-heading">Community</h4><ul class="footer-links"><li><a href="contributing.html">Contributing</a></li><li><a href="community.html">Community</a></li>
          <li><a href="https://discord.gg/xsEw7r78M">Discord</a></li>
@@ -261,10 +329,10 @@ else:
     </div>
   </footer>
   <script src="js/main.js" defer></script>
-  <script src="js/code.js" defer></script>
-  <script src="js/search.js" defer></script>
-  <script src="js/home.js?v=3" defer></script>
+  <script src="js/code.js?v=c1308cc2" defer></script>
+  <script src="js/search.js?v=81107474" defer></script>
+  <script src="js/data-wave.js?v=2beed49f" defer></script>
+  <script src="js/home.js?v=64bc5ce8" defer></script>
   <script src="js/merge-preview.js" defer></script>
-  <script src="js/page-transition.js"></script>
 </body>
 </html>

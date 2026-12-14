@@ -5,38 +5,49 @@
   <link rel="preload" href="fonts/geist.ttf" as="font" type="font/ttf" crossorigin>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Documentation — Arnio</title>
-  <meta name="description" content="Check your data with Arnio 2.0 or newer. Identifier previews require 2.1 or newer.">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta name="description" content="Install Arnio, check a DataFrame and catch data problems before a join.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
   <link rel="stylesheet" href="css/variables.css?v=20261213-3">
-  <link rel="stylesheet" href="css/base.css?v=20261213-3">
+  <link rel="stylesheet" href="css/base.css?v=c090bfd0">
   <link rel="stylesheet" href="css/layout.css?v=20261213-3">
-  <link rel="stylesheet" href="css/components.css?v=20261213-3">
-  <link rel="stylesheet" href="css/pages.css?v=20260522">
+  <link rel="stylesheet" href="css/components.css?v=ce87f447">
+  <link rel="stylesheet" href="css/pages.css?v=487d82db">
   <link rel="stylesheet" href="css/preview.css">
   <script src="js/theme.js"></script>
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://arniolib.vercel.app/docs.html">
   <link rel="canonical" href="https://arniolib.vercel.app/docs.html">
   <meta property="og:title" content="Documentation — Arnio">
-  <meta property="og:description" content="Install Arnio, validate your first DataFrame and check for identifier collisions.">
-  <meta property="og:image" content="https://arniolib.vercel.app/arnio-social-card.svg">
+  <meta property="og:description" content="Install Arnio, check a DataFrame and catch data problems before a join.">
+  <meta property="og:image" content="https://arniolib.vercel.app/assets/arnio_banner.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1776">
+  <meta property="og:image:height" content="592">
+  <meta property="og:image:alt" content="Arnio — Data trust for Python">
+  <meta name="twitter:image:alt" content="Arnio — Data trust for Python">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Documentation — Arnio">
-  <meta name="twitter:description" content="Install Arnio, validate your first DataFrame and check for identifier collisions.">
-  <meta name="twitter:image" content="https://arniolib.vercel.app/arnio-social-card.svg">
+  <meta name="twitter:description" content="Install Arnio, check a DataFrame and catch data problems before a join.">
+  <meta name="twitter:image" content="https://arniolib.vercel.app/assets/arnio_banner.png">
+  <link rel="stylesheet" href="css/site.css?v=b713c287">
+  <script defer src="js/site.js?v=bf95070f"></script>
+  <link rel="alternate" type="text/plain" title="Arnio for AI agents" href="llms.txt">
 </head>
 <body class="docs interior">
   <a href="#main-content" class="skip-link">Skip to content</a>
   <nav class="top-nav" aria-label="Main navigation">
     <div class="nav-inner">
-      <a href="index.html" class="nav-brand" aria-label="Arnio home"><img src="arnio-icon.svg" width="35" height="37" alt="">Arnio</a>
+      <a href="index.html" class="nav-brand" aria-label="Arnio home"><img src="assets/Icon.png" width="478" height="324" alt="">Arnio</a>
       <div class="nav-links">
         <a href="docs.html">Docs</a>
-        <a href="api.html">API</a>
-        <a href="benchmarks.html">Benchmarks</a>
+        <a href="api.html">API Reference</a>
+        <a href="index.html#merge-playground">Playground</a>
+        <a href="agents.html">AI setup</a>
         <details class="resources">
           <summary>Resources <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
           <div class="resource-list">
+            <a href="benchmarks.html">Benchmarks</a>
+            <a href="docs.html#doctor">Data Doctor</a>
             <a href="community.html">Community</a>
             <a href="contributing.html">Contributing</a>
             <a href="architecture.html">Architecture</a>
@@ -66,8 +77,8 @@
   </nav>
   <dialog id="mobile-navigation" aria-label="Site navigation">
     <div class="menu-top">
-      <a class="nav-brand" href="index.html"><img src="arnio-icon.svg" width="35" height="37" alt="">Arnio</a>
-      
+      <a class="nav-brand" href="index.html"><img src="assets/Icon.png" width="478" height="324" alt="">Arnio</a>
+
       <button class="menu-close icon-button" type="button" aria-label="Close menu" autofocus>
         <svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2"><path d="M5 5 19 19M5 19 19 5"/></svg>
       </button>
@@ -76,6 +87,8 @@
       <a href="index.html">Home</a>
       <a href="docs.html">Documentation</a>
       <a href="api.html">API reference</a>
+      <a href="index.html#merge-playground">Playground</a>
+      <a href="agents.html">AI setup</a>
       <a href="benchmarks.html">Benchmarks</a>
       <a href="architecture.html">Architecture</a>
       <a href="roadmap.html">Roadmap</a>
@@ -87,36 +100,56 @@
     <div class="menu-foot"><a href="https://github.com/im-anishraj/arnio">GitHub ↗</a><a href="https://pypi.org/project/arnio/">PyPI ↗</a><a href="https://discord.gg/xsEw7r78M">Discord ↗</a></div>
   </dialog>
 
-  <header class="page-hero">
-    <div class="container">
-      <h1>Documentation</h1>
-      <p>Install Arnio, validate your first DataFrame and check for identifier collisions.</p>
-    </div>
-  </header>
-  <main id="main-content" class="main-content">
+  <main id="main-content" class="main-content manual">
     <div class="container docs-layout">
       <aside class="docs-sidebar">
-        <div class="sidebar-nav-group">
-          <div class="sidebar-nav-title">On this page</div>
+        <button class="contents-toggle" aria-controls="contents" aria-expanded="false" type="button" hidden>On this page <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="sidebar-nav-group" id="contents">
+          <div class="sidebar-nav-title">Getting started</div>
           <a href="#install" class="sidebar-nav-link">Install Arnio</a>
           <a href="#quickstart" class="sidebar-nav-link">Quick start</a>
+          <a href="#doctor" class="sidebar-nav-link">Data Doctor</a>
+          <div class="sidebar-nav-title">Guides</div>
           <a href="#clean" class="sidebar-nav-link">Cleaning and profiling</a>
           <a href="#keys" class="sidebar-nav-link">Preview key collisions</a>
           <a href="#preview" class="sidebar-nav-link">Try a cleaning plan</a>
           <a href="#merge-preview" class="sidebar-nav-link">Preview a merge</a>
           <a href="#cli" class="sidebar-nav-link">Command line</a>
+          <div class="sidebar-nav-title">Support</div>
           <a href="#migration" class="sidebar-nav-link">Migrating from V1</a>
           <a href="#troubleshooting" class="sidebar-nav-link">Troubleshooting</a>
         </div>
       </aside>
       <article class="docs-content">
+        <header class="guide-header">
+          <span class="kicker">GET STARTED &nbsp; / &nbsp; v2.5.0</span>
+          <h1>Documentation</h1>
+          <p>Install Arnio, check a DataFrame and catch data problems before a join.</p>
+        </header>
         <h2 id="install">Install Arnio</h2>
-        <p>Use Python 3.10 or newer in a virtual environment. Arnio installs pandas as a dependency.</p>
-        <div class="code-block">
-            <div class="code-block-header">Shell</div>
-            <pre><code class="language-bash" data-example="install">python -m pip install --upgrade arnio</code></pre>
-          </div>
-        <p>Already using the native extension? Read the <a href="#migration">V1 migration notes</a> first.</p>
+        <p>Use Python 3.10 or newer in your project environment. Choose your package manager. Arnio installs pandas for you.</p>
+        <details class="environment">
+          <summary>Starting a new Python project?</summary>
+          <p>In an empty project folder, create and activate a virtual environment before running pip. Choose the commands for your shell.</p>
+          <div class="code-block"><div class="code-block-header">PowerShell</div><pre><code class="language-bash">py -m venv .venv
+.\.venv\Scripts\Activate.ps1</code></pre></div>
+          <div class="code-block"><div class="code-block-header">macOS / Linux</div><pre><code class="language-bash">python3 -m venv .venv
+source .venv/bin/activate</code></pre></div>
+          <p>For a new uv or Poetry project, use <code>uv init</code> or <code>poetry init</code> in the empty directory. These managers can create the environment for you.</p>
+        </details>
+        <div data-install-options>
+          <div class="managers" role="group" aria-label="Package manager" hidden><button type="button" value="pip">pip</button><button type="button" value="uv">uv</button><button type="button" value="Poetry">Poetry</button></div>
+          <div data-manager="pip"><div class="code-block"><div class="code-block-header">pip</div><pre><code class="language-bash" data-example="install">python -m pip install --upgrade "arnio&gt;=2.5,&lt;3"</code></pre></div></div>
+          <div data-manager="uv"><div class="code-block"><div class="code-block-header">uv</div><pre><code class="language-bash" data-example="install-uv">uv add "arnio&gt;=2.5,&lt;3"</code></pre></div></div>
+          <div data-manager="Poetry"><div class="code-block"><div class="code-block-header">Poetry</div><pre><code class="language-bash" data-example="install-poetry">poetry add "arnio&gt;=2.5,&lt;3"</code></pre></div></div>
+        </div>
+        <p class="agent-callout"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3c1 6 2 7 8 8-6 1-7 2-8 9-1-7-2-8-8-9 6-1 7-2 8-8ZM19 2v5m-2.5-2.5h5M19 16v5m-2.5-2.5h5"/></svg> <a href="agents.html">Set up with an AI agent <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></p>
+        <h3>Run the demo</h3>
+        <p>Check the version and try Data Doctor on built-in sample data. Run these commands from the project directory.</p>
+        <noscript>With uv or Poetry, add <code>uv run</code> or <code>poetry run</code> before each command.</noscript>
+        <div class="code-block"><div class="code-block-header">Terminal</div><pre><code class="language-bash" data-example="demo">python -m arnio --version
+python -m arnio demo --no-input</code></pre></div>
+        <p>Use <code>arnio demo</code> for the interactive version or <code>arnio demo --json</code> for machine-readable output. Upgrading from the native extension? Read the <a href="#migration">V1 migration notes</a>.</p>
 
         <h2 id="quickstart">Quick start</h2>
         <p>Require a positive integer quantity for every order. Inspect the issues in the result to find the row that failed.</p>
@@ -133,6 +166,28 @@ print(result.issues)  # The second order has a negative quantity.</code></pre>
           </div>
         <p>Change the second quantity to 1 and run the example again. The check now passes. Use <code>ar.check(orders, schema)</code> to raise <code>ar.ValidationError</code> on failure in an automated job.</p>
 
+        <h2 id="doctor">Data Doctor</h2>
+        <p>Run a first check on an unfamiliar DataFrame, even before you have a schema. Pass a key to check whether each row has a unique identifier.</p>
+        <div class="code-block"><div class="code-block-header">Python</div><pre><code class="language-python" data-example="doctor">import pandas as pd
+import arnio as ar
+
+orders = pd.DataFrame({
+    "id": [101, 102, 102],
+    "email": ["a@example.org", "bad", None],
+})
+report = ar.doctor(orders, key="id")
+report.show()</code></pre></div>
+        <p>The ID <code>102</code> occurs twice. One address has an invalid format and another is missing. Check the original records before deciding which values to change.</p>
+        <details class="report-example">
+          <summary>View the Data Doctor report</summary>
+          <iframe src="examples/data-doctor.html" loading="lazy" title="Data Doctor report for three sample orders"></iframe>
+          <p><a href="examples/data-doctor.html" download>Download this offline report</a></p>
+        </details>
+        <h3>Inspect a CSV</h3>
+        <p>For a local file named <code>orders.csv</code> with an <code>id</code> column, choose a new output path for an offline HTML report.</p>
+        <div class="code-block"><div class="code-block-header">Terminal</div><pre><code class="language-bash" data-example="doctor-html">python -m arnio doctor orders.csv --key id --html diagnosis.html</code></pre></div>
+        <p>Use <code>--json --fail-on-error</code> in CI to return a nonzero exit status for errors. Review how <a href="api.html#doctor">DoctorReport</a> handles warnings and proposed fixes.</p>
+
         <h2 id="clean">Cleaning and profiling</h2>
         <p>Order matters. Here the first step removes spaces and the second removes an identical row. Only deduplicate when equal rows represent the same record.</p>
         <div class="code-block">
@@ -148,7 +203,7 @@ print(ar.profile(cleaned).quality_score)</code></pre>
         <p>A quality score summarizes the data. A schema expresses the business rules your job needs to enforce.</p>
 
         <h2 id="keys">Preview key collisions</h2>
-        <p><strong>Requires Arnio 2.1+.</strong> Check your installed version with the command below. If your index still provides 2.0.0, run <code>python -m pip install .</code> from a <a href="https://github.com/im-anishraj/arnio/tree/v2.1.0">2.1 source checkout</a> in a fresh environment.</p>
+        <p>Key previews require Arnio 2.1 or newer. <a href="#install">Upgrade Arnio</a> if your version is older.</p>
         <div class="code-block">
             <div class="code-block-header">Shell</div>
             <pre><code class="language-bash" data-example="source">python -c "import arnio; print(arnio.__version__)"</code></pre>
@@ -208,6 +263,7 @@ else:
         <p><a href="index.html#merge-playground">Try the order playground</a> to see why the same number of rows and the same total can hide an order that switched customers. The preview edits only the left key. Match positions refer to the original tables.</p>
         <p>Use <code>ar.diff(before, after, key="id")</code> to compare two imports and <code>ar.inspect(df, key="id")</code> to review data quality. Both reports have <code>to_html()</code> and <code>to_json()</code> methods.</p>
         <h2 id="cli">Command line</h2>
+        <p>On Arnio 2.5+, <code>arnio demo</code> runs a sample workflow, <a href="#doctor"><code>arnio doctor</code></a> diagnoses a CSV and <a href="api.html#updates"><code>arnio update-check</code></a> looks for compatible releases.</p>
         <p>With Arnio 2.3 or newer, run <code>arnio check orders.csv --key order_id</code>, <code>arnio inspect orders.csv --html report.html</code> or <code>arnio diff old.csv new.csv --key order_id</code>. Use a new output file for each HTML report.</p>
         <p><strong>Requires Arnio 2.2+.</strong> Run these commands in the environment where you installed Arnio. Use <code>python -m arnio</code> to select a specific interpreter.</p>
         <div class="code-block">
@@ -227,6 +283,8 @@ arnio info</code></pre>
         <p>Before switching, compare row counts, column types, nulls and identifier values on a representative input. Keep existing V1 projects in their own environment while migrating. Refer to the <a href="https://github.com/im-anishraj/arnio/blob/legacy/native-v1/API_REFERENCE.md">archived V1 API</a> and <a href="https://github.com/im-anishraj/arnio/blob/legacy/native-v1/README.md">native setup guide</a>.</p>
 
         <h2 id="troubleshooting">Troubleshooting</h2>
+        <p>If pip reports an older version as current, check your project constraints and package index. In a pip environment you can bypass the local cache and request a compatible release explicitly.</p>
+        <div class="code-block"><div class="code-block-header">Terminal</div><pre><code class="language-bash" data-example="pip-refresh">python -m pip install --no-cache-dir --upgrade "arnio&gt;=2.5,&lt;3"</code></pre></div>
         <p>For a missing API, confirm the package path and version inside the same interpreter that runs your job.</p>
         <div class="code-block">
             <div class="code-block-header">Shell</div>
@@ -239,8 +297,8 @@ arnio info</code></pre>
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
-        <div class="footer-brand"><a class="nav-brand" href="index.html"><img src="arnio-icon.svg" width="35" height="37" alt="">Arnio</a><p>Data quality checks for pandas, from import to analysis.</p></div>
-        <div><h4 class="footer-heading">Project</h4><ul class="footer-links"><li><a href="docs.html">Docs</a></li><li><a href="api.html">API</a></li><li><a href="https://pypi.org/project/arnio/">PyPI</a></li><li><a href="about.html">About</a></li><li><a href="changelog.html">Changelog</a></li></ul></div>
+        <div class="footer-brand"><a class="nav-brand" href="index.html"><img src="assets/Icon.png" width="478" height="324" alt="">Arnio</a><p>Data trust for Python. Built for pandas.</p></div>
+        <div><h4 class="footer-heading">Project</h4><ul class="footer-links"><li><a href="docs.html">Docs</a></li><li><a href="agents.html">AI setup</a></li><li><a href="api.html">API</a></li><li><a href="https://pypi.org/project/arnio/">PyPI</a></li><li><a href="about.html">About</a></li><li><a href="about.html#brand">Brand assets</a></li><li><a href="changelog.html">Changelog</a></li></ul></div>
         <div><h4 class="footer-heading">Engineering</h4><ul class="footer-links"><li><a href="architecture.html">Architecture</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="roadmap.html">Roadmap</a></li></ul></div>
         <div><h4 class="footer-heading">Community</h4><ul class="footer-links"><li><a href="contributing.html">Contributing</a></li><li><a href="community.html">Community</a></li>
          <li><a href="https://discord.gg/xsEw7r78M">Discord</a></li>
@@ -263,8 +321,7 @@ arnio info</code></pre>
   </footer>
   <script src="js/main.js" defer></script>
   <script src="js/preview.js" defer></script>
-  <script src="js/code.js" defer></script>
-  <script src="js/search.js" defer></script>
-  <script src="js/page-transition.js"></script>
+  <script src="js/code.js?v=c1308cc2" defer></script>
+  <script src="js/search.js?v=81107474" defer></script>
 </body>
 </html>

@@ -1,5 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 38">
-  <path d="M2.5 13.3 18 5l15.5 8.3L18 21.6Z" fill="#aa7bff"/>
-  <path d="M2.5 19.7 7 17.3 18 23.2l11-5.9 4.5 2.4L18 28Z" fill="#794bfc"/>
-  <path d="M2.5 26.1 7 23.7 18 29.6l11-5.9 4.5 2.4L18 34.4Z" fill="#4e26ea"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 478 324">
+  <title>Arnio</title>
+  <path fill="#00baaa" d="M0 0h112v81H0zM252 82h112v80H252z"/>
+  <path fill="#5c29ae" d="M183 0h112v81H183zM69 81h112v81H69z"/>
+  <path fill="#f14e24" d="M366 0h112v81H366zM323 163h111v80H323zM209 244h111v80H209z"/>
 </svg>

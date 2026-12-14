@@ -1,0 +1,43 @@
+# Arnio
+
+> Arnio 2.5.0 checks pandas DataFrames in Python 3.10+. Import arnio as ar.
+
+## Installation
+
+Use the project's existing environment and package manager. Choose one.
+
+- pip: python -m pip install --upgrade "arnio>=2.5,<3"
+- uv: uv add "arnio>=2.5,<3"
+- Poetry: poetry add "arnio>=2.5,<3"
+
+Run in the project environment (prepend uv run or poetry run where appropriate).
+
+python -m arnio --version
+python -m arnio demo --no-input
+
+## Data Doctor
+
+import pandas as pd
+import arnio as ar
+
+orders = pd.DataFrame({
+    "id": [101, 102, 102],
+    "email": ["a@example.org", "bad", None],
+})
+report = ar.doctor(orders, key="id")
+report.show()
+
+Expected findings include a repeated key, a missing cell and an invalid email.
+For CI, use python -m arnio doctor orders.csv --key id --json --fail-on-error with an id column.
+Do not overwrite source data. Review cleaning and join previews before applying any changes.
+
+## Documentation
+
+- [Installation](https://arniolib.vercel.app/docs.html#install)
+- [Validation](https://arniolib.vercel.app/docs.html#quickstart)
+- [Data Doctor](https://arniolib.vercel.app/docs.html#doctor)
+- [Merge previews](https://arniolib.vercel.app/docs.html#merge-preview)
+- [API](https://arniolib.vercel.app/api.html)
+- [Release notes](https://arniolib.vercel.app/changelog.html)
+- [PyPI](https://pypi.org/project/arnio/)
+- [Source](https://github.com/im-anishraj/arnio)

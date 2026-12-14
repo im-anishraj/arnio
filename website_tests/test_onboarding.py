@@ -1,0 +1,118 @@
+"""Verify the install instructions and the 2.5 guide against the installed package."""
+
+import html
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+from xml.etree import ElementTree
+
+import pytest
+
+SITE = Path(__file__).resolve().parents[1] / "website"
+
+
+def read(name):
+    return (SITE / name).read_text(encoding="utf-8")
+
+
+def test_brand_assets_match_originals():
+    for filename in ("assets/Icon.png", "assets/arnio_banner.png"):
+        assert (SITE / filename).read_bytes() == (SITE.parent / filename).read_bytes()
+        assert f'href="{filename}" download' in read("about.html")
+    for page in SITE.glob("*.html"):
+        content = read(page.name)
+        assert content.count('src="assets/Icon.png"') >= 3, page
+        for tag in ("og:image", "twitter:image"):
+            assert f'{tag}" content="https://arniolib.vercel.app/assets/arnio_banner.png"' in content
+
+
+def test_only_the_homepage_loads_the_intro_before_page_content():
+    for page in SITE.glob("*.html"):
+        content = read(page.name)
+        expected = 1 if page.name == "index.html" else 0
+        assert content.count('href="css/transition.css?') == expected, page
+        assert content.count('src="js/page-transition.js?') == expected, page
+    assert re.search(r'<body\b[^>]*>\s*<script src="js/page-transition\.js\?', read("index.html"))
+
+
+def test_benchmark_picker_matches_the_published_million_row_results():
+    table = read("benchmarks.html").split('<table class="timings">')[1].split("</table>")[0]
+    results = re.findall(
+        r'<th scope="row">([^<]+)</th><td>([\d.]+)</td><td>([\d.]+)</td>'
+        r'<td><strong>([\d.]+)×</strong>',
+        table,
+    )
+    options = re.findall(
+        r'<option data-arnio="([\d.]+)" data-pandas="([\d.]+)">([^<]+)</option>',
+        read("index.html"),
+    )
+    assert len(options) == len(results) == 12
+    assert [
+        (name, arnio, pandas, f"{float(pandas) / float(arnio):.2f}")
+        for arnio, pandas, name in options
+    ] == results
+
+
+def example(page, name):
+    (source,) = re.findall(rf'data-example="{name}">(.*?)</code>', read(page), re.S)
+    return html.unescape(source)
+
+
+@pytest.mark.parametrize("page", ["index.html", "agents.html"])
+def test_install_prompt(page):
+    (source,) = re.findall(
+        r'id="install-prompt">(.*?)</(?:template|pre)>', read(page), re.S
+    )
+    assert html.unescape(source) == read("install-prompt.txt").strip()
+    assert "data-copy-prompt" in read(page)
+
+
+def test_agent_installation_steps_match_guide():
+    commands = example("docs.html", "demo")
+    assert commands == example("agents.html", "agent-verify")
+    assert commands in read("llms.txt")
+    for command in commands.splitlines():
+        assert command in read("install-prompt.txt")
+        executable, *args = command.split()
+        assert executable == "python"
+        assert args in (["-m", "arnio", "--version"], ["-m", "arnio", "demo", "--no-input"])
+        subprocess.run([sys.executable, "-I", *args], check=True, timeout=45)
+    for name in ("install", "install-uv", "install-poetry"):
+        assert example("docs.html", name) in read("llms.txt")
+
+
+def test_doctor_examples_match_visible_findings():
+    source = example("docs.html", "doctor")
+    for page in ("index.html", "agents.html", "api.html"):
+        assert example(page, "doctor") == source
+    assert source in read("llms.txt")
+    checks = """
+summary = report.summary()
+assert not report.passed
+assert summary["missing_values"] == summary["invalid_emails"] == 1
+assert {f["issue"]: f["count"] for f in summary["findings"]} == {
+    "Repeated key": 2, "Invalid email format": 1, "Missing values": 1
+}
+pd.testing.assert_frame_equal(orders, pd.DataFrame({
+    "id": [101, 102, 102],
+    "email": ["a@example.org", "bad", None],
+}))
+"""
+    subprocess.run([sys.executable, "-I", "-c", source + checks], check=True, timeout=45)
+    report = read("examples/data-doctor.html")
+    assert "3 findings" in report
+    assert "a@example.org" not in report
+
+
+def test_site_discovery():
+    urls = {entry.text for entry in ElementTree.parse(SITE / "sitemap.xml").iterfind(".//{*}loc")}
+    expected = set()
+    for page in SITE.glob("*.html"):
+        if page.name != "404.html":
+            expected.add(re.search(r'rel="canonical" href="([^"]+)"', read(page.name))[1])
+    assert urls == expected
+    data = json.loads(re.search(r'application/ld\+json">(.*?)</script>', read("index.html"), re.S)[1])
+    assert data["url"] in urls
+    assert data["name"] == "Arnio"

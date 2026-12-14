@@ -37,29 +37,51 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
                 assert page.evaluate(
                     "document.documentElement.scrollWidth <= window.innerWidth"
                 ), (path.name, width)
+                if path.name == "index.html":
+                    expect(page.locator(".hero h1")).to_have_css("text-align", "center")
+                    expect(page.locator(".data-wave canvas")).to_be_visible()
+                    actions = page.locator(".hero-actions").bounding_box()
+                    center = page.evaluate("document.documentElement.clientWidth / 2")
+                    assert actions and abs(actions["x"] + actions["width"] / 2 - center) < 1
 
         page.emulate_media(reduced_motion="no-preference")
         page.goto(origin + "/index.html")
         expect(page.locator("html")).to_have_attribute("data-theme", "light")
-        motion = page.locator(".motion-control")
-        canvas = page.locator("#antigravity canvas")
-        if page.evaluate("!!document.createElement('canvas').getContext('webgl2')"):
-            expect(canvas).to_be_visible()
-            expect(motion).to_be_visible()
-            motion.click()
-            expect(canvas).to_have_count(0)
-            expect(motion).to_have_attribute("aria-label", "Play animation")
-            motion.click()
-            expect(canvas).to_be_visible()
-            expect(motion).to_have_attribute("aria-label", "Pause animation")
-        page.emulate_media(reduced_motion="reduce")
-        expect(motion).to_be_hidden()
-        expect(canvas).to_have_count(0)
-        still = page.locator("#antigravity").evaluate("el => getComputedStyle(el).backgroundImage")
-        assert "antigravity-light.webp" in still
+        for preference in ("no-preference", "reduce"):
+            page.emulate_media(reduced_motion=preference)
+            expect(page.locator(".data-wave canvas")).to_be_visible()
+            expect(page.locator(".hero canvas")).to_have_count(1)
+            expect(page.locator("#pixel-blast, .motion-control, .data-wave i")).to_have_count(0)
+            # The blocks move inside the canvas. The canvas itself stays fixed.
+            moving = page.locator(".data-wave canvas").evaluate(
+                """async canvas => {
+                    const nextFrame = () => new Promise(requestAnimationFrame);
+                    await nextFrame();
+                    await nextFrame();
+                    const before = canvas.toDataURL();
+                    for (let i = 0; i < 8; i++) await nextFrame();
+                    return before !== canvas.toDataURL();
+                }"""
+            )
+            assert moving == (preference == "no-preference"), preference
 
         page.locator("#tab-validate").click()
         expect(page.locator("#validate h2")).to_be_in_viewport()
+        page.locator("#toggle-qty").click()
+        expect(page.locator("#qty-result")).to_have_text("All 3 rows passed")
+        page.locator("#validate .copy-btn").click()
+        expect(page.locator("#validate .copy-btn")).to_have_text("Copied!")
+        fixed = page.evaluate("navigator.clipboard.readText()")
+        assert "[2, 1, 4]" in fixed and "# True" in fixed
+        page.locator("#toggle-qty").click()
+        expect(page.locator("#qty-result")).to_contain_text("failed")
+        page.get_by_role("spinbutton", name="Order 1").fill("0")
+        expect(page.locator("#qty-result")).to_contain_text("Rows 1, 2 failed")
+        page.get_by_role("spinbutton", name="Order 2").fill("2.5")
+        expect(page.locator("#validate .copy-btn")).to_be_disabled()
+        page.locator("#toggle-qty").click()
+        expect(page.locator("#validate .copy-btn")).to_be_enabled()
+        expect(page.locator("#validate code")).to_contain_text("[2, -1, 4]")
         page.locator("#tab-validate").press("ArrowRight")
         expect(page.locator("#clean h2")).to_be_in_viewport()
         clean = page.locator('#clean [data-example="published-clean"]')
@@ -72,11 +94,34 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
         expect(page.locator("#preview")).to_be_visible()
         page.locator("#tab-preview").press("Home")
         expect(page.locator("#validate")).to_be_visible()
-        print("Motion controls, reduced motion and keyboard example selection passed.")
+        print("Hero motion preferences and keyboard example selection passed.")
 
         page.emulate_media(reduced_motion="no-preference")
+        prompt = (site / "install-prompt.txt").read_text(encoding="utf-8").strip()
+        for path in ("index.html", "agents.html"):
+            page.goto(f"{origin}/{path}")
+            button = page.locator("[data-copy-prompt]")
+            button.click()
+            expect(button).to_have_text("Prompt copied!")
+            assert page.evaluate("navigator.clipboard.readText()").replace("\r\n", "\n") == prompt
+        page.goto(origin + "/index.html")
         page.locator(".hero .btn-primary").click()
         page.wait_for_url("**/docs.html#install")
+        copy_link = page.get_by_role("button", name="Copy link to Install Arnio")
+        copy_link.click()
+        expect(copy_link).to_contain_text("Link copied")
+        assert page.evaluate("navigator.clipboard.readText()") == origin + "/docs.html#install"
+        for manager in ("uv", "Poetry", "pip"):
+            page.get_by_role("button", name=manager, exact=True).click()
+            panel = page.locator("[data-manager]:visible")
+            expect(panel).to_have_count(1)
+            expect(panel).to_have_attribute("data-manager", manager)
+            prefix = "" if manager == "pip" else manager.lower() + " run "
+            expected = [prefix + "python -m arnio " + args for args in ("--version", "demo --no-input")]
+            assert page.locator('[data-example="demo"]').text_content().splitlines() == expected
+            panel.locator(".copy-btn").click()
+            expect(panel.locator(".copy-btn")).to_have_text("Copied!")
+            assert page.evaluate("navigator.clipboard.readText()") == panel.locator("code").text_content()
         page.goto(origin + "/index.html")
         page.locator(".hero .btn-secondary").click()
         page.wait_for_url("**/docs.html")
