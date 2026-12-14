@@ -1,4 +1,4 @@
-"""Verify the install instructions and the 2.5 guide against the installed package."""
+"""Verify the install instructions and the 2.6 guide against the installed package."""
 
 import html
 import json
@@ -106,6 +106,7 @@ def test_install_prompt(page):
         source = source.removeprefix("\n")
     assert html.unescape(source) == read("install-prompt.txt").strip()
     assert "data-copy-prompt" in read(page)
+    assert "arnio>=2.6,<3" in read("install-prompt.txt")
 
 
 def test_agent_installation_steps_match_guide():
@@ -143,6 +144,38 @@ pd.testing.assert_frame_equal(orders, pd.DataFrame({
     report = read("examples/data-doctor.html")
     assert "3 findings" in report
     assert "a@example.org" not in report
+
+
+def test_guard_example_blocks_a_customer_switch():
+    source = example("docs.html", "guard")
+    checks = """
+assert result.blocked and result.impact_total == 8000
+assert result.changed == 1 and approved.customer_id.tolist() == ["AC7", "b2", "c3"]
+"""
+    subprocess.run([sys.executable, "-I", "-c", source + checks], check=True, timeout=45)
+
+
+def test_guard_commands_match_the_documented_decision(tmp_path):
+    approved = "order_id,customer_id,amount\n101,AC7,8000\n102,b2,5000\n103,c3,2000\n"
+    (tmp_path / "approved.csv").write_text(approved, encoding="utf-8")
+    (tmp_path / "today.csv").write_text(
+        approved.replace("AC7", "ac7"), encoding="utf-8"
+    )
+    learn, guard = example("docs.html", "guard-cli").splitlines()
+    for command, code in ((learn, 0), (guard, 1)):
+        executable, *args = command.split()
+        assert executable == "arnio"
+        result = subprocess.run(
+            [sys.executable, "-I", "-m", "arnio", *args],
+            cwd=tmp_path,
+            timeout=45,
+            capture_output=True,
+            check=False,
+        )
+        assert result.returncode == code, result.stderr
+    data = json.loads(result.stdout)
+    assert data["status"] == "BLOCKED" and data["changed"] == 1
+    assert data["impact_total"] == "8000"
 
 
 def test_site_discovery():

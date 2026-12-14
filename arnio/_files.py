@@ -5,14 +5,17 @@ from __future__ import annotations
 import csv
 import json
 from collections import Counter
+from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import pandas as pd
 
+from arnio._contract import DriftConfig, load_contract
 from arnio._diff import DatasetDiff, diff
 from arnio._doctor import doctor
 from arnio._inspect import Inspection, inspect
+from arnio._monitor import guard, learn
 from arnio.schema import Bool, Float, Int
 from arnio.schema._serde import schema_from_json, schema_from_yaml
 from arnio.validate import validate
@@ -20,6 +23,7 @@ from arnio.validate import validate
 if TYPE_CHECKING:
     from argparse import Namespace
 
+    from arnio._guard_report import GuardReport
     from arnio.schema import Schema
 
 
@@ -119,8 +123,41 @@ def _check(frame: pd.DataFrame, path: Path | None, key: str | None) -> dict[str,
     }
 
 
+def _limits(args: Namespace, defaults: DriftConfig) -> DriftConfig:
+    edits: dict[str, Any] = {}
+    for name in (
+        "max_row_change",
+        "max_null_increase",
+        "max_mean_change",
+        "max_distribution_shift",
+    ):
+        raw = getattr(args, name)
+        if raw is not None:
+            edits[name] = None if raw.lower() == "off" else float(raw)
+    if args.drift_severity:
+        edits["severity"] = args.drift_severity
+    return replace(defaults, **edits)
+
+
 def run_file_command(args: Namespace) -> int:
     data = _read(args.file)
+    if args.command == "learn":
+        contract = learn(
+            data,
+            key=args.key,
+            immutable=args.immutable,
+            impact=args.impact,
+            allow_extra=not args.strict,
+            allow_removals=args.allow_removals,
+            drift=_limits(args, DriftConfig()),
+        )
+        if args.json:
+            print(contract.to_json())
+        else:
+            target = args.output or args.file.with_suffix(".arnio.json")
+            contract.save(target)
+            print(f"Learned from {len(data)} rows. Review {target} before use.")
+        return 0
     if args.command == "check":
         result = _check(data, args.schema, args.key)
         if args.json:
@@ -132,8 +169,14 @@ def run_file_command(args: Namespace) -> int:
                     print(f"{kind}  {rule}  {count}")
         return 0 if result["passed"] else 1
     code = 0
-    report: Inspection | DatasetDiff
-    if args.command == "doctor":
+    report: Inspection | DatasetDiff | GuardReport
+    if args.command == "guard":
+        policy = load_contract(args.contract)
+        report = guard(data, policy, baseline=_read(args.baseline) if args.baseline else None,
+                       drift=_limits(args, policy.drift))
+        if report.blocked or (args.fail_on_warning and report.requires_review):
+            code = 1
+    elif args.command == "doctor":
         report = doctor(data, key=args.key)
         if args.fail_on_error and not report.passed:
             code = 1

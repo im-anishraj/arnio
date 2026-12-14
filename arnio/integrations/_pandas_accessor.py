@@ -67,6 +67,16 @@ class ArnioPandasAccessor:
         from arnio._doctor import doctor
         return doctor(self._df, key=key)
 
+    def learn(self, **kwargs: Any) -> Any:
+        """Learn a Guard contract from this approved DataFrame."""
+        from arnio._monitor import learn
+        return learn(self._df, **kwargs)
+
+    def guard(self, contract: Any, **kwargs: Any) -> Any:
+        """Check this DataFrame against a contract or local contract file."""
+        from arnio._monitor import guard
+        return guard(self._df, contract, **kwargs)
+
     def diff(self, after: pd.DataFrame, *, key: str) -> Any:
         """Compare this snapshot with a newer one by key."""
         from arnio._diff import diff

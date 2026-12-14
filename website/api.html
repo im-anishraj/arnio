@@ -106,6 +106,7 @@
           <a href="#io" class="sidebar-nav-link">Read data with pandas</a>
           <a href="#frame" class="sidebar-nav-link">DataFrame inputs</a>
           <a href="#doctor" class="sidebar-nav-link">Data Doctor</a>
+          <a href="#guard" class="sidebar-nav-link">Arnio Guard</a>
         <a href="#schema" class="sidebar-nav-link">Schema and fields</a>
           <a href="#validate" class="sidebar-nav-link">validate and check</a>
           <a href="#quality" class="sidebar-nav-link">profile and suggest</a>
@@ -119,7 +120,7 @@
       </aside>
       <article class="docs-content">
         <header class="guide-header">
-          <span class="kicker">PYTHON &nbsp; / &nbsp; v2.5.0</span>
+          <span class="kicker">PYTHON &nbsp; / &nbsp; v2.6.0</span>
           <h1>API reference</h1>
           <p>Use <code>import arnio as ar</code> alongside pandas. Choose a check, inspect the result and decide which changes to apply.</p>
         </header>
@@ -162,6 +163,11 @@ report.show()</code></pre></div>
         <h2 id="keys">preview_keys and KeyPreview</h2>
         <p><strong>Requires Arnio 2.1+.</strong> <code>ar.preview_keys(df, key="id", steps=["strip", "lower"])</code> checks one nonblank text key. Available operations are <code>strip</code>, <code>lower</code>, <code>casefold</code> and <code>unpad_digits</code> for ASCII digits.</p><p><code>existing_duplicates</code> records original groups. Each new collision records its first operation, one-based step and zero-based row positions. <code>blocked</code> indicates a new collision. <code>summary()</code> provides counts for logs. The full plan holds identifiers and the index in memory.</p><p>On an allowed plan, <code>plan.apply(df)</code> returns a copy. Preview again after changes to key values, key dtype or index. Ordinary pandas operations and <code>ar.clean</code> run independently. <a href="docs.html#keys">Try the example</a>.</p>
 
+        <h2 id="guard">Arnio Guard</h2>
+        <p><strong>Arnio 2.6+.</strong> <code>ar.learn(df, key=None, immutable=(), impact=None, allow_extra=True, allow_removals=False, drift=None)</code> returns a <code>DataContract</code>. All options after the frame are keyword-only. Use <code>contract.save(path)</code> to create a new JSON or YAML file. YAML requires <code>arnio[yaml]</code>.</p>
+        <p><code>ar.guard(df, contract, baseline=None, drift=None)</code> accepts a contract or its path. Pass optional arguments by name. Use <code>df.arnio.learn()</code> and <code>df.arnio.guard(contract)</code> on pandas frames. Provide an approved <code>baseline</code> when protecting immutable fields.</p>
+        <p><code>ar.DriftConfig(max_row_change=0.5, max_null_increase=0.05, max_mean_change=0.2, max_distribution_shift=0.2, severity="warning")</code> sets fractional limits. Null increases use percentage points. Pass <code>None</code> to disable a limit or <code>severity="error"</code> to block on drift.</p>
+        <p><code>GuardReport.status</code> is PASS, REVIEW or BLOCKED. Inspect <code>findings</code>, <code>added</code>, <code>removed</code>, <code>changed</code> and <code>impact_total</code>. Call <code>show()</code>, <code>summary()</code>, <code>to_json()</code> or <code>to_html()</code>. Reports can disclose column names and aggregates. <a href="docs.html#guard">Try the example</a> or read the <a href="https://github.com/im-anishraj/arnio/blob/main/docs/guard.md">full policy guide</a>.</p>
         <h2 id="merge">Merge and compare</h2>
         <p><strong>Arnio 2.3+.</strong> <code>ar.preview_merge(left, right, on="id", how="left", steps=["strip"], protect=["amount"])</code> forecasts a single-key join. Edits apply to the left key only. Check <code>plan.changes</code>, <code>plan.totals</code> and <code>plan.blocked_reasons</code> first. Use <code>plan.apply(left, right)</code> for a ready plan. A blocked plan cannot be applied.</p>
         <p><code>ar.diff(before, after, key="id")</code> compares snapshots by unique ID. <code>ar.inspect(df, key="id")</code> ranks quality issues. Both expose <code>report()</code>, <code>to_json()</code> and <code>to_html()</code>.</p>
@@ -212,6 +218,6 @@ report.show()</code></pre></div>
   </footer>
   <script src="js/main.js?v=a13b46f7" defer></script>
   <script src="js/code.js?v=c1308cc2" defer></script>
-  <script src="js/search.js?v=a0e314a6" defer></script>
+  <script src="js/search.js?v=02649aa8" defer></script>
 </body>
 </html>

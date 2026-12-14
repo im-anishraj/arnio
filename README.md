@@ -16,7 +16,7 @@ Catch duplicate IDs, validate schemas, and preview how pandas joins and cleaning
 [![CI](https://img.shields.io/github/actions/workflow/status/im-anishraj/arnio/ci.yml?branch=main&label=tests)](https://github.com/im-anishraj/arnio/actions/workflows/ci.yml)
 [![Apache License 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](https://github.com/im-anishraj/arnio/blob/main/LICENSE)
 
-[Try the merge playground](https://arniolib.vercel.app/#merge-playground) · [Quick start](#quick-start) · [Data Doctor](#data-doctor) · [Benchmarks](#benchmarks) · [CLI](#command-line) · [API](https://arniolib.vercel.app/api.html) · [Release notes](https://github.com/im-anishraj/arnio/releases) · [Contributors](#contributors)
+[Try the merge playground](https://arniolib.vercel.app/#merge-playground) · [Quick start](#quick-start) · [Data Doctor](#data-doctor) · [Arnio Guard](#arnio-guard) · [Benchmarks](#benchmarks) · [CLI](#command-line) · [API](https://arniolib.vercel.app/api.html) · [Release notes](https://github.com/im-anishraj/arnio/releases) · [Contributors](#contributors)
 
 ## Three orders. Same total. Wrong customer.
 
@@ -36,7 +36,7 @@ Arnio finds the exact step and the affected rows. You can review the matches loc
 Use Python 3.10 or newer. Try the three-order example in your terminal with the built-in offline demo.
 
 ```bash
-python -m pip install --upgrade "arnio>=2.5"
+python -m pip install --upgrade "arnio>=2.6"
 arnio demo
 ```
 
@@ -124,10 +124,41 @@ The preview combines proposed whitespace trimming and duplicate removal. It leav
 - **Warnings** include mixed types, blank or missing values and format problems in email-named columns. Data Doctor flags values outside the 1.5 IQR fences for columns with at least five finite measurements. These are review prompts. CSV values stay as text, with temporary parsing for numeric checks. A column with at least 80% numeric text and some failed parses gets a mixed-text warning. The key, common identifier names and zero-padded codes skip numeric checks.
 - **Memory estimates** compare pandas deep memory usage before and after trial conversions of repeated strings to categories and integers to smaller types. Savings include only candidates that round-trip to the original values and use fewer bytes. The percentage uses total DataFrame memory including the index. Review future values and category semantics before changing a dtype.
 
+## Arnio Guard
+
+**New in 2.6.0.** Keep accepting new orders while catching a change to the customer on an existing order. Learn a contract from a trusted snapshot, review its limits and run it on each import.
+
+```python
+import pandas as pd
+import arnio as ar
+
+approved = pd.DataFrame({
+    "order_id": [101, 102, 103],
+    "customer_id": ["AC7", "b2", "c3"],
+    "amount": [8000, 5000, 2000],
+})
+contract = ar.learn(approved, key="order_id", immutable=["customer_id"],
+                    impact="amount", drift=ar.DriftConfig(max_null_increase=0.02))
+incoming_orders = approved.assign(customer_id=["ac7", "b2", "c3"])
+result = ar.guard(incoming_orders, contract, baseline=approved)
+result.show()
+assert result.blocked and result.changed == 1 and result.impact_total == 8000
+```
+
+The affected amount is the sum of the original amounts on changed orders. Each affected order counts once. For immutable fields, supply a trusted baseline each time. The contract stores aggregate statistics and rules. It contains no customer mapping.
+
+```bash
+arnio learn approved.csv --key order_id --immutable customer_id --impact amount -o orders.arnio.json
+arnio guard today.csv --contract orders.arnio.json --baseline approved.csv --json
+```
+
+A warning returns **REVIEW**. Add `--fail-on-warning` to fail the job on warnings too. A broken rule returns **BLOCKED** and exit code 1. [Read the Guard guide](https://github.com/im-anishraj/arnio/blob/main/docs/guard.md) or [run the self-contained example](https://github.com/im-anishraj/arnio/blob/main/examples/guard_orders.py).
+
 ## Choose a check
 
 | Question | Start with |
 | --- | --- |
+| Can I accept this import under my approved rules? | `ar.guard(today, contract, baseline=approved)` |
 | What needs attention in a new dataset? | `ar.doctor(df).show()` |
 | Could a join duplicate revenue or switch a customer? | `ar.preview_merge(left, right, on="id", protect=["amount"])` |
 | Which step makes two IDs identical? | `ar.preview_keys(df, key="id", steps=["strip", "lower"])` |
@@ -242,6 +273,8 @@ arnio check orders.csv --key order
 arnio check orders.csv --schema orders.json --json
 arnio inspect orders.csv --html inspection.html
 arnio diff yesterday.csv today.csv --key order --fail-on-change
+arnio learn orders.csv --key order
+arnio guard today.csv --contract orders.arnio.json --fail-on-warning
 arnio steps
 arnio info
 ```
@@ -252,7 +285,7 @@ Exit codes are **0** for success, **1** for a failed check or requested change d
 
 ### Update notices
 
-After a successful text command in an interactive terminal, Arnio checks PyPI at most once every 24 hours. When a newer stable release supports your Python environment, a notice on stderr shows both versions and the upgrade command. You decide when to run it.
+The `learn` and `guard` commands always run offline. After other eligible text commands succeed in an interactive terminal, Arnio checks PyPI at most once every 24 hours. When a newer stable release supports your Python environment, a notice on stderr shows both versions and the upgrade command. You decide when to run it.
 
 To check immediately, run `arnio update-check` or use `print(ar.check_for_updates())` in Python. For scripts, `arnio update-check --json` returns `installed`, `latest` and `update_available`. If the check is inconclusive, the last two fields are `null` and the command exits with code 2.
 

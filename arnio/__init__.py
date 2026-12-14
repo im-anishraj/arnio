@@ -11,6 +11,9 @@ Validate, clean, and profile pandas DataFrames.
 
 # -- Integrations (side-effect: registers pandas accessor) ------------------
 import arnio.integrations  # noqa: F401
+from arnio._contract import DataContract as DataContract
+from arnio._contract import DriftConfig as DriftConfig
+from arnio._contract import load_contract as load_contract
 from arnio._diff import ColumnDelta as ColumnDelta
 from arnio._diff import DatasetDiff as DatasetDiff
 from arnio._diff import diff as diff
@@ -20,6 +23,8 @@ from arnio._guard import Collision as Collision
 from arnio._guard import KeyConflict as KeyConflict
 from arnio._guard import KeyPreview as KeyPreview
 from arnio._guard import preview_keys as preview_keys
+from arnio._guard_report import GuardFinding as GuardFinding
+from arnio._guard_report import GuardReport as GuardReport
 from arnio._inspect import Finding as Finding
 from arnio._inspect import Inspection as Inspection
 from arnio._inspect import inspect as inspect
@@ -27,6 +32,8 @@ from arnio._merge import MatchChange as MatchChange
 from arnio._merge import MergePreview as MergePreview
 from arnio._merge import MergeTotal as MergeTotal
 from arnio._merge import preview_merge as preview_merge
+from arnio._monitor import guard as guard
+from arnio._monitor import learn as learn
 from arnio._protection import Protection as Protection
 from arnio._protection import ProtectionError as ProtectionError
 from arnio._protection import Violation as Violation
@@ -109,16 +116,20 @@ __all__ = [
     "Collision",
     "ColumnDelta",
     "ColumnProfile",
+    "DataContract",
     "DatasetDiff",
     "Date",
     "DateTime",
     "DoctorReport",
+    "DriftConfig",
     "Email",
     # Field types
     "Field",
     "FieldDiff",
     "Finding",
     "Float",
+    "GuardFinding",
+    "GuardReport",
     "IPAddress",
     "Inspection",
     "Int",
@@ -153,9 +164,12 @@ __all__ = [
     "diff",
     "diff_schemas",
     "doctor",
+    "guard",
     "infer_schema",
     "inspect",
+    "learn",
     "list_steps",
+    "load_contract",
     "max_row_loss",
     "no_new_nulls",
     "preserve_sum",

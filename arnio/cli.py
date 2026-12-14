@@ -106,6 +106,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     demo.add_argument("--json", action="store_true", help="print the demo results as JSON")
 
     for command, description in [
+        ("learn", "Learn a reviewable data contract from an approved CSV."),
+        ("guard", "Enforce a data contract and check for drift."),
         ("check", "Fail on empty data, duplicate rows or schema violations."),
         ("doctor", "Diagnose CSV quality, estimate memory savings and suggest fixes."),
         ("inspect", "Rank CSV quality issues and show review suggestions."),
@@ -114,14 +116,44 @@ def main(argv: Sequence[str] | None = None) -> int:
         sub = commands.add_parser(command, help=description, description=description,
                                   allow_abbrev=False)
         sub.add_argument("file", type=Path, help="UTF-8 CSV with a header")
-        sub.add_argument("--key", required=command == "diff", help="Unique identifier column")
+        if command != "guard":
+            sub.add_argument("--key", required=command == "diff", help="Unique identifier column")
+        if command in ("guard", "learn"):
+            for flag, metric in (
+                ("row-change", "relative row count change"),
+                ("null-increase", "increase in missing fraction"),
+                ("mean-change", "relative mean change"),
+                ("distribution-shift", "total variation distance"),
+            ):
+                sub.add_argument("--max-" + flag, metavar="LIMIT",
+                                 help=f"Limit for {metric}, e.g. 0.10 or off")
+            sub.add_argument("--drift-severity", choices=["warning", "error"],
+                             help="Treat drift as a warning or a blocking error")
+            if command == "guard":
+                sub.epilog = ("Drift options override this run only. Exit codes are 0 for pass or review, "
+                              "1 for blocked or warnings with --fail-on-warning, and 2 for invalid input.")
+            else:
+                sub.epilog = ("Start with approved data. Use --key when protecting immutable fields. "
+                              "Review the contract before running arnio guard.")
         output = sub.add_mutually_exclusive_group()
         output.add_argument("--json", action="store_true", help="Return JSON")
-        if command == "check":
+        if command == "learn":
+            output.add_argument("-o", "--output", type=Path,
+                                help="New JSON or YAML contract (default <input>.arnio.json)")
+            sub.add_argument("--immutable", action="append", default=[], metavar="COLUMN",
+                             help="Protect a field across matched records. Repeat for more fields")
+            sub.add_argument("--impact", metavar="COLUMN", help="Total the affected baseline amounts")
+            sub.add_argument("--strict", action="store_true", help="Reject unexpected columns")
+            sub.add_argument("--allow-removals", action="store_true", help="Permit missing baseline keys")
+        elif command == "check":
             sub.add_argument("--schema", type=Path, help="Validate against an Arnio JSON or YAML schema instead of checking duplicate rows")
         else:
             output.add_argument("--html", nargs="?", const="-", metavar="OUTPUT",
                                 help="Write a new HTML file or print HTML to stdout")
+        if command == "guard":
+            sub.add_argument("--contract", type=Path, required=True, help="Approved JSON or YAML contract")
+            sub.add_argument("--baseline", type=Path, help="Trusted earlier CSV, required for immutable fields")
+            sub.add_argument("--fail-on-warning", action="store_true", help="Also exit 1 for warnings")
         if command == "doctor":
             sub.add_argument("--fail-on-error", action="store_true", help="Return 1 if the report contains errors")
         if command == "diff":
@@ -151,15 +183,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         _show_steps(args.json)
     elif args.command == "info":
         _show_info(args.json)
-    elif args.command in ("check", "inspect", "doctor", "diff"):
+    elif args.command in ("check", "inspect", "doctor", "diff", "learn", "guard"):
         from arnio._files import run_file_command
 
         try:
             status = run_file_command(args)
-        except (OSError, csv.Error, ArnioError, ImportError, ValueError, TypeError, KeyError, AttributeError) as exc:
+        except (OSError, csv.Error, ArnioError, ImportError, ValueError, TypeError, KeyError, AttributeError, OverflowError, RecursionError) as exc:
             print(f"arnio {args.command}: {exc}", file=sys.stderr)
             return 2
-        if status:
+        if status or args.command in ("learn", "guard"):
             return status
     else:
         parser.print_help()

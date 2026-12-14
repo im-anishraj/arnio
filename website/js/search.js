@@ -39,6 +39,16 @@ if (searchInput && resultsBox) {
     },
     { title: 'Agent resources · llms.txt', page: 'agents.html#resources' },
     {
+      title: 'Arnio Guard · data contracts and drift',
+      page: 'docs.html#guard',
+      keywords: 'arnio guard arnio learn immutable baseline contract csv',
+    },
+    {
+      title: 'ar.guard, ar.learn and DriftConfig',
+      page: 'api.html#guard',
+      keywords: 'DataContract GuardReport distribution shift threshold',
+    },
+    {
       title: 'Data Doctor · diagnose a CSV or DataFrame',
       page: 'docs.html#doctor',
       keywords: 'arnio doctor email missing html report',
@@ -78,8 +88,8 @@ if (searchInput && resultsBox) {
       keywords: 'performance speed',
     },
     {
-      title: 'Changelog · Arnio 2.5.0',
-      page: 'changelog.html#v250',
+      title: 'Changelog · Arnio 2.6.0',
+      page: 'changelog.html#v260',
       keywords: 'release notes',
     },
     {

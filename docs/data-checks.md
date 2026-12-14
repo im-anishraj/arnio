@@ -78,6 +78,10 @@ Both functions also work as `df.arnio.diff(after, key="order")` and `df.arnio.in
 - Inspection ranks errors before warnings and informational findings. Duplicate rows and invalid or conflicting keys are errors. The optional key also checks for collisions from trimming. The underlying profile score is independent of these checks. The suggested preview considers eligible whitespace edits and duplicate removal. It never applies edits or chooses missing-value replacements.
 - Both reports support `report()`, `summary()`, `to_json()` and `to_html()`. HTML works offline. Exports omit raw row values but can reveal column names and statistics. Treat them as private. Suggested expressions assume a frame named `df`. Review them locally.
 
+## Enforce import rules with Arnio Guard
+
+With version 2.6 or newer, [learn a contract](guard.md) from an approved import. Guard can allow new records while rejecting changes to protected fields on existing records. Use `diff` for a full comparison and `guard` to fail only on the selected rules.
+
 ## Check files and automate validation
 
 ```bash

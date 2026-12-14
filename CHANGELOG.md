@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.6.0] — 2026-12-15
+
+### Added
+
+- Learn a versioned, editable data contract with `ar.learn` or `df.arnio.learn` and check subsequent snapshots with `ar.guard`. Store contracts locally as JSON or optional YAML.
+- Protect fields by key, allow new records, flag removals and calculate the original amounts on affected records once per key.
+- Configure thresholds for row count, missing rates, means and distributions. Use `arnio learn` and `arnio guard` for UTF-8 CSV files, CI exit codes and aggregate JSON or offline HTML reports.
+
 ### Changed
 
 - Adopted the Apache License 2.0 for Arnio and new contributions. Both the wheel and source archive include the original MIT notice in `NOTICE.txt`. Existing MIT releases keep their original terms.
