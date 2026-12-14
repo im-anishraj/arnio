@@ -1,7 +1,7 @@
 <div align="center">
   <picture>
     <source media="(prefers-reduced-motion: no-preference)" srcset="./assets/arnio.gif">
-    <img src="https://raw.githubusercontent.com/im-anishraj/arnio/b9f71915bf230c3612e70258c48e3924b048b2a0/assets/arnio_banner.png" alt="Arnio — Trust every DataFrame." width="100%">
+    <img src="https://raw.githubusercontent.com/im-anishraj/arnio/b9f71915bf230c3612e70258c48e3924b048b2a0/assets/arnio_banner.png" alt="Arnio flags a pandas join that would move an ₹8,000 order from Asha to Ravi without changing the total." width="100%">
   </picture>
 </div>
 
@@ -16,7 +16,7 @@ Catch duplicate IDs, validate schemas, and preview how pandas joins and cleaning
 [![CI](https://img.shields.io/github/actions/workflow/status/im-anishraj/arnio/ci.yml?branch=main&label=tests)](https://github.com/im-anishraj/arnio/actions/workflows/ci.yml)
 [![MIT license](https://img.shields.io/pypi/l/arnio)](https://github.com/im-anishraj/arnio/blob/main/LICENSE)
 
-[Try the merge playground](https://arniolib.vercel.app/#merge-playground) · [Quick start](#quick-start) · [Data Doctor](#data-doctor) · [Benchmarks](#benchmarks) · [CLI](#command-line) · [API](https://arniolib.vercel.app/api.html) · [Release notes](https://github.com/im-anishraj/arnio/releases)
+[Try the merge playground](https://arniolib.vercel.app/#merge-playground) · [Quick start](#quick-start) · [Data Doctor](#data-doctor) · [Benchmarks](#benchmarks) · [CLI](#command-line) · [API](https://arniolib.vercel.app/api.html) · [Release notes](https://github.com/im-anishraj/arnio/releases) · [Contributors](#contributors)
 
 ## Three orders. Same total. Wrong customer.
 
@@ -286,6 +286,16 @@ Add this step after checkout and Python setup. Replace the sample paths with fil
 - Integer rules reject fractions and non-finite values. Empty column lists select nothing. Unknown column names raise errors.
 - In 2.3, new JSON pipelines preserve typed replacement keys. Regenerate older pipelines if their numeric keys were converted to strings. Use the 2.3 reader for the new format.
 - For V1 users, see the [migration guide](https://arniolib.vercel.app/docs.html#migration) and [legacy source](https://github.com/im-anishraj/arnio/tree/legacy/native-v1).
+
+## Contributors
+
+<picture>
+  <source media="(prefers-reduced-motion: no-preference)" srcset="./assets/contributors.gif">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./assets/contributors.png">
+  <img src="https://raw.githubusercontent.com/im-anishraj/arnio/main/assets/contributors.png" alt="GitHub avatars of 281 Arnio contributors" width="100%">
+</picture>
+
+[Find a contributor by username](https://github.com/im-anishraj/arnio/blob/main/docs/contributors.md)
 
 ## Learn more
 
