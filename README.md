@@ -1,5 +1,8 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/im-anishraj/arnio/9637ec31157420b195c6a16a411336acaae6d295/assets/arnio_banner.png" alt="Arnio — Data trust for Python" width="720">
+  <picture>
+    <source media="(prefers-reduced-motion: no-preference)" srcset="./assets/arnio.gif">
+    <img src="https://raw.githubusercontent.com/im-anishraj/arnio/9637ec31157420b195c6a16a411336acaae6d295/assets/arnio_banner.png" alt="Arnio — Data trust for Python" width="100%">
+  </picture>
 </div>
 
 # Arnio
