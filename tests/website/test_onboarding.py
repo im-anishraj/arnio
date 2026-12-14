@@ -10,7 +10,7 @@ from xml.etree import ElementTree
 
 import pytest
 
-SITE = Path(__file__).resolve().parents[1] / "website"
+SITE = Path(__file__).resolve().parents[2] / "website"
 
 
 def read(name):
@@ -38,7 +38,8 @@ def test_brand_assets_match_originals():
         content = read(page.name)
         assert content.count('src="assets/Icon.png"') >= 3, page
         for tag in ("og:image", "twitter:image"):
-            assert f'{tag}" content="https://arniolib.vercel.app/assets/arnio_banner.png"' in content
+            banner = re.escape("https://arniolib.vercel.app/assets/arnio_banner.png")
+            assert re.search(rf'{tag}"\s+content="{banner}"', content), page
 
 
 def test_only_the_homepage_loads_the_intro_before_page_content():
@@ -54,7 +55,7 @@ def test_benchmark_picker_matches_the_published_million_row_results():
     table = read("benchmarks.html").split('<table class="timings">')[1].split("</table>")[0]
     results = re.findall(
         r'<th scope="row">([^<]+)</th><td>([\d.]+)</td><td>([\d.]+)</td>'
-        r'<td><strong>([\d.]+)×</strong>',
+        r'<td><strong>([\d.]+)\N{MULTIPLICATION SIGN}</strong>',
         table,
     )
     options = re.findall(
@@ -75,9 +76,12 @@ def example(page, name):
 
 @pytest.mark.parametrize("page", ["index.html", "agents.html"])
 def test_install_prompt(page):
-    (source,) = re.findall(
-        r'id="install-prompt">(.*?)</(?:template|pre)>', read(page), re.S
+    ((element, source),) = re.findall(
+        r'<(template|pre) id="install-prompt">(.*?)</\1\s*>', read(page), re.S
     )
+    # Browsers strip a single leading newline inside a pre element.
+    if element == "pre":
+        source = source.removeprefix("\n")
     assert html.unescape(source) == read("install-prompt.txt").strip()
     assert "data-copy-prompt" in read(page)
 

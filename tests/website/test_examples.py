@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-SITE = Path(__file__).resolve().parents[1] / "website"
+SITE = Path(__file__).resolve().parents[2] / "website"
 
 
 def run_example(page, example, assertions):

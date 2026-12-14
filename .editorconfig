@@ -15,11 +15,6 @@ indent_size = 4
 indent_style = space
 indent_size = 4
 
-# C/C++
-[*.{c,cc,cpp,cxx,h,hh,hpp,hxx}]
-indent_style = space
-indent_size = 4
-
 # YAML
 [*.{yml,yaml}]
 indent_style = space

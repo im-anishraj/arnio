@@ -1,4 +1,6 @@
-.site-loader { display: none; }
+.site-loader {
+  display: none;
+}
 @media screen and (prefers-reduced-motion: no-preference) {
   .site-loader {
     position: fixed;
@@ -15,14 +17,21 @@
     user-select: none;
     transition: opacity 220ms ease-out 130ms;
   }
-  .site-loader.is-ready { opacity: 0; }
-  .site-loader.is-ready .loader-brand { animation: hide-brand 130ms ease-in both; }
+  .site-loader.is-ready {
+    opacity: 0;
+  }
+  .site-loader.is-ready .loader-brand {
+    animation: hide-brand 130ms ease-in both;
+  }
   .loader-brand {
     display: grid;
     justify-items: center;
-    gap: .22em;
-    font: 700 clamp(2.5rem, 12vmin, 4.25rem)/1 Georgia, "Times New Roman", serif;
-    letter-spacing: -.065em;
+    gap: 0.22em;
+    font:
+      700 clamp(2.5rem, 12vmin, 4.25rem)/1 Georgia,
+      'Times New Roman',
+      serif;
+    letter-spacing: -0.065em;
   }
   .loader-brand svg {
     width: 2.15em;
@@ -35,42 +44,77 @@
   .loader-brand rect {
     transform-box: fill-box;
     transform-origin: center;
-    transform: scale(.68, .94);
-    animation: jump-tile 450ms var(--jump) forwards, join-mark 500ms var(--join) forwards;
+    transform: scale(0.68, 0.94);
+    animation:
+      jump-tile 450ms var(--jump) forwards,
+      join-mark 500ms var(--join) forwards;
   }
   .loader-brand span {
-    padding-right: .065em;
+    padding-right: 0.065em;
     animation: show-name 360ms 1580ms var(--ease) both;
   }
 
-  @keyframes show-squares { from { opacity: 0; } }
+  @keyframes show-squares {
+    from {
+      opacity: 0;
+    }
+  }
   @keyframes jump-tile {
-    0%, 100% { transform: translateY(0) scale(.68, .94); }
-    9%, 90% {
-      transform: translateY(7px) scale(.77, .77);
-      animation-timing-function: cubic-bezier(.33, .67, .67, 1);
+    0%,
+    100% {
+      transform: translateY(0) scale(0.68, 0.94);
+    }
+    9%,
+    90% {
+      transform: translateY(7px) scale(0.77, 0.77);
+      animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1);
     }
     49% {
-      transform: translateY(-158px) rotate(12deg) scale(.68, .94);
-      animation-timing-function: cubic-bezier(.33, 0, .67, .33);
+      transform: translateY(-158px) rotate(12deg) scale(0.68, 0.94);
+      animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
     }
   }
   /* The group travels to its final cell while the square arcs above that path. */
   @keyframes place-tile {
-    from { transform: translate(var(--dx), var(--dy)); }
-    to { transform: translate(0, 0); }
+    from {
+      transform: translate(var(--dx), var(--dy));
+    }
+    to {
+      transform: translate(0, 0);
+    }
   }
   @keyframes join-mark {
-    0% { transform: translateY(0) scale(.68, .94); animation-timing-function: ease-out; }
-    45% { transform: translateY(-134px) scale(.68, .94); animation-timing-function: ease-in; }
-    88% { transform: translateY(3px) scale(1.02, .94); }
-    100% { transform: none; }
+    0% {
+      transform: translateY(0) scale(0.68, 0.94);
+      animation-timing-function: ease-out;
+    }
+    45% {
+      transform: translateY(-134px) scale(0.68, 0.94);
+      animation-timing-function: ease-in;
+    }
+    88% {
+      transform: translateY(3px) scale(1.02, 0.94);
+    }
+    100% {
+      transform: none;
+    }
   }
   @keyframes show-name {
-    from { opacity: 0; transform: translateY(.35em); clip-path: inset(0 0 100%); }
-    to { opacity: 1; transform: translateY(0); clip-path: inset(0 0 -.12em); }
+    from {
+      opacity: 0;
+      transform: translateY(0.35em);
+      clip-path: inset(0 0 100%);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+      clip-path: inset(0 0 -0.12em);
+    }
   }
   @keyframes hide-brand {
-    to { opacity: 0; transform: scale(.96); }
+    to {
+      opacity: 0;
+      transform: scale(0.96);
+    }
   }
 }

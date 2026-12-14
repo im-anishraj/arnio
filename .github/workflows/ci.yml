@@ -47,7 +47,7 @@ jobs:
       - name: Run tests
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: |
-          pytest tests/ -v --cov=arnio --cov-report=xml
+          pytest tests/ --ignore=tests/website -v --cov=arnio --cov-report=xml
 
       - name: Upload coverage
         if: matrix.os == 'ubuntu-24.04' && matrix.python-version == '3.13'
@@ -95,7 +95,7 @@ jobs:
           python -I -c "from importlib.metadata import version; import arnio; print(arnio.__file__); assert arnio.__version__ == version('arnio')"
           python -I "$GITHUB_WORKSPACE/examples/quickstart.py"
           python -I "$GITHUB_WORKSPACE/examples/key_preview.py"
-          python -I -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests" -q
+          python -I -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests" --ignore="$GITHUB_WORKSPACE/tests/website" -q
       - name: Check the README against the installed wheel
         working-directory: ${{ runner.temp }}
         run: python -I "$GITHUB_WORKSPACE/tools/check_readme.py"

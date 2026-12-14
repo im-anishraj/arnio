@@ -74,9 +74,11 @@ Changelog = "https://github.com/im-anishraj/arnio/blob/main/CHANGELOG.md"
 packages = ["arnio"]
 
 [tool.hatch.build.targets.sdist]
+# These tests depend on website files or release tools outside the archive.
+exclude = ["/tests/website"]
 include = [
     "/arnio",
-    "/tests",
+    "/tests/**/*.py",
     "/examples",
     "/docs/data-checks.md",
     "/LICENSE",

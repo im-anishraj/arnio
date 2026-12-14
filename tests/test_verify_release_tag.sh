@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Tests for scripts/verify_release_tag.sh.
+# Tests for tools/verify_release_tag.sh.
 #
 # Proves the release-tag guard accepts a real existing tag and rejects the
 # unsafe cases the maintainer flagged: a missing tag, a branch with a
@@ -9,7 +9,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VERIFY="${SCRIPT_DIR}/scripts/verify_release_tag.sh"
+VERIFY="${SCRIPT_DIR}/tools/verify_release_tag.sh"
 
 PASS=0
 FAIL=0

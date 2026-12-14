@@ -3,7 +3,13 @@ name: Website Smoke
 on:
   push:
     branches: [main, "integration/**"]
-    paths: ["website/**", "website_tests/**", "scripts/check_website.py", ".github/workflows/website-smoke.yml"]
+    paths:
+      - "website/**"
+      - "tests/website/**"
+      - "tools/check_website.py"
+      - "assets/**"
+      - "README.md"
+      - ".github/workflows/website-smoke.yml"
   pull_request:
     branches: [main, v2]
   workflow_dispatch:
@@ -23,22 +29,22 @@ jobs:
         with:
           python-version: "3.12"
       - name: Check links, fragments and shared assets
-        run: python scripts/check_website.py
+        run: python tools/check_website.py
       - name: Exercise code copying and page transitions
         run: node --test website/js/code.test.js website/js/tests/page-transition.test.js
       - name: Test search targets and run the examples against this checkout
         run: |
           python -m pip install . pytest
-          python -m pytest -q website_tests/
+          python -m pytest -q tests/website/
       - name: Exercise site navigation, search and clipboard in Chrome
         run: |
           python -m pip install playwright
-          python website_tests/browser_smoke.py
+          python tests/website/browser_smoke.py
       - name: Check the published quick start in isolation
         run: |
           python -m pip install --no-deps --force-reinstall arnio==2.0.0
-          python -I -m pytest -q --import-mode=importlib website_tests/test_examples.py -k published
+          python -I -m pytest -q --import-mode=importlib tests/website/test_examples.py -k published
       - name: Check all 2.1 examples against the published wheel
         run: |
           python -m pip install --no-deps --force-reinstall arnio==2.1.0
-          python -I -m pytest -q --import-mode=importlib website_tests/test_examples.py
+          python -I -m pytest -q --import-mode=importlib tests/website/test_examples.py

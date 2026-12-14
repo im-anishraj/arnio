@@ -1,7 +1,7 @@
 import re
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_docs_and_api_load_search_js():
@@ -18,7 +18,7 @@ def test_search_js_contains_keyboard_accessibility():
     assert "aria-controls" in search_js
     assert "aria-expanded" in search_js
     assert "aria-selected" in search_js
-    assert 'e.key.toLowerCase() === "k"' in search_js
+    assert re.search(r'''e\.key\.toLowerCase\(\)\s*===\s*(['"])k\1''', search_js)
     assert "ArrowDown" in search_js
     assert "ArrowUp" in search_js
     assert "Enter" in search_js
@@ -37,9 +37,9 @@ def test_search_index_contains_docs_and_api_targets():
 def test_every_search_result_has_a_destination():
     site = REPO_ROOT / "website"
     js = (site / "js" / "search.js").read_text(encoding="utf-8")
-    results = re.findall(r'page: "([^"#]+)#([^"]+)"', js)
-    assert results
-    for page, fragment in results:
+    results = re.findall(r'''page:\s*(['"])([^'"#]+)#([^'"]+)\1''', js)
+    assert len(results) == js.count("page:") > 0
+    for _, page, fragment in results:
         assert f'id="{fragment}"' in (site / page).read_text(encoding="utf-8")
 
 

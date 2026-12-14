@@ -3,17 +3,18 @@
 import json
 import os
 from functools import partial
-from itertools import product
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from itertools import product
 from pathlib import Path
 from shutil import which
 from threading import Thread
 
-import arnio as ar
 import pandas as pd
 from playwright.sync_api import expect, sync_playwright
 
-site = Path(__file__).resolve().parents[1] / "website"
+import arnio as ar
+
+site = Path(__file__).resolve().parents[2] / "website"
 handler = partial(SimpleHTTPRequestHandler, directory=str(site))
 with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
     Thread(target=server.serve_forever, daemon=True).start()

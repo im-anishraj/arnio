@@ -66,11 +66,8 @@ allowed_root_exts = {
     ".jpg",
 }
 allowed_root_names = {
-    "Makefile",
     "LICENSE",
-    "setup.py",
     ".gitignore",
-    ".clang-format",
     ".editorconfig",
     ".pre-commit-config.yaml",
 }

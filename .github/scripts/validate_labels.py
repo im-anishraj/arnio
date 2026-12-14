@@ -7,11 +7,13 @@ TEMPLATES_DIR = ".github/ISSUE_TEMPLATE"
 LABELS_FILE = ".github/labels.yml"
 
 
-def get_live_labels():
+def get_active_labels():
     with open(LABELS_FILE) as f:
         data = yaml.safe_load(f)
     labels = set()
-    for group in data.values():
+    for category, group in data.items():
+        if category == "legacy":
+            continue
         if isinstance(group, list):
             for item in group:
                 if isinstance(item, str):
@@ -33,14 +35,14 @@ def get_template_labels():
 
 
 def main():
-    live = get_live_labels()
+    active = get_active_labels()
     templates = get_template_labels()
     errors = []
 
     for fname, labels in templates.items():
         for label in labels:
-            if label not in live:
-                errors.append(f"  [{fname}] unknown label: '{label}'")
+            if label not in active:
+                errors.append(f"  [{fname}] unknown or legacy label: '{label}'")
 
     if errors:
         print("Label mismatch found:")
@@ -48,7 +50,7 @@ def main():
             print(e)
         sys.exit(1)
     else:
-        print("All template labels match live taxonomy.")
+        print("All template labels match the active labels.")
 
 
 if __name__ == "__main__":

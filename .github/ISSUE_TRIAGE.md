@@ -85,8 +85,6 @@ Which part of the codebase does this touch?
 
 | Label | Covers |
 |:---|:---|
-| `area:csv-parser` | Legacy V1 CSV reading |
-| `area:cpp-core` | Legacy V1 native runtime |
 | `area:python-api` | Python API in `arnio/` — IO, pipeline, conversion |
 | `area:pipeline` | Step registry, pipeline executor, custom steps |
 | `area:cleaning` | Cleaning primitives — drop_nulls, fill_nulls, dedup, etc. |
@@ -95,7 +93,7 @@ Which part of the codebase does this touch?
 | `area:quality` | Data quality engine, profiling, validation, suggestions |
 | `area:schema` | Schema definition, type casting, validation |
 | `area:docs` | README, architecture docs, guides, examples |
-| `area:website` | arnio.vercel.app, landing page, tutorials |
+| `area:website` | [Arnio website](https://arniolib.vercel.app/), landing page, tutorials |
 | `area:ci-packaging` | GitHub Actions, PyPI wheels, releases |
 | `area:benchmarks` | Performance testing, reproduction scripts |
 | `area:examples` | Usage examples, notebooks, tutorials |
@@ -121,11 +119,14 @@ Where is the issue in the lifecycle?
 ### Other labels
 
 - Use `good-first-issue` for a well-scoped first contribution and `help-wanted` to invite additional help.
-- Use `memory-safety` for memory safety problems in native code.
 - Use `duplicate`, `invalid`, or `wontfix` to explain a closure.
 - Dependabot and release tooling use `dependencies`, `autorelease: pending`, and `autorelease: tagged`.
 
 The [label list](labels.yml) includes all repository labels.
+
+### Legacy V1 labels
+
+Keep `area:csv-parser`, `area:cpp-core`, and `memory-safety` on historical issues and pull requests for the [native V1 code](https://github.com/im-anishraj/arnio/tree/legacy/native-v1). For current reports, choose the affected Python area, such as `area:cleaning` or `area:pandas-interop`.
 
 ---
 
@@ -183,12 +184,12 @@ If any of these are missing, keep the issue at `status:needs-triage`.
 
 | Label | Value | Reasoning |
 |:---|:---|:---|
-| Priority | `priority:high` | Performance is a roadmap focus for v1.2 |
+| Priority | `priority:high` | The regression slows a common cleaning step on large inputs |
 | Difficulty | `difficulty:advanced` | Requires profiling and optimizing the cleaning engine |
 | Size | `size:l` | Hash-based comparison replacement is multi-file |
 | Status | `status:ready` | Reproducible, well-scoped, fix path is clear |
 | Type | `type:performance` | Performance improvement |
-| Area | `area:python-api` | Lives in `arnio/clean/_steps.py` |
+| Area | `area:cleaning` | The step lives in `arnio/clean/_steps.py` |
 
 ---
 
@@ -210,4 +211,4 @@ An issue should reach `status:ready` before being advertised as a good first iss
 
 - Open a [Discussion](https://github.com/im-anishraj/arnio/discussions) for triage process questions
 - Tag `@im-anishraj` on the issue for category disputes
-- See [CONTRIBUTING.md](CONTRIBUTING.md) for the contributor-side workflow
+- See [the contribution guide](../CONTRIBUTING.md) for the contributor-side workflow

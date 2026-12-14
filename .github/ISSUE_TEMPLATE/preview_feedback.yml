@@ -1,6 +1,7 @@
-name: Cleaning preview feedback
-description: Share how the development preview affected a cleaning decision.
+name: Cleaning and merge preview feedback
+description: Tell us how an Arnio preview helped you review a cleaning step, a key change, or a pandas join.
 title: "[Preview] "
+labels: ["status:needs-triage"]
 body:
   - type: markdown
     attributes:
@@ -11,8 +12,19 @@ body:
   - type: input
     id: version
     attributes:
-      label: Preview commit or demo version
-      description: Include Python and pandas versions if using Python.
+      label: Arnio, Python, and pandas versions
+      description: Run arnio --version for the installed release. Include the commit if running from source.
+    validations:
+      required: true
+  - type: dropdown
+    id: preview
+    attributes:
+      label: Which preview did you use?
+      options:
+        - Cleaning steps (preview)
+        - Identifier changes (preview_keys)
+        - Joins (preview_merge)
+        - Command line or browser demo
     validations:
       required: true
   - type: textarea

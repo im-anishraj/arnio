@@ -9,14 +9,25 @@
 }
 #merge-heading {
   font-size: clamp(2rem, 3.4vw, 3rem);
-  letter-spacing: -.04em;
+  letter-spacing: -0.04em;
   line-height: 1.1;
   text-wrap: balance;
   margin: 14px 0;
 }
-.merge-grid p { color: var(--muted); line-height: 1.6; }
-.merge-grid fieldset { min-inline-size: 0; border: 0; margin: 24px 0 0; padding: 0; }
-.merge-grid legend { font-weight: 600; margin-bottom: 6px; }
+.merge-grid p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+.merge-grid fieldset {
+  min-inline-size: 0;
+  border: 0;
+  margin: 24px 0 0;
+  padding: 0;
+}
+.merge-grid legend {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
 .merge-grid label {
   display: flex;
   gap: 14px;
@@ -27,7 +38,9 @@
   border-bottom: 1px solid var(--color-border);
   cursor: pointer;
 }
-.merge-grid label:hover { color: var(--color-accent); }
+.merge-grid label:hover {
+  color: var(--color-accent);
+}
 .merge-grid input {
   appearance: none;
   flex: none;
@@ -40,7 +53,7 @@
   cursor: pointer;
 }
 .merge-grid input::before {
-  content: "";
+  content: '';
   display: block;
   width: 16px;
   height: 16px;
@@ -48,14 +61,24 @@
   background: var(--paper);
   border-radius: 50%;
 }
-.merge-grid input:checked { background: var(--action); }
-.merge-grid input:checked::before { transform: translateX(16px); }
+.merge-grid input:checked {
+  background: var(--action);
+}
+.merge-grid input:checked::before {
+  transform: translateX(16px);
+}
 @media (prefers-reduced-motion: no-preference) {
-  .merge-grid input::before { transition: transform .17s ease; }
+  .merge-grid input::before {
+    transition: transform 0.17s ease;
+  }
 }
 @media (forced-colors: active) {
-  .merge-grid input { appearance: auto; }
-  .merge-grid input::before { display: none; }
+  .merge-grid input {
+    appearance: auto;
+  }
+  .merge-grid input::before {
+    display: none;
+  }
 }
 .merge-output {
   min-width: 0;
@@ -66,32 +89,76 @@
   box-shadow: var(--shadow);
   font-variant-numeric: tabular-nums;
 }
-.merge-heading, .merge-totals {
+.merge-heading,
+.merge-totals {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
 }
-#merge-verdict { padding: 6px 11px; border-radius: 7px; font: 600 .8rem var(--font-mono); color: var(--color-warning); letter-spacing: .04em; }
-#merge-playground[data-state="BLOCKED"] #merge-verdict, .merge-output .affected { color: var(--color-danger); }
-#merge-verdict, .merge-output .affected { background: color-mix(in srgb, currentColor 7%, transparent); }
-.merge-output table { width: 100%; margin: 20px 0; border-collapse: collapse; }
-.merge-output th, .merge-output td {
+#merge-verdict {
+  padding: 6px 11px;
+  border-radius: 7px;
+  font: 600 0.8rem var(--font-mono);
+  color: var(--color-warning);
+  letter-spacing: 0.04em;
+}
+#merge-playground[data-state='BLOCKED'] #merge-verdict,
+.merge-output .affected {
+  color: var(--color-danger);
+}
+#merge-verdict,
+.merge-output .affected {
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+.merge-output table {
+  width: 100%;
+  margin: 20px 0;
+  border-collapse: collapse;
+}
+.merge-output th,
+.merge-output td {
   padding: 11px 4px;
   border-bottom: 1px solid var(--color-border);
   text-align: left;
 }
-.merge-output th { font-size: .85rem; color: var(--muted); }
-.merge-output th:last-child, .merge-output td:last-child { text-align: right; }
-.merge-output td:nth-child(2) { font-family: var(--font-mono); }
-#merge-reason { margin-block: 14px; }
-.merge-output summary { cursor: pointer; font-weight: 550; color: var(--color-accent); padding-block: 8px; }
-.merge-output pre { overflow-x: auto; padding-top: 48px; }
-.merge-output .code-block { margin-top: 12px; }
+.merge-output th {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.merge-output th:last-child,
+.merge-output td:last-child {
+  text-align: right;
+}
+.merge-output td:nth-child(2) {
+  font-family: var(--font-mono);
+}
+#merge-reason {
+  margin-block: 14px;
+}
+.merge-output summary {
+  cursor: pointer;
+  font-weight: 550;
+  color: var(--color-accent);
+  padding-block: 8px;
+}
+.merge-output pre {
+  overflow-x: auto;
+  padding-top: 48px;
+}
+.merge-output .code-block {
+  margin-top: 12px;
+}
 @media (max-width: 860px) {
-  .merge-grid { grid-template-columns: minmax(0, 1fr); }
+  .merge-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 @media (max-width: 480px) {
-  .merge-output td, .merge-output th { padding: 9px 2px; font-size: .78rem; }
+  .merge-output td,
+  .merge-output th {
+    padding: 9px 2px;
+    font-size: 0.78rem;
+  }
 }

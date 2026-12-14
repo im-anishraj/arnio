@@ -45,6 +45,16 @@ def check(directory: Path) -> None:
             if name.endswith((".whl", ".csv", ".pyc")) or name.startswith((".qa_artifacts/", "scratch/")):
                 raise ValueError(f"Development artifact shipped: {name}")
             files[name] = member
+        # Only the library tests can run from the source archive alone.
+        tests = root / "tests"
+        expected = {
+            path.relative_to(root).as_posix()
+            for path in tests.rglob("*.py")
+            if tests / "website" not in path.parents
+        }
+        packaged = {name for name in files if name.startswith("tests/")}
+        if packaged != expected:
+            raise ValueError(f"Source archive test mismatch: {packaged ^ expected}")
         for name, data in runtime.items():
             stream = archive.extractfile(files[name])
             if stream is None or stream.read() != data:

@@ -7,5 +7,5 @@ contact_links:
     url: https://github.com/im-anishraj/arnio/discussions
     about: Ask questions or start a discussion instead of opening an issue.
   - name: Contributing guide
-    url: https://github.com/im-anishraj/arnio/blob/main/.github/CONTRIBUTING.md
+    url: https://github.com/im-anishraj/arnio/blob/main/CONTRIBUTING.md
     about: Read this before making your first contribution.

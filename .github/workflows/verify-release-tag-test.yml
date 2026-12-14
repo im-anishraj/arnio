@@ -5,7 +5,7 @@ on:
     branches: [main, v2]
   push:
     branches: [main, "integration/**"]
-    paths: [".github/workflows/**", "scripts/verify_release_tag.sh", "tests/test_verify_release_tag.sh"]
+    paths: [".github/workflows/**", "tools/verify_release_tag.sh", "tests/test_verify_release_tag.sh"]
   workflow_dispatch:
 
 permissions:

@@ -7,11 +7,11 @@ Arnio uses a **BDFL** (Benevolent Dictator For Life) model.
 
 ## Contributor Ladder
 
-| Role | Responsibility | How to reach |
-|------|---------------|--------------|
-| **Contributor** | Submit PRs, report issues | Open a PR |
-| **Reviewer** | Review PRs, triage issues | Sustained quality contributions |
-| **Committer** | Merge PRs, manage releases | Invitation from BDFL |
+| Role            | Responsibility             | How to reach                    |
+| --------------- | -------------------------- | ------------------------------- |
+| **Contributor** | Submit PRs, report issues  | Open a PR                       |
+| **Reviewer**    | Review PRs, triage issues  | Sustained quality contributions |
+| **Committer**   | Merge PRs, manage releases | Invitation from BDFL            |
 
 ## Major Changes
 

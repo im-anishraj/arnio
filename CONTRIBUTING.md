@@ -1,6 +1,6 @@
 # Contributing to Arnio
 
-Thank you for your interest in contributing to Arnio!
+Before you start, read the [code of conduct](CODE_OF_CONDUCT.md) and check for an existing issue or pull request. Report vulnerabilities privately through the [security policy](SECURITY.md).
 
 ## Development Setup
 
@@ -15,18 +15,20 @@ pip install -e ".[dev]"
 ## Running Tests
 
 ```bash
-pytest tests/ -v
+python -m pytest tests/ -v
 ```
 
-With coverage:
+This runs the library tests and website examples. Use `python -m pytest tests/ --ignore=tests/website` for the library alone.
+
+To measure library coverage, run the following command.
 
 ```bash
-pytest tests/ --cov=arnio --cov-report=term-missing
+python -m pytest tests/ --ignore=tests/website --cov=arnio --cov-report=term-missing
 ```
 
 ## Code Style
 
-We use [Ruff](https://docs.astral.sh/ruff/) for linting and formatting:
+We use [Ruff](https://docs.astral.sh/ruff/) for linting and formatting.
 
 ```bash
 ruff check arnio/ tests/
@@ -41,11 +43,11 @@ mypy arnio/ --ignore-missing-imports
 
 ## Website
 
-See the [site instructions](website/README.md) for the static link checks, JavaScript tests and executable examples. Label APIs available only from a source install.
+Run `python tools/check_website.py` to check local links and `python -m pytest tests/website/` to test the examples. The [site instructions](website/README.md) cover JavaScript and browser checks. Label APIs available only from a source install.
 
 ## Architecture
 
-Arnio follows a layered architecture:
+Arnio has four main layers.
 
 1. **Public API** (`arnio/__init__.py`) — curated, stable surface
 2. **Core Engines** (`validate/`, `profile/`, `clean/`, `_guard.py`) — business logic
@@ -77,8 +79,6 @@ Use the top-level `arnio` imports in public examples.
 2. Register it in `arnio/clean/_registry.py`
 3. Write tests
 
-## Code of Conduct
+## Maintainer resources
 
-We follow the [Contributor Covenant](https://www.contributor-covenant.org/).
-Be respectful, constructive, and inclusive.
-
+See the [triage guide](.github/ISSUE_TRIAGE.md) for issue labels and the [maintainer guide](.github/MAINTAINERS.md) for reviews and releases.

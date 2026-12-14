@@ -38,16 +38,13 @@ jobs:
           set -euo pipefail
           version=$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
           if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
-            # A PR has no publishing permission. Exercise the tag path when present.
-            TAG="v$version"
-            if ! git show-ref --verify --quiet "refs/tags/$TAG"; then
-              echo "version=$version" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
+            # Test the proposed checkout, even when the version already has a tag.
+            echo "version=$version" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
           [[ "$TAG" =~ ^v2\.[0-9]+\.[0-9]+$ ]]
           test "v$version" = "$TAG"
-          bash scripts/verify_release_tag.sh "$TAG"
+          bash tools/verify_release_tag.sh "$TAG"
           source_sha=$(git rev-parse --verify "refs/tags/$TAG^{commit}")
           git merge-base --is-ancestor "$source_sha" "$GITHUB_SHA"
           # A publishing toolchain fix may follow a tag. Reject any other change.
@@ -57,7 +54,7 @@ jobs:
           git checkout --detach "$source_sha"
           test "$(git rev-parse HEAD)" = "$source_sha"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      - name: Build and check the tagged source archive and wheel
+      - name: Build and check the source archive and wheel
         run: |
           python -m pip install build twine 'hatchling==1.27.0'
           python -m build --no-isolation
@@ -77,7 +74,7 @@ jobs:
           python -m pip install "$GITHUB_WORKSPACE"/dist/*.whl pytest PyYAML
           python -m pip check
           python -I -c 'import os, arnio; from importlib.metadata import version; assert arnio.__version__ == version("arnio") == os.environ["VERSION"]'
-          python -I -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests" -q
+          python -I -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests" --ignore="$GITHUB_WORKSPACE/tests/website" -q
           python -I "$GITHUB_WORKSPACE/examples/quickstart.py"
           python -I "$GITHUB_WORKSPACE/examples/key_preview.py"
           python -I "$GITHUB_WORKSPACE/tools/check_readme.py"
@@ -127,5 +124,5 @@ jobs:
           python -m pip install --no-cache-dir --index-url https://pypi.org/simple "arnio==${TAG#v}" pytest PyYAML
           python -m pip check
           python -I -c 'import arnio, os; assert arnio.__version__ == os.environ["TAG"][1:]'
-          python -I -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests" -q
+          python -I -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests" --ignore="$GITHUB_WORKSPACE/tests/website" -q
           python -I "$GITHUB_WORKSPACE/tools/check_readme.py"

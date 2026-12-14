@@ -8,19 +8,19 @@
 
   // From left to right. Final positions and colors match arnio-icon.svg.
   const tiles = [
-    [  0,   0, 112, 81, '#00baaa'],
-    [ 69,  81, 112, 81, '#5c29ae'],
-    [183,   0, 112, 81, '#5c29ae'],
+    [0, 0, 112, 81, '#00baaa'],
+    [69, 81, 112, 81, '#5c29ae'],
+    [183, 0, 112, 81, '#5c29ae'],
     [209, 244, 111, 80, '#f14e24'],
-    [252,  82, 112, 80, '#00baaa'],
+    [252, 82, 112, 80, '#00baaa'],
     [323, 163, 111, 80, '#f14e24'],
-    [366,   0, 112, 81, '#f14e24']
+    [366, 0, 112, 81, '#f14e24'],
   ];
   const squares = tiles.map(([x, y, width, height, color], i) => {
     // Start on a common baseline, then build the logo from the top down.
     const dx = 239 + (i - 3) * 112 - x - width / 2;
     const dy = 340 - y - height / 2;
-    return `<g style="--dx:${dx}px;--dy:${dy}px;--jump:${100 + i * 70}ms;--join:${980 + y * .65}ms">
+    return `<g style="--dx:${dx}px;--dy:${dy}px;--jump:${100 + i * 70}ms;--join:${980 + y * 0.65}ms">
       <rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${color}"/>
     </g>`;
   });
@@ -34,7 +34,12 @@
   </div>`;
 
   const events = new AbortController();
-  const options = { once: true, capture: true, passive: true, signal: events.signal };
+  const options = {
+    once: true,
+    capture: true,
+    passive: true,
+    signal: events.signal,
+  };
   function dismiss() {
     clearTimeout(minimum);
     clearTimeout(fallback);
@@ -42,7 +47,13 @@
     loader.remove();
   }
 
-  for (const event of ['pointerdown', 'keydown', 'wheel', 'touchstart', 'pagehide']) {
+  for (const event of [
+    'pointerdown',
+    'keydown',
+    'wheel',
+    'touchstart',
+    'pagehide',
+  ]) {
     window.addEventListener(event, dismiss, options);
   }
   motion.addEventListener('change', dismiss, options);

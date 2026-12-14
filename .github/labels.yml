@@ -14,8 +14,6 @@ types:
   - "type:discussion"
 
 areas:
-  - "area:csv-parser"
-  - "area:cpp-core"
   - "area:python-api"
   - "area:pipeline"
   - "area:cleaning"
@@ -59,7 +57,10 @@ contribution:
   - "good-first-issue"
   - "help-wanted"
 
-topics:
+# Keep these for existing V1 issues and pull requests.
+legacy:
+  - "area:csv-parser"
+  - "area:cpp-core"
   - "memory-safety"
 
 resolution:
