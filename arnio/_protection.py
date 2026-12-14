@@ -8,6 +8,7 @@ from decimal import Decimal, DecimalException, Inexact, localcontext
 from numbers import Integral, Real
 from typing import TYPE_CHECKING
 
+import numpy as np
 import pandas as pd
 
 from arnio.exceptions import ArnioError
@@ -88,8 +89,36 @@ class Violation:
     reason: str
 
 
-def _total(series: pd.Series, weights: Sequence[int] | None = None) -> Decimal:
+def _total(
+    series: pd.Series, weights: Sequence[int] | np.ndarray | None = None
+) -> Decimal:
     """Avoid NumPy integer overflow and binary accumulation of decimal amounts."""
+    if series.dtype.kind in "iu" and pd.api.types.is_integer_dtype(series.dtype):
+        dtype = np.uint64 if series.dtype.kind == "u" else np.int64
+        values = (
+            series.to_numpy(copy=False)
+            if isinstance(series.dtype, np.dtype)
+            else series.to_numpy(dtype=dtype, na_value=0)
+        )
+        if not len(values):
+            return Decimal(0)
+        # Bound the sum of absolute products first. A final sum in range alone
+        # would not guarantee that each intermediate product fits in int64.
+        limit = max(abs(int(values.min())), abs(int(values.max())))
+        factors = None if weights is None else np.asarray(weights, dtype=np.int64)
+        if factors is not None:
+            limit *= int(np.max(factors))
+        if limit * len(values) <= 2**63 - 1:
+            if factors is None:
+                return Decimal(int(values.sum(dtype=np.int64)))
+            return Decimal(int(values.astype(np.int64, copy=False) @ factors))
+        # Python integers also cover unsigned IDs and sums larger than int64.
+        if factors is None:
+            return Decimal(sum(values.tolist()))
+        return Decimal(
+            sum(int(v) * int(w) for v, w in zip(values, factors, strict=True))
+        )
+
     total = Decimal(0)
     with localcontext() as context:
         context.prec = 80
@@ -112,7 +141,7 @@ def _total(series: pd.Series, weights: Sequence[int] | None = None) -> Decimal:
             if not amount.is_finite():
                 raise ValueError("A protected total requires finite numbers")
             try:
-                total += amount * (weights[i] if weights is not None else 1)
+                total += amount * (int(weights[i]) if weights is not None else 1)
             except DecimalException as exc:
                 raise ValueError("Cannot compute the protected total exactly") from exc
     return total

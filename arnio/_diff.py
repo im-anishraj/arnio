@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Any
 
 import pandas as pd
 
-from arnio._matching import _paired_keys
+from arnio._matching import _key_column, _paired_keys
 from arnio._protection import _total
 from arnio._reporting import _page, _table
 from arnio.clean._preview import _same_representation
@@ -213,7 +213,9 @@ def diff(before: pd.DataFrame, after: pd.DataFrame, *, key: str) -> DatasetDiff:
     A changed key is a removal and an addition. Modified positions are
     (before, after) pairs. Aggregate totals include added and removed rows.
     """
-    old, new = _paired_keys(before, after, key)
+    lhs, _ = _key_column(before, key)
+    rhs, _ = _key_column(after, key)
+    old, new = _paired_keys(lhs, rhs)
     for keys in (old, new):
         if any(v is None or (isinstance(v, str) and not v.strip()) for v in keys):
             raise ValueError("Comparison requires nonmissing, nonblank keys")

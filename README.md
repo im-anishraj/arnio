@@ -13,7 +13,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/im-anishraj/arnio/ci.yml?branch=main&label=tests)](https://github.com/im-anishraj/arnio/actions/workflows/ci.yml)
 [![MIT license](https://img.shields.io/pypi/l/arnio)](https://github.com/im-anishraj/arnio/blob/main/LICENSE)
 
-[Try the merge playground](https://arniolib.vercel.app/#merge-playground) · [Quick start](#quick-start) · [CLI](#command-line) · [API](https://arniolib.vercel.app/api.html) · [Release notes](https://github.com/im-anishraj/arnio/releases)
+[Try the merge playground](https://arniolib.vercel.app/#merge-playground) · [Quick start](#quick-start) · [Benchmarks](#benchmarks) · [CLI](#command-line) · [API](https://arniolib.vercel.app/api.html) · [Release notes](https://github.com/im-anishraj/arnio/releases)
 
 ## Three orders. Same total. Wrong customer.
 
@@ -30,10 +30,10 @@ Arnio finds the exact step and the affected rows. You can review the matches loc
 
 ## Quick start
 
-Use Python 3.10 or newer. The examples below use Arnio 2.3.
+Use Python 3.10 or newer. Install Arnio 2.4 for the performance improvements below.
 
 ```bash
-python -m pip install --upgrade "arnio>=2.3"
+python -m pip install --upgrade "arnio>=2.4"
 ```
 
 ```python
@@ -78,7 +78,7 @@ joined = safe.apply(orders, customers, confirm=True)
 assert joined["name"].tolist() == ["Asha", "Ira", "Dev"]
 ```
 
-[Run the complete example](https://github.com/im-anishraj/arnio/blob/v2.3.0/examples/protect_orders.py) · [Explore all 16 combinations in the browser](https://arniolib.vercel.app/#merge-playground)
+[Run the complete example](https://github.com/im-anishraj/arnio/blob/v2.4.0/examples/protect_orders.py) · [Explore all 16 combinations in the browser](https://arniolib.vercel.app/#merge-playground)
 
 ## Choose a check
 
@@ -93,6 +93,35 @@ assert joined["name"].tolist() == ["Asha", "Ira", "Dev"]
 | How complete and consistent is the data? | `ar.profile(df)` and `ar.suggest(df)` |
 
 Pandas users can also call `df.arnio.inspect()`, `df.arnio.preview(steps)`, `df.arnio.diff(other, key="id")` and `df.arnio.preview_merge(other, on="id")`.
+
+## Benchmarks
+
+**On 2,964,624 [NYC taxi trips](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page), Arnio previewed and applied a protected join in 82.19 ms.** A pandas lookup took 90.93 ms and a validated pandas merge took 147.12 ms. All three produced the same rows and totals. Arnio used 45 MiB more peak memory than the lookup. When we duplicated the busiest pickup zone, Arnio blocked the join before it could add 145,240 rows.
+
+### How fast is Arnio on one million rows?
+
+The Arnio 2.4 code had a lower median time than the fastest pandas implementation tested on **12 of 12 synthetic workloads** at both sizes. The two time columns show one million rows. The speedup columns compare the median times at each size. Higher is faster for Arnio.
+
+| Workload | Arnio (ms) | Best pandas (ms) | 1M speedup | 100K speedup |
+| --- | ---: | ---: | ---: | ---: |
+| Preview a join with dense IDs | 7.922 | 11.666 | 1.47× | 1.77× |
+| Preview a join with sparse IDs | 44.292 | 118.267 | **2.67×** | 2.06× |
+| Detect a 4× join expansion | 13.477 | 24.051 | 1.78× | 2.36× |
+| Preview and apply a protected left join | 16.443 | 21.341 | 1.30× | 1.02× |
+| Clean repeated Python strings | 56.492 | 82.713 | 1.46× | 1.25× |
+| Clean unique Python strings | 182.462 | 242.974 | 1.33× | 1.37× |
+| Clean repeated object strings | 41.874 | 46.582 | 1.11× | 1.13× |
+| Clean repeated Arrow strings | 23.769 | 52.833 | **2.22×** | 2.03× |
+| Clean unique Arrow strings | 23.096 | 69.085 | **2.99×** | 2.36× |
+| Clean and deduplicate | 124.464 | 187.707 | 1.51× | 1.36× |
+| Deduplicate integer rows | 45.183 | 78.757 | 1.74× | 1.51× |
+| Validate numeric ranges | 1.986 | 2.057 | 1.04× | 1.49× |
+
+**Two results were near ties.** Numeric validation at one million rows and the protected join at 100,000 rows changed winners between rounds. Arnio led in both rounds for the other 22 workload and size combinations.
+
+We ran each synthetic case seven times in each of two fresh processes on one Windows 11 laptop with Python 3.13, pandas 3.1.2 and PyArrow 26.0.0. We pooled all 14 timings per method, checked outputs against pandas and excluded input loading. Text cleaning trims and lowercases store names. Results can vary with string storage, key distribution and hardware.
+
+[Full results and peak memory](https://github.com/im-anishraj/arnio/blob/v2.4.0/docs/performance.md) · [Raw timings](https://github.com/im-anishraj/arnio/blob/v2.4.0/docs/performance-rerun.json) · [Benchmark code](https://github.com/im-anishraj/arnio/blob/v2.4.0/tools/benchmark_phase2.py)
 
 ## Give cleaning a budget
 
@@ -182,7 +211,7 @@ Add this step after checkout and Python setup. Replace the sample paths with fil
 
 ```yaml
 - name: Check orders
-  uses: im-anishraj/arnio@v2.3.0
+  uses: im-anishraj/arnio@v2.4.0
   with:
     data: fixtures/orders.csv
     key: order
@@ -192,7 +221,7 @@ Add this step after checkout and Python setup. Replace the sample paths with fil
 ## Limits worth knowing
 
 - Merge previews support one shared text or whole-number key and the four standard equality joins. Only the left key is edited. Missing-key matches and many-to-many expansions block application.
-- Forecasting counts matches without building the joined table. Previews hold input snapshots in memory. Set `max_rows` to cap the proposed output. [Read the benchmark methodology](https://github.com/im-anishraj/arnio/blob/v2.3.0/docs/preview-benchmarks.md).
+- Forecasting counts matches without building the joined table. Previews hold input snapshots in memory. Set `max_rows` to cap the proposed output. [Read the benchmark methodology](https://github.com/im-anishraj/arnio/blob/v2.4.0/docs/performance.md#how-the-comparisons-work).
 - Protection applies when you use the preview and its `apply` method. Direct calls to `ar.clean`, `Pipeline.run` and pandas run independently.
 - Validation, profiling and cleaning also accept lists of records and dictionaries of columns. Cleaning either form returns a list of records. Full previews and dataset comparisons require pandas DataFrames.
 
@@ -206,7 +235,7 @@ Add this step after checkout and Python setup. Replace the sample paths with fil
 ## Learn more
 
 - [Download history](https://pepy.tech/projects/arnio) · The badges count downloads from PyPI and known mirrors. For monthly counts excluding mirrors, see [PyPI Stats](https://pypistats.org/packages/arnio).
-- [Merge, comparison and protection guide](https://github.com/im-anishraj/arnio/blob/v2.3.0/docs/data-checks.md)
-- [How a targeted filter saves nine penguin observations](https://github.com/im-anishraj/arnio/blob/v2.3.0/docs/cleaning-preview.md#which-penguin-observations-can-we-keep)
+- [Merge, comparison and protection guide](https://github.com/im-anishraj/arnio/blob/v2.4.0/docs/data-checks.md)
+- [How a targeted filter saves nine penguin observations](https://github.com/im-anishraj/arnio/blob/v2.4.0/docs/cleaning-preview.md#which-penguin-observations-can-we-keep)
 - [Contribute](https://github.com/im-anishraj/arnio/blob/main/CONTRIBUTING.md) · [Report an issue with synthetic data](https://github.com/im-anishraj/arnio/issues) · [MIT license](https://github.com/im-anishraj/arnio/blob/main/LICENSE)
 
