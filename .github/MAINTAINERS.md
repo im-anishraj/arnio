@@ -51,7 +51,7 @@ Avoid merging unrelated changes into one PR because it makes release notes and r
 Merging to `main` runs tests, builds the distributions and updates the website.
 A merge does not publish packages or create a release tag.
 
-1. Use the CI workflow for a dry run. Both distribution jobs build a wheel from the source archive, check package contents and test the installed wheel away from the checkout.
+1. Use the CI workflow for a dry run. Both distribution jobs build a wheel from the source archive, check package contents and test the installed wheel away from the checkout. Both archives must include the [Apache license](../LICENSE) and [original MIT notice](../NOTICE.txt). The package expression `Apache-2.0 AND MIT` records the obligations for the combined distribution.
 2. When preparing a release, manually run **Prepare release pull request** from main or review a version and changelog change directly. Confirm a stable V2 version in `pyproject.toml` before tagging.
 3. After the release commit passes CI, a maintainer can tag that exact main commit as `v2.X.Y`. Keep the release manifest in sync with the last stable version.
 4. Manually run [the tagged release workflow](workflows/build_wheels.yml) on main with the existing tag. Leave publishing unchecked for a verification run. The tag must identify the current main commit and match the package metadata.

@@ -14,7 +14,7 @@ Catch duplicate IDs, validate schemas, and preview how pandas joins and cleaning
 [![Monthly PyPI downloads](https://static.pepy.tech/badge/arnio/month)](https://pepy.tech/projects/arnio)
 [![Python versions](https://img.shields.io/pypi/pyversions/arnio)](https://pypi.org/project/arnio/)
 [![CI](https://img.shields.io/github/actions/workflow/status/im-anishraj/arnio/ci.yml?branch=main&label=tests)](https://github.com/im-anishraj/arnio/actions/workflows/ci.yml)
-[![MIT license](https://img.shields.io/pypi/l/arnio)](https://github.com/im-anishraj/arnio/blob/main/LICENSE)
+[![Apache License 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](https://github.com/im-anishraj/arnio/blob/main/LICENSE)
 
 [Try the merge playground](https://arniolib.vercel.app/#merge-playground) · [Quick start](#quick-start) · [Data Doctor](#data-doctor) · [Benchmarks](#benchmarks) · [CLI](#command-line) · [API](https://arniolib.vercel.app/api.html) · [Release notes](https://github.com/im-anishraj/arnio/releases) · [Contributors](#contributors)
 
@@ -302,5 +302,11 @@ Add this step after checkout and Python setup. Replace the sample paths with fil
 - [Download history](https://pepy.tech/projects/arnio) · The badges count downloads from PyPI and known mirrors. For monthly counts excluding mirrors, see [PyPI Stats](https://pypistats.org/packages/arnio).
 - [Merge, comparison and protection guide](https://github.com/im-anishraj/arnio/blob/v2.4.0/docs/data-checks.md)
 - [How a targeted filter saves nine penguin observations](https://github.com/im-anishraj/arnio/blob/v2.4.0/docs/cleaning-preview.md#which-penguin-observations-can-we-keep)
-- [Contribute](https://github.com/im-anishraj/arnio/blob/main/CONTRIBUTING.md) · [Report an issue with synthetic data](https://github.com/im-anishraj/arnio/issues) · [MIT license](https://github.com/im-anishraj/arnio/blob/main/LICENSE)
+- [Contribute](https://github.com/im-anishraj/arnio/blob/main/CONTRIBUTING.md) · [Report an issue with synthetic data](https://github.com/im-anishraj/arnio/issues)
+
+## License
+
+Arnio uses the [Apache License 2.0](https://github.com/im-anishraj/arnio/blob/main/LICENSE). The [original MIT notice](https://github.com/im-anishraj/arnio/blob/main/NOTICE.txt) covers earlier work included in this repository. When redistributing Arnio, include both files.
+
+[Arnio 2.5.0](https://github.com/im-anishraj/arnio/blob/v2.5.0/LICENSE) and earlier MIT releases keep their original terms.
 

@@ -30,6 +30,18 @@ def test_headline_matches_readme_and_site():
             assert f'{tag}" content="{headline}"' in content, page
 
 
+def test_license_links_match_the_project_and_preserve_the_original_notice():
+    base = "https://github.com/im-anishraj/arnio/blob"
+    for name in ("../README.md", "about.html", "llms.txt"):
+        content = read(name)
+        for link in ("main/LICENSE", "main/NOTICE.txt", "v2.5.0/LICENSE"):
+            assert f"{base}/{link}" in content, name
+    for page in SITE.glob("*.html"):
+        footer = read(page.name).split("<footer", 1)[1]
+        assert 'href="about.html#license"' in footer, page
+        assert "Apache License 2.0" in footer, page
+
+
 def test_brand_assets_match_originals():
     for filename in ("assets/Icon.png", "assets/arnio_banner.png"):
         assert (SITE / filename).read_bytes() == (SITE.parent / filename).read_bytes()

@@ -2,6 +2,10 @@
 
 Before you start, read the [code of conduct](CODE_OF_CONDUCT.md) and check for an existing issue or pull request. Report vulnerabilities privately through the [security policy](SECURITY.md).
 
+## License for contributions
+
+Unless you explicitly state otherwise, contributions you intentionally submit for inclusion in Arnio are licensed under the [Apache License 2.0](LICENSE) as described in Section 5. Flag any separate terms when submitting a change so maintainers can review them. Preserve the [original MIT notice](NOTICE.txt) and any applicable third-party notices.
+
 ## Development Setup
 
 ```bash

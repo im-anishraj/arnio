@@ -9,6 +9,10 @@ The shared styles live in `css/`. Light mode is the default. The theme switch sa
 
 On a direct visit or refresh, the homepage opens with a 2.5-second animation. Seven squares jump in a wave, form the Arnio mark and fade into the page. Tapping, scrolling or pressing a key skips the animation. Other pages, internal links, section links, browser history and reduced motion skip it automatically.
 
+## Licensing
+
+The website source uses the [Apache License 2.0](../LICENSE). Keep the [MIT notice](../NOTICE.txt) for earlier work and the [Geist font license](fonts/OFL.txt) with their respective materials.
+
 ## Updating the guides
 
 - Keep the installation prompt in `index.html` and `agents.html` in sync with [install-prompt.txt](install-prompt.txt). The homepage uses a template so copying works without an extra network request.

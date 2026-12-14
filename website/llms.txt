@@ -41,3 +41,6 @@ Do not overwrite source data. Review cleaning and join previews before applying 
 - [Release notes](https://arniolib.vercel.app/changelog.html)
 - [PyPI](https://pypi.org/project/arnio/)
 - [Source](https://github.com/im-anishraj/arnio)
+- [Apache License 2.0 for the current source](https://github.com/im-anishraj/arnio/blob/main/LICENSE)
+- [Original MIT notice for earlier contributions](https://github.com/im-anishraj/arnio/blob/main/NOTICE.txt)
+- [MIT license for the published 2.5.0 release](https://github.com/im-anishraj/arnio/blob/v2.5.0/LICENSE)

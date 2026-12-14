@@ -11,6 +11,11 @@ if (searchInput && resultsBox) {
 
   const searchIndex = [
     {
+      title: 'Apache License 2.0 and MIT notice',
+      page: 'about.html#license',
+      keywords: 'licensing copyright redistribution',
+    },
+    {
       title: 'Brand assets · Arnio logo, icon and banner',
       page: 'about.html#brand',
       keywords: 'download media png',

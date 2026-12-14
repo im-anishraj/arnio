@@ -153,6 +153,11 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
         ]
         print("CLI search, navigation and copied commands passed.")
 
+        search.fill("Apache license")
+        page.get_by_role("option").first.click()
+        page.wait_for_url("**/about.html#license", timeout=5000)
+        expect(page.locator("#license")).to_be_in_viewport()
+        page.goto(origin + "/docs.html")
         search.fill("preview_keys")
         option = page.get_by_role("option").first
         expect(option).to_have_attribute("href", "api.html#keys")
