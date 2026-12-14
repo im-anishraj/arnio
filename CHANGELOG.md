@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.0] — 2026-12-14
+
+### Added
+
+- Diagnose pandas data with `arnio.doctor(df)` or `df.arnio.doctor()`. Review key conflicts, email formatting, mixed numeric text, potential outliers and measured memory savings without editing the source.
+- Run `arnio doctor file.csv` for terminal, JSON or interactive offline HTML reports. Use `--fail-on-error` in automated checks.
+- Run `arnio demo` to clean fictional orders, catch a wrong-customer join and verify the corrected match. The demo supports `--no-input` and `--json`.
+- Show a daily update notice in interactive terminals when a newer compatible stable release is available on PyPI. Set `ARNIO_DISABLE_UPDATE_CHECK=1` to opt out.
+- Check on demand with `arnio update-check`, `arnio update-check --json` or `arnio.check_for_updates()`. The checker uses `packaging` to compare versions and filter incompatible releases.
+
 ## [2.4.0] — 2026-12-14
 
 ### Performance

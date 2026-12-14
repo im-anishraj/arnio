@@ -13,7 +13,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/im-anishraj/arnio/ci.yml?branch=main&label=tests)](https://github.com/im-anishraj/arnio/actions/workflows/ci.yml)
 [![MIT license](https://img.shields.io/pypi/l/arnio)](https://github.com/im-anishraj/arnio/blob/main/LICENSE)
 
-[Try the merge playground](https://arniolib.vercel.app/#merge-playground) · [Quick start](#quick-start) · [Benchmarks](#benchmarks) · [CLI](#command-line) · [API](https://arniolib.vercel.app/api.html) · [Release notes](https://github.com/im-anishraj/arnio/releases)
+[Try the merge playground](https://arniolib.vercel.app/#merge-playground) · [Quick start](#quick-start) · [Data Doctor](#data-doctor) · [Benchmarks](#benchmarks) · [CLI](#command-line) · [API](https://arniolib.vercel.app/api.html) · [Release notes](https://github.com/im-anishraj/arnio/releases)
 
 ## Three orders. Same total. Wrong customer.
 
@@ -30,11 +30,14 @@ Arnio finds the exact step and the affected rows. You can review the matches loc
 
 ## Quick start
 
-Use Python 3.10 or newer. Install Arnio 2.4 for the performance improvements below.
+Use Python 3.10 or newer. Try the three-order example in your terminal with the built-in offline demo.
 
 ```bash
-python -m pip install --upgrade "arnio>=2.4"
+python -m pip install --upgrade "arnio>=2.5"
+arnio demo
 ```
+
+The demo runs Data Doctor, compares two actual joins and asks whether you trust the result. Use `arnio demo --no-input` to skip the question or `arnio demo --json` for the computed results. It needs no files or network connection.
 
 ```python
 import pandas as pd
@@ -80,10 +83,49 @@ assert joined["name"].tolist() == ["Asha", "Ira", "Dev"]
 
 [Run the complete example](https://github.com/im-anishraj/arnio/blob/v2.4.0/examples/protect_orders.py) · [Explore all 16 combinations in the browser](https://arniolib.vercel.app/#merge-playground)
 
+## Data Doctor
+
+Start with an unfamiliar CSV. The HTML report works offline. Toggle errors, warnings and suggestions, then expand a finding to see Python code for reviewing the affected data.
+
+```bash
+arnio doctor orders.csv --key order
+arnio doctor orders.csv --key order --html diagnosis.html
+arnio doctor orders.csv --key order --json --fail-on-error
+```
+
+You can also use `ar.doctor(df)` or `df.arnio.doctor()` in Python.
+
+```python
+import pandas as pd
+import arnio as ar
+
+sales = pd.DataFrame({
+    "order": [101, 102, 103, 104, 105],
+    "status": [" paid ", "paid", "paid", "pending", "paid"],
+    "email": ["a@example.org", "bad", None, "b@example.org", "c@example.org"],
+    "amount": [11, 12, 13, 14, 900],
+})
+diagnosis = ar.doctor(sales, key="order")
+diagnosis.show()
+assert diagnosis.summary()["invalid_emails"] == 1
+assert diagnosis.summary()["outliers"] == 1
+
+review = diagnosis.preview(sales)
+print(review.report())
+assert sales.loc[0, "status"] == " paid "
+```
+
+The preview combines proposed whitespace trimming and duplicate removal. It leaves unusual amounts, email addresses and missing values for you to review. Check `review.blocked` and `review.requires_review` before applying a plan. Use `diagnosis.to_json()` or `diagnosis.to_html()` to share aggregate results. These include column names and counts and omit source rows.
+
+- **Errors** cover empty datasets, duplicate rows and key problems. The report command exits with 0 when it finishes. Add `--fail-on-error` to return 1 for errors. Invalid input returns 2.
+- **Warnings** include mixed types, blank or missing values and format problems in email-named columns. Data Doctor flags values outside the 1.5 IQR fences for columns with at least five finite measurements. These are review prompts. CSV values stay as text, with temporary parsing for numeric checks. A column with at least 80% numeric text and some failed parses gets a mixed-text warning. The key, common identifier names and zero-padded codes skip numeric checks.
+- **Memory estimates** compare pandas deep memory usage before and after trial conversions of repeated strings to categories and integers to smaller types. Savings include only candidates that round-trip to the original values and use fewer bytes. The percentage uses total DataFrame memory including the index. Review future values and category semantics before changing a dtype.
+
 ## Choose a check
 
 | Question | Start with |
 | --- | --- |
+| What needs attention in a new dataset? | `ar.doctor(df).show()` |
 | Could a join duplicate revenue or switch a customer? | `ar.preview_merge(left, right, on="id", protect=["amount"])` |
 | Which step makes two IDs identical? | `ar.preview_keys(df, key="id", steps=["strip", "lower"])` |
 | Will cleaning remove rows or change a total? | `ar.preview(df, steps, protect=[ar.preserve_sum("amount")])` |
@@ -204,6 +246,16 @@ arnio info
 The CLI reads local UTF-8 CSV files as text. Leading zeros and literal `NA` survive. Empty fields are missing. Use typed DataFrames for numeric summaries. Without a schema, `check` rejects empty datasets and duplicate rows. A schema replaces the duplicate-row check. Use `--key` to check for missing or repeated identifiers.
 
 Exit codes are **0** for success, **1** for a failed check or requested change detection, and **2** for invalid input or usage. HTML output requires a new file path. Use `python -m arnio` if the launcher is outside your shell's search path.
+
+### Update notices
+
+After a successful text command in an interactive terminal, Arnio checks PyPI at most once every 24 hours. When a newer stable release supports your Python environment, a notice on stderr shows both versions and the upgrade command. You decide when to run it.
+
+To check immediately, run `arnio update-check` or use `print(ar.check_for_updates())` in Python. For scripts, `arnio update-check --json` returns `installed`, `latest` and `update_available`. If the check is inconclusive, the last two fields are `null` and the command exits with code 2.
+
+Set `ARNIO_DISABLE_UPDATE_CHECK=1` to disable automatic checks. They also stay off in CI, with `PIP_NO_INDEX`, when streams are redirected, and for help, version, JSON or HTML output. Explicit checks still work. Imports and Python data operations never trigger a check.
+
+The request fetches Arnio's public package listing from PyPI. It sends no filenames, data, installed version or usage statistics. An empty file in the user cache records the time of the last automatic attempt. Offline failures are silent during normal commands.
 
 ### Check a CSV in GitHub Actions
 

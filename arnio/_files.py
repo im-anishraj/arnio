@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any
 import pandas as pd
 
 from arnio._diff import DatasetDiff, diff
+from arnio._doctor import doctor
 from arnio._inspect import Inspection, inspect
 from arnio.schema import Bool, Float, Int
 from arnio.schema._serde import schema_from_json, schema_from_yaml
@@ -132,7 +133,11 @@ def run_file_command(args: Namespace) -> int:
         return 0 if result["passed"] else 1
     code = 0
     report: Inspection | DatasetDiff
-    if args.command == "inspect":
+    if args.command == "doctor":
+        report = doctor(data, key=args.key)
+        if args.fail_on_error and not report.passed:
+            code = 1
+    elif args.command == "inspect":
         report = inspect(data, key=args.key)
     else:
         report = diff(data, _read(args.after), key=args.key)

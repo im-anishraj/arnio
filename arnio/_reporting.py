@@ -18,7 +18,7 @@ def _table(headers: tuple[str, ...], rows: Iterable[tuple[object, ...]]) -> str:
     return f'<div class="scroll"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
 
 
-def _page(title: str, intro: str, content: str) -> str:
+def _page(title: str, intro: str, content: str, *, styles: str = "") -> str:
     return (
         '<!doctype html><html lang="en"><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -30,6 +30,6 @@ def _page(title: str, intro: str, content: str) -> str:
         "th,td{text-align:left;padding:.6rem .9rem;border-bottom:1px solid #d6e1e7}th{background:#e2efed}"
         "details{padding:1rem;background:white;border-bottom:1px solid #d6e1e7;overflow-wrap:anywhere}"
         "summary{font-weight:600;cursor:pointer}pre{background:#122f38;color:#efffff;padding:1rem}"
-        "</style><main><header><b>ARNIO</b>"
+        f"{styles}</style><main><header><b>ARNIO</b>"
         f"<h1>{escape(title)}</h1><p>{escape(intro)}</p></header>{content}</main></html>"
     )

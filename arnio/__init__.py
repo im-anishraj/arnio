@@ -14,6 +14,8 @@ import arnio.integrations  # noqa: F401
 from arnio._diff import ColumnDelta as ColumnDelta
 from arnio._diff import DatasetDiff as DatasetDiff
 from arnio._diff import diff as diff
+from arnio._doctor import DoctorReport as DoctorReport
+from arnio._doctor import doctor as doctor
 from arnio._guard import Collision as Collision
 from arnio._guard import KeyConflict as KeyConflict
 from arnio._guard import KeyPreview as KeyPreview
@@ -33,6 +35,8 @@ from arnio._protection import no_new_nulls as no_new_nulls
 from arnio._protection import preserve_sum as preserve_sum
 from arnio._protection import preserve_unique as preserve_unique
 from arnio._protection import protect as protect
+from arnio._updates import UpdateInfo as UpdateInfo
+from arnio._updates import check_for_updates as check_for_updates
 from arnio._version import __version__ as __version__
 from arnio.clean import Pipeline as Pipeline
 from arnio.clean import clean as clean
@@ -108,6 +112,7 @@ __all__ = [
     "DatasetDiff",
     "Date",
     "DateTime",
+    "DoctorReport",
     "Email",
     # Field types
     "Field",
@@ -136,15 +141,18 @@ __all__ = [
     "SchemaError",
     "StepPreview",
     "String",
+    "UpdateInfo",
     "ValidationError",
     "ValidationResult",
     "Violation",
     # Version
     "__version__",
     "check",
+    "check_for_updates",
     "clean",
     "diff",
     "diff_schemas",
+    "doctor",
     "infer_schema",
     "inspect",
     "list_steps",
