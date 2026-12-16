@@ -7,7 +7,9 @@
 
 # Arnio — Trust every DataFrame.
 
-Preview a pandas merge before it assigns an order to the wrong customer. Arnio also checks CSVs for duplicate IDs, validates schemas and detects drift between imports.
+A pandas merge can pass `validate="m:1"`, keep every row and still assign an order to the wrong customer. **Arnio shows which matches would change and how much money would move** before you apply the join.
+
+**[Play the pandas merge challenge →](https://arnio.site/challenge.html)** · [Try the playground](https://arnio.site/#merge-playground) · [Quick start](#quick-start) · [Documentation](https://arnio.site/docs.html)
 
 [![PyPI version](https://img.shields.io/pypi/v/arnio?color=087f73)](https://pypi.org/project/arnio/)
 [![Total PyPI downloads](https://img.shields.io/pepy/dt/arnio?label=PyPI%20downloads&color=6851e0)](https://pepy.tech/projects/arnio)
@@ -16,7 +18,7 @@ Preview a pandas merge before it assigns an order to the wrong customer. Arnio a
 [![CI](https://img.shields.io/github/actions/workflow/status/im-anishraj/arnio/ci.yml?branch=main&label=tests)](https://github.com/im-anishraj/arnio/actions/workflows/ci.yml)
 [![Apache License 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](https://github.com/im-anishraj/arnio/blob/main/LICENSE)
 
-[Try the merge playground](https://arnio.site/#merge-playground) · [Quick start](#quick-start) · [Data Doctor](#data-doctor) · [Arnio Guard](#arnio-guard) · [Benchmarks](#benchmarks) · [CLI](#command-line) · [API](https://arnio.site/api.html) · [Release notes](https://github.com/im-anishraj/arnio/releases) · [Contributors](#contributors)
+Also check CSVs for duplicate IDs with [Data Doctor](#data-doctor), validate schemas and detect drift with [Arnio Guard](#arnio-guard), or run checks from the [command line](#command-line).
 
 ## Three orders. Same total. Wrong customer.
 
@@ -29,7 +31,9 @@ Asha's customer ID is `AC7`. Ravi's is `ac7`. A routine lowercase step before a 
 | Customer on order 101 | Asha | **Ravi** |
 | Amount reassigned | ₹0 | **₹8,000** |
 
-Arnio finds the exact step and the affected rows. You can review the matches locally, change the plan and try again without editing either input.
+Arnio finds the exact step and the affected rows. You can review the matches locally, change the plan and try again without editing either input. The examples use synthetic data.
+
+**Try it without installing anything.** [Track three parcels in your browser](https://arnio.site/challenge.html), [see the pandas and Arnio results side by side](https://gist.github.com/im-anishraj/5ba2c8ef21d1b54e0030eabe9553326c), or [share a synthetic case](https://github.com/im-anishraj/arnio/discussions/3327).
 
 ## Quick start
 

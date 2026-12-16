@@ -3,6 +3,8 @@
 import json
 import os
 import re
+import subprocess
+import sys
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from itertools import product
@@ -246,6 +248,46 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
         assert page.evaluate("navigator.clipboard.readText()").replace("\r\n", "\n") == source
         page.set_viewport_size({"width": 1600, "height": 960})
         print("All 16 merge playground settings agree with the installed build.")
+
+        # A different directory row can still represent the same depot.
+        page.emulate_media(reduced_motion="reduce")
+        page.goto(origin + "/index.html")
+        page.locator('.announcement a[href="challenge.html"]').click()
+        page.wait_for_url("**/challenge.html")
+        page.evaluate("() => document.activeViewTransition?.finished")
+        page.set_viewport_size({"width": 320, "height": 740})
+        for index, (moved, reassigned) in enumerate([(42, 42), (17, 17), (0, 30)], 1):
+            expect(page.locator("#round")).to_have_text(f"Round {index} of 3")
+            page.get_by_role("button", name=f"{moved} units", exact=True).click()
+            expect(page.locator("#verdict")).to_have_text(
+                f"Correct! {moved} of 53 units change depots."
+            )
+            expect(page.locator("#score")).to_have_text(f"{index}/{index} correct")
+            page.locator("#python-details summary").click()
+            source = page.locator("#python").text_content()
+            result = subprocess.run(
+                [sys.executable, "-I", "-c", source],
+                check=True, capture_output=True, text=True, timeout=45,
+            )
+            assert result.stdout.splitlines()[:2] == [
+                f"Units changing depots {moved}", "Total units 53"
+            ]
+            assert f"'units': 53 -> 53   Reassigned: {reassigned}" in result.stdout
+            assert "Recommendation: BLOCKED" in result.stdout
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            page.locator("#share").click()
+            expect(page.locator("#share")).to_have_text("Copied!")
+            copied = page.evaluate("navigator.clipboard.readText()")
+            assert copied.endswith("https://arnio.site/challenge.html")
+            assert ("3/3" in copied) == (index == 3)
+            page.locator("#next").click()
+        expect(page.locator("#round")).to_have_text("Round 1 of 3")
+        page.get_by_role("button", name="11 units").click()
+        expect(page.locator("#score")).to_have_text("0/1 correct")
+        expect(page.locator("#verdict")).to_contain_text("You picked 11")
+        page.set_viewport_size({"width": 1600, "height": 960})
+        page.emulate_media(reduced_motion="no-preference")
+        print("Three dispatch rounds, Python examples, sharing and replay passed.")
 
         # Every state in the static exploration must agree with the installed API.
         page.goto(origin + "/docs.html#preview")

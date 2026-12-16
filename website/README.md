@@ -30,6 +30,8 @@ The navigation and footer use the transparent mark from `assets/Icon.png`. The A
 
 The benchmark selector uses the one-million-row median times from the Arnio 2.4 study. Keep its options in sync with the table in `benchmarks.html`. The website tests compare all 12 pairs.
 
+The [pandas merge challenge](challenge.html) uses three synthetic dispatches. The browser test runs the Python shown after each prediction. In the last round, 30 units switch directory rows but stay at the same depot. Keep both checks when changing the examples. The challenge uses its own 1200 × 630 share image in `assets/merge-challenge.png`.
+
 ## Tests
 
 Run the checks from the repository root in a fresh Python environment with Node.js available. Use `npm ci` and `npm run format:check` to check formatting.

@@ -284,7 +284,7 @@ print(plan.blocked, plan.totals["amount"].reassigned)</code></pre>
         </div>
         <p>pandas prints <code>['Ravi', 'Ira'] 100</code>. Both orders matched and the total stayed at 100. Arnio prints <code>True 80</code> because the proposed change would move 80 from Asha to Ravi. The preview compares the original matches with the proposed ones and leaves both inputs unchanged.</p>
         <p>If IDs are case-sensitive, keep the original spelling. Remove <code>steps=["lower"]</code> and inspect <code>plan.report()</code> for unused customer records before applying the join. If the IDs should mean the same thing, resolve the conflict in the customer table first.</p>
-        <p><a href="index.html#merge-playground">Try the three-order playground</a> or <a href="api.html#merge">review the merge API</a>. Previews support one shared key. Only the left key is edited.</p>
+        <p><a href="challenge.html">Take the pandas merge challenge</a>, <a href="index.html#merge-playground">try the three-order playground</a> or <a href="api.html#merge">review the merge API</a>. Previews support one shared key. Only the left key is edited.</p>
         <p>Use <code>ar.diff(before, after, key="id")</code> to compare two imports and <code>ar.inspect(df, key="id")</code> to review data quality. Both reports have <code>to_html()</code> and <code>to_json()</code> methods.</p>
         <h2 id="guard">Arnio Guard</h2>
         <p><strong>Requires Arnio 2.6+.</strong> Learn a data contract from an approved import. In this example, lowercasing a customer ID changes the owner of an order without changing the total.</p>
@@ -375,6 +375,6 @@ arnio info</code></pre>
   <script src="js/main.js?v=a13b46f7" defer></script>
   <script src="js/preview.js" defer></script>
   <script src="js/code.js?v=c1308cc2" defer></script>
-  <script src="js/search.js?v=c3e63c42" defer></script>
+  <script src="js/search.js?v=2bbc985a" defer></script>
 </body>
 </html>

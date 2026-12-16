@@ -84,6 +84,11 @@ if (searchInput && resultsBox) {
       keywords: 'join interactive',
     },
     {
+      title: 'Pandas merge challenge · Track three parcels',
+      page: 'challenge.html#main-content',
+      keywords: 'quiz puzzle interactive join depot route',
+    },
+    {
       title: 'Benchmarks · Arnio vs pandas',
       page: 'benchmarks.html#pandas',
       keywords: 'performance speed',
