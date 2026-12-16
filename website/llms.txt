@@ -31,6 +31,29 @@ Expected findings include a repeated key, a missing cell and an invalid email.
 For CI, use python -m arnio doctor orders.csv --key id --json --fail-on-error with an id column.
 Do not overwrite source data. Review cleaning and join previews before applying any changes.
 
+## Preview a pandas merge (2.3+)
+
+import pandas as pd
+import arnio as ar
+
+orders = pd.DataFrame({"id": ["AC7", "b2"], "amount": [80, 20]})
+customers = pd.DataFrame({
+    "id": ["AC7", "ac7", "b2"],
+    "name": ["Asha", "Ravi", "Ira"],
+})
+
+changed = orders.assign(id=orders["id"].str.lower())
+joined = changed.merge(customers, on="id", how="left", validate="m:1")
+print(joined["name"].tolist(), joined["amount"].sum())
+
+plan = ar.preview_merge(
+    orders, customers, on="id", how="left", validate="m:1",
+    steps=["lower"], protect=["amount"],
+)
+print(plan.blocked, plan.totals["amount"].reassigned)
+
+The expected final line is True 80. Only the left key changes. Each right key is unique, but the first order would change customers. Inspect plan.report() and revise a blocked plan before applying it.
+
 ## Arnio Guard (2.6+)
 
 Use contract = ar.learn(approved, key="order_id", immutable=["customer_id"], impact="amount") on reviewed data.
@@ -41,13 +64,13 @@ Treat exported rules and reports as private because they contain aggregate stati
 
 ## Documentation
 
-- [Arnio Guard](https://arniolib.vercel.app/docs.html#guard)
-- [Installation](https://arniolib.vercel.app/docs.html#install)
-- [Validation](https://arniolib.vercel.app/docs.html#quickstart)
-- [Data Doctor](https://arniolib.vercel.app/docs.html#doctor)
-- [Merge previews](https://arniolib.vercel.app/docs.html#merge-preview)
-- [API](https://arniolib.vercel.app/api.html)
-- [Release notes](https://arniolib.vercel.app/changelog.html)
+- [Arnio Guard](https://arnio.site/docs.html#guard)
+- [Installation](https://arnio.site/docs.html#install)
+- [Validation](https://arnio.site/docs.html#quickstart)
+- [Data Doctor](https://arnio.site/docs.html#doctor)
+- [Merge previews](https://arnio.site/docs.html#merge-preview)
+- [API](https://arnio.site/api.html)
+- [Release notes](https://arnio.site/changelog.html)
 - [PyPI](https://pypi.org/project/arnio/)
 - [Source](https://github.com/im-anishraj/arnio)
 - [Apache License 2.0 for the current source](https://github.com/im-anishraj/arnio/blob/main/LICENSE)

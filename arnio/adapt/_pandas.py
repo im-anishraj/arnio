@@ -180,8 +180,8 @@ def _text_result(
             items = [fn(str.strip(v)) if isinstance(v, str) else v for v in raw]
         else:
             items = [fn(v) if isinstance(v, str) else v for v in raw]
-        result = pd.Series(items, index=values.index, dtype=dtype)
-        return result
+        text: pd.Series = pd.Series(items, index=values.index, dtype=dtype)
+        return text
     if strip_first:
         values = values.str.strip()
     return getattr(values.str, action)()  # type: ignore[no-any-return]

@@ -110,4 +110,4 @@ Replace the example paths with your local files. The action installs its own sou
 
 ---
 
-[Arnio — Trust every DataFrame.](https://arniolib.vercel.app/) · [Documentation](https://arniolib.vercel.app/docs.html)
+[Arnio — Trust every DataFrame.](https://arnio.site/) · [Documentation](https://arnio.site/docs.html)

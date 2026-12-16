@@ -93,7 +93,7 @@ Which part of the codebase does this touch?
 | `area:quality` | Data quality engine, profiling, validation, suggestions |
 | `area:schema` | Schema definition, type casting, validation |
 | `area:docs` | README, architecture docs, guides, examples |
-| `area:website` | [Arnio website](https://arniolib.vercel.app/), landing page, tutorials |
+| `area:website` | [Arnio website](https://arnio.site/), landing page, tutorials |
 | `area:ci-packaging` | GitHub Actions, PyPI wheels, releases |
 | `area:benchmarks` | Performance testing, reproduction scripts |
 | `area:examples` | Usage examples, notebooks, tutorials |

@@ -60,4 +60,4 @@ The [contributor animation](../README.md#contributors) features 281 public GitHu
 
 ---
 
-[Arnio — Trust every DataFrame.](https://arniolib.vercel.app/) · [Documentation](https://arniolib.vercel.app/docs.html)
+[Arnio — Trust every DataFrame.](https://arnio.site/) · [Documentation](https://arnio.site/docs.html)

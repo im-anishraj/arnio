@@ -64,4 +64,4 @@ The preview retains snapshots of the complete input and output, plus row positio
 
 ---
 
-[Arnio — Trust every DataFrame.](https://arniolib.vercel.app/) · [Documentation](https://arniolib.vercel.app/docs.html)
+[Arnio — Trust every DataFrame.](https://arnio.site/) · [Documentation](https://arnio.site/docs.html)

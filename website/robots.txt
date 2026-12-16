@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://arniolib.vercel.app/sitemap.xml
+Sitemap: https://arnio.site/sitemap.xml

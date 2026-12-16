@@ -68,9 +68,10 @@ if (searchInput && resultsBox) {
       keywords: 'disable update-check upgrade',
     },
     {
-      title: 'Preview a merge',
+      title: 'Preview a pandas merge',
       page: 'docs.html#merge-preview',
-      keywords: 'pandas join',
+      keywords:
+        'join validate m:1 many-to-one case insensitive lower lowercase wrong customer changed matches',
     },
     {
       title: 'preview_merge, diff and inspect',
@@ -81,6 +82,11 @@ if (searchInput && resultsBox) {
       title: 'Merge playground',
       page: 'index.html#merge-playground',
       keywords: 'join interactive',
+    },
+    {
+      title: 'Pandas merge challenge · Track three parcels',
+      page: 'challenge.html#main-content',
+      keywords: 'quiz puzzle interactive join depot route',
     },
     {
       title: 'Benchmarks · Arnio vs pandas',

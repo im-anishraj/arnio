@@ -26,8 +26,11 @@ def test_headline_matches_readme_and_site():
     for page in SITE.glob("*.html"):
         content = read(page.name)
         assert f"<p>{tagline}</p>" in content, page
+        alt = headline
+        if page.name == "challenge.html":
+            alt = "Arnio pandas merge challenge. Three parcels, 53 units. Which ones change depots?"
         for tag in ("og:image:alt", "twitter:image:alt"):
-            assert f'{tag}" content="{headline}"' in content, page
+            assert re.search(rf'{tag}"\s+content="{re.escape(alt)}"', content), page
 
 
 def test_license_links_match_the_project_and_preserve_the_original_notice():
@@ -49,9 +52,23 @@ def test_brand_assets_match_originals():
     for page in SITE.glob("*.html"):
         content = read(page.name)
         assert content.count('src="assets/Icon.png"') >= 3, page
+        image = "merge-challenge.png" if page.name == "challenge.html" else "arnio_banner.png"
+        assert (SITE / "assets" / image).is_file()
         for tag in ("og:image", "twitter:image"):
-            banner = re.escape("https://arniolib.vercel.app/assets/arnio_banner.png")
+            banner = re.escape(f"https://arnio.site/assets/{image}")
             assert re.search(rf'{tag}"\s+content="{banner}"', content), page
+
+
+def test_challenge_entry_points_and_preview():
+    for name in ("docs.html", "index.html"):
+        assert 'href="challenge.html"' in read(name)
+    assert "https://arnio.site/challenge.html" in read("../README.md")
+    assert "challenge.html#main-content" in read("js/search.js")
+    assert "https://github.com/im-anishraj/arnio/discussions/3327" in read("challenge.html")
+    image = (SITE / "assets/merge-challenge.png").read_bytes()
+    assert image.startswith(b"\x89PNG\r\n\x1a\n")
+    assert int.from_bytes(image[16:20], "big") == 1200
+    assert int.from_bytes(image[20:24], "big") == 630
 
 
 def test_light_scheme_is_set_before_scripts():
@@ -121,6 +138,39 @@ def test_agent_installation_steps_match_guide():
         subprocess.run([sys.executable, "-I", *args], check=True, timeout=45)
     for name in ("install", "install-uv", "install-poetry"):
         assert example("docs.html", name) in read("llms.txt")
+
+
+def test_merge_guide_shows_a_changed_match_despite_unique_right_keys():
+    source = example("docs.html", "merge-identity")
+    assert source in read("llms.txt")
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            "-c",
+            source + '\nassert orders["id"].tolist() == ["AC7", "b2"]',
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=45,
+    )
+    assert result.stdout.splitlines() == ["['Ravi', 'Ira'] 100", "True 80"]
+
+
+def test_discovery_links_share_the_public_domain():
+    home = "https://arnio.site/"
+    assert f"Sitemap: {home}sitemap.xml" in read("robots.txt")
+    metadata = json.loads(
+        read("index.html")
+        .split('<script type="application/ld+json">')[1]
+        .split("</script>")[0]
+    )
+    assert metadata["url"] == home
+    assert metadata["logo"].startswith(home)
+    for name in ("llms.txt", "install-prompt.txt", "../README.md", "../pyproject.toml"):
+        assert home in read(name)
+        assert "arniolib.vercel.app" not in read(name)
 
 
 def test_doctor_examples_match_visible_findings():

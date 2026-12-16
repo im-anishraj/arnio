@@ -1,0 +1,234 @@
+main {
+  width: min(760px, 100% - 2 * var(--gutter));
+  margin: clamp(28px, 5vw, 68px) auto 64px;
+}
+.intro,
+.links,
+main > .hint {
+  text-align: center;
+}
+.eyebrow,
+#round {
+  color: var(--color-accent);
+  font: 610 0.85rem/1.4 var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.085em;
+}
+h1 {
+  font-size: clamp(2.1rem, 5vw, 3.8rem);
+  letter-spacing: -0.052em;
+  margin-block: 10px 14px;
+  text-wrap: balance;
+}
+.intro p:last-child {
+  max-width: 590px;
+  margin: auto;
+  color: var(--muted);
+  text-wrap: balance;
+  font-size: clamp(1rem, 2vw, 1.1rem);
+}
+#challenge {
+  margin: 28px auto;
+  border: 1px solid var(--color-border);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+}
+.manifest,
+#question,
+#result {
+  padding: clamp(16px, 4vw, 32px);
+}
+.manifest {
+  border-bottom: 1px dashed #c9c4d6;
+  background: linear-gradient(115deg, #f7f5ff, #f1faf9);
+  border-radius: 22px 22px 0 0;
+}
+#rule {
+  margin-top: 6px;
+  font-size: clamp(1.09rem, 3vw, 1.45rem);
+  font-weight: 570;
+  letter-spacing: -0.025em;
+}
+.tables {
+  display: grid;
+  grid-template-columns: 1.16fr 1fr;
+  gap: clamp(10px, 4vw, 30px);
+  margin: 14px auto;
+}
+caption {
+  text-align: left;
+  font-weight: 560;
+  margin-bottom: 6px;
+}
+table {
+  background: white;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid #dedee8;
+  border-radius: 12px;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+th,
+td {
+  padding: 6px clamp(8px, 2vw, 16px);
+}
+th {
+  font-size: 0.85em;
+  color: var(--muted);
+}
+tbody tr:last-child td {
+  border: 0;
+}
+#parcels td:nth-child(2),
+#directory td:first-child {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  white-space: pre;
+  color: var(--color-accent);
+}
+.hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+main h2 {
+  font-size: clamp(1.25rem, 3.4vw, 1.6rem);
+  line-height: 1.22;
+}
+#choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 18px;
+}
+#choices button {
+  border-radius: 12px;
+  border: 1px solid #d3c7ef;
+  padding: 12px 0;
+  background: #faf9ff;
+  font-weight: 550;
+  color: var(--color-accent);
+}
+#choices button:is(:hover, :focus-visible) {
+  background: var(--color-accent);
+  color: white;
+}
+#explain,
+#python-details p {
+  margin-block: 12px 18px;
+}
+.changed {
+  background: #fff2dc;
+  color: #834000;
+  font-weight: 580;
+}
+.actions,
+.follow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.actions {
+  flex-wrap: wrap;
+  margin-block: 22px;
+}
+#score {
+  margin-right: auto;
+  color: var(--color-accent);
+  font-weight: 620;
+}
+#manual-share {
+  width: 100%;
+  font: inherit;
+}
+#python-details summary {
+  font-weight: 530;
+  color: var(--color-accent);
+}
+.follow {
+  gap: 20px;
+  justify-content: space-between;
+  padding: 0 10px;
+}
+.follow h2 {
+  font-size: 1.3rem;
+  margin-bottom: 4px;
+}
+.follow p {
+  max-width: 470px;
+  color: var(--muted);
+}
+.links {
+  margin: 30px auto 8px;
+}
+@media (max-height: 850px) {
+  main {
+    margin-top: 20px;
+  }
+  h1 {
+    font-size: clamp(2rem, 4.1vw, 3rem);
+    margin-block: 6px 8px;
+  }
+  #challenge {
+    margin-top: 18px;
+  }
+  .manifest,
+  #question,
+  #result {
+    padding-block: 16px;
+  }
+  .tables {
+    margin-block: 10px;
+  }
+  #choices {
+    margin-top: 12px;
+  }
+}
+@media (max-width: 620px) {
+  .follow {
+    flex-direction: column;
+    text-align: center;
+  }
+  #score {
+    flex-basis: 100%;
+  }
+  .actions .btn {
+    padding: 0 14px;
+    font-size: 0.9rem;
+  }
+  .tables {
+    gap: 8px;
+  }
+  .tables :is(td, th) {
+    padding: 6px 4px;
+  }
+  .tables table,
+  caption {
+    font-size: 0.85rem;
+  }
+  #choices {
+    gap: 6px;
+  }
+  #choices button {
+    font-size: 0.93rem;
+  }
+}
+@media (max-width: 410px) {
+  main {
+    width: calc(100% - 24px);
+  }
+  .manifest,
+  #question,
+  #result {
+    padding: 12px;
+  }
+  .tables :is(td, th) {
+    padding: 5px 3px;
+  }
+  .actions .btn {
+    flex: 1;
+  }
+  .tables table {
+    font-size: 0.79rem;
+  }
+}

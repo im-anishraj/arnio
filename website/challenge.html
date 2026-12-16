@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="color-scheme" content="only light" />
+    <style>
+      @view-transition {
+        navigation: auto;
+      }
+    </style>
+    <link
+      rel="preload"
+      href="fonts/geist.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The pandas merge challenge · Arnio</title>
+    <meta
+      name="description"
+      content="Three parcels. A pandas merge passes validation and all 53 units are accounted for. Can you tell which ones change depots? Play three rounds in your browser."
+    />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2" />
+    <link rel="stylesheet" href="css/variables.css?v=bc58b504" />
+    <link rel="stylesheet" href="css/base.css?v=2d377bfa" />
+    <link rel="stylesheet" href="css/layout.css?v=336e963d" />
+    <link rel="stylesheet" href="css/components.css?v=aada4c1e" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://arnio.site/challenge.html" />
+    <link rel="canonical" href="https://arnio.site/challenge.html" />
+    <meta property="og:title" content="The pandas merge challenge · Arnio" />
+    <meta
+      property="og:description"
+      content="Three parcels. A pandas merge passes validation and all 53 units are accounted for. Can you tell which ones change depots? Play three rounds in your browser."
+    />
+    <meta
+      property="og:image"
+      content="https://arnio.site/assets/merge-challenge.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Arnio pandas merge challenge. Three parcels, 53 units. Which ones change depots?"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="Arnio pandas merge challenge. Three parcels, 53 units. Which ones change depots?"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="The pandas merge challenge · Arnio" />
+    <meta
+      name="twitter:description"
+      content="Three parcels. A pandas merge passes validation and all 53 units are accounted for. Can you tell which ones change depots? Play three rounds in your browser."
+    />
+    <meta
+      name="twitter:image"
+      content="https://arnio.site/assets/merge-challenge.png"
+    />
+    <link rel="stylesheet" href="css/site.css?v=fa13f442" />
+    <link rel="stylesheet" href="css/motion.css?v=759e28b7" />
+    <script defer src="js/site.js?v=bf95070f"></script>
+
+    <link rel="stylesheet" href="css/challenge.css?v=1" />
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to content</a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <div class="nav-inner">
+        <a href="index.html" class="nav-brand" aria-label="Arnio home"
+          ><img src="assets/Icon.png" width="478" height="324" alt="" />Arnio</a
+        >
+        <div class="nav-links">
+          <a href="docs.html">Docs</a>
+          <a href="api.html">API Reference</a>
+          <a href="index.html#merge-playground">Playground</a>
+          <a href="agents.html">AI setup</a>
+          <details class="resources">
+            <summary>
+              Resources
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </summary>
+            <div class="resource-list">
+              <a href="benchmarks.html">Benchmarks</a>
+              <a href="docs.html#doctor">Data Doctor</a>
+              <a href="community.html">Community</a>
+              <a href="contributing.html">Contributing</a>
+              <a href="architecture.html">Architecture</a>
+              <a href="roadmap.html">Roadmap</a>
+              <a href="changelog.html">Changelog</a>
+              <a href="about.html">About Arnio</a>
+            </div>
+          </details>
+        </div>
+        <div class="search-wrapper">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="10" cy="10" r="7" />
+            <path d="m15 15 6 6" />
+          </svg>
+          <input
+            type="search"
+            id="docs-search"
+            class="search-input"
+            placeholder="Search docs"
+            autocomplete="off"
+            aria-label="Search documentation"
+          />
+          <kbd>Ctrl K</kbd>
+          <div id="search-results" class="search-results"></div>
+        </div>
+        <a
+          href="https://github.com/im-anishraj/arnio"
+          class="nav-github"
+          aria-label="Arnio on GitHub"
+          title="Arnio on GitHub"
+          target="_blank"
+          rel="noopener"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.757-1.333-1.757-1.09-.745.082-.729.082-.729 1.205.084 1.84 1.237 1.84 1.237 1.07 1.834 2.807 1.304 3.492.997.108-.775.418-1.304.76-1.604-2.665-.305-5.467-1.332-5.467-5.93 0-1.31.467-2.382 1.235-3.222-.123-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.3 1.23A11.52 11.52 0 0112 6.844c1.02.005 2.045.138 3.003.404 2.29-1.552 3.296-1.23 3.296-1.23.654 1.653.242 2.874.12 3.176.77.84 1.233 1.911 1.233 3.222 0 4.61-2.807 5.623-5.48 5.921.43.37.814 1.102.814 2.222 0 1.606-.015 2.898-.015 3.293 0 .322.216.694.825.576C20.565 21.796 24 17.297 24 12c0-6.63-5.373-12-12-12z"
+            /></svg
+          ><span>GitHub</span>
+        </a>
+        <button
+          type="button"
+          class="nav-hamburger icon-button"
+          aria-haspopup="dialog"
+          aria-label="Open menu"
+          aria-expanded="false"
+          aria-controls="mobile-navigation"
+        >
+          <span></span><span></span>
+        </button>
+      </div>
+    </nav>
+    <dialog id="mobile-navigation" aria-label="Site navigation">
+      <div class="menu-top">
+        <a class="nav-brand" href="index.html"
+          ><img src="assets/Icon.png" width="478" height="324" alt="" />Arnio</a
+        >
+        <button
+          class="menu-close icon-button"
+          type="button"
+          aria-label="Close menu"
+          autofocus
+        >
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M5 5 19 19M5 19 19 5" />
+          </svg>
+        </button>
+      </div>
+      <nav class="menu-links" aria-label="All pages">
+        <a href="index.html">Home</a>
+        <a href="docs.html">Documentation</a>
+        <a href="api.html">API reference</a>
+        <a href="index.html#merge-playground">Playground</a>
+        <a href="agents.html">AI setup</a>
+        <details class="mobile-resources">
+          <summary>Resources</summary>
+          <a href="docs.html#doctor">Data Doctor</a>
+          <a href="benchmarks.html">Benchmarks</a>
+          <a href="architecture.html">Architecture</a>
+          <a href="roadmap.html">Roadmap</a>
+          <a href="changelog.html">Changelog</a>
+          <a href="community.html">Community</a>
+          <a href="contributing.html">Contributing</a>
+          <a href="about.html">About Arnio</a>
+        </details>
+      </nav>
+      <div class="menu-foot">
+        <a href="https://github.com/im-anishraj/arnio">GitHub ↗</a
+        ><a href="https://pypi.org/project/arnio/">PyPI ↗</a
+        ><a href="https://discord.gg/xsEw7r78M">Discord ↗</a>
+      </div>
+    </dialog>
+
+    <main id="main-content">
+      <header class="intro">
+        <p class="eyebrow">Pandas merge challenge</p>
+        <h1>Where do the parcels go?</h1>
+        <p>
+          Each join passes <code>validate="m:1"</code>. All three parcels match
+          and the total stays at 53 units.
+        </p>
+      </header>
+      <noscript
+        ><p>
+          Enable JavaScript to play, or
+          <a
+            href="https://gist.github.com/im-anishraj/5ba2c8ef21d1b54e0030eabe9553326c"
+            >work through the first round in a notebook</a
+          >.
+        </p></noscript
+      >
+      <section id="challenge" aria-labelledby="round" hidden>
+        <div class="manifest">
+          <h2 id="round" tabindex="-1"></h2>
+          <p id="rule"></p>
+          <div class="tables">
+            <table>
+              <caption>
+                Parcels
+              </caption>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Route</th>
+                  <th>Units</th>
+                </tr>
+              </thead>
+              <tbody id="parcels"></tbody>
+            </table>
+            <table>
+              <caption>
+                Depot directory
+              </caption>
+              <thead>
+                <tr>
+                  <th>Route</th>
+                  <th>Depot</th>
+                </tr>
+              </thead>
+              <tbody id="directory"></tbody>
+            </table>
+          </div>
+          <p class="hint">
+            Keep the directory unchanged. Match routes exactly.
+          </p>
+        </div>
+        <div id="question">
+          <h2 id="prompt">How many units change depots?</h2>
+          <div id="choices" role="group" aria-labelledby="prompt"></div>
+        </div>
+        <div id="result" hidden>
+          <h2 id="verdict" tabindex="-1"></h2>
+          <p id="explain"></p>
+          <table aria-label="Destinations before and after the merge">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Before</th>
+                <th>After</th>
+                <th>Units</th>
+              </tr>
+            </thead>
+            <tbody id="changes"></tbody>
+          </table>
+          <div class="actions">
+            <span id="score"></span>
+            <button id="next" class="btn btn-primary" type="button"></button>
+            <button
+              id="share"
+              class="btn btn-secondary"
+              type="button"
+              aria-live="polite"
+            ></button>
+          </div>
+          <textarea
+            id="manual-share"
+            aria-label="Select and copy the challenge"
+            rows="4"
+            readonly
+            hidden
+          ></textarea>
+          <details id="python-details">
+            <summary>Verify this round in Python</summary>
+            <p>
+              Use Python 3.10+ and <a href="docs.html#install">Arnio 2.6+</a>.
+              The pandas check compares depot names. Arnio reports changes to
+              the matching directory rows.
+            </p>
+            <div class="code-block">
+              <div class="code-block-header">dispatch.py</div>
+              <pre><code id="python"></code></pre>
+            </div>
+          </details>
+        </div>
+      </section>
+      <aside class="follow" aria-label="More from Arnio">
+        <div>
+          <h2>Check your own joins</h2>
+          <p>
+            Arnio shows which rows would switch matches before you apply a
+            pandas merge.
+          </p>
+        </div>
+        <a class="btn btn-primary" href="https://github.com/im-anishraj/arnio"
+          >Arnio on GitHub ↗</a
+        >
+      </aside>
+      <p class="links">
+        <a
+          href="https://gist.github.com/im-anishraj/5ba2c8ef21d1b54e0030eabe9553326c"
+          >Round one notebook</a
+        >
+        · <a href="index.html#merge-playground">Merge playground</a> ·
+        <a href="https://github.com/im-anishraj/arnio/discussions/3327"
+          >Discuss the puzzle</a
+        >
+      </p>
+      <p class="hint">
+        These examples use synthetic data. Your answers stay in this tab.
+      </p>
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a class="nav-brand" href="index.html"
+              ><img
+                src="assets/Icon.png"
+                width="478"
+                height="324"
+                alt=""
+              />Arnio</a
+            >
+            <p>Trust every DataFrame.</p>
+          </div>
+          <div>
+            <h4 class="footer-heading">Project</h4>
+            <ul class="footer-links">
+              <li><a href="docs.html">Docs</a></li>
+              <li><a href="agents.html">AI setup</a></li>
+              <li><a href="api.html">API</a></li>
+              <li><a href="https://pypi.org/project/arnio/">PyPI</a></li>
+              <li><a href="about.html">About</a></li>
+              <li><a href="about.html#brand">Brand assets</a></li>
+              <li><a href="changelog.html">Changelog</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="footer-heading">Engineering</h4>
+            <ul class="footer-links">
+              <li><a href="architecture.html">Architecture</a></li>
+              <li><a href="benchmarks.html">Benchmarks</a></li>
+              <li><a href="roadmap.html">Roadmap</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="footer-heading">Community</h4>
+            <ul class="footer-links">
+              <li><a href="contributing.html">Contributing</a></li>
+              <li><a href="community.html">Community</a></li>
+              <li><a href="https://discord.gg/xsEw7r78M">Discord</a></li>
+              <li class="footer-socials">
+                <a
+                  href="https://github.com/im-anishraj/arnio"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="GitHub"
+                >
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                      d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.757-1.333-1.757-1.09-.745.082-.729.082-.729 1.205.084 1.84 1.237 1.84 1.237 1.07 1.834 2.807 1.304 3.492.997.108-.775.418-1.304.76-1.604-2.665-.305-5.467-1.332-5.467-5.93 0-1.31.467-2.382 1.235-3.222-.123-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.3 1.23A11.52 11.52 0 0112 6.844c1.02.005 2.045.138 3.003.404 2.29-1.552 3.296-1.23 3.296-1.23.654 1.653.242 2.874.12 3.176.77.84 1.233 1.911 1.233 3.222 0 4.61-2.807 5.623-5.48 5.921.43.37.814 1.102.814 2.222 0 1.606-.015 2.898-.015 3.293 0 .322.216.694.825.576C20.565 21.796 24 17.297 24 12c0-6.63-5.373-12-12-12z"
+                    />
+                  </svg>
+                </a>
+
+                <a
+                  href="https://www.linkedin.com/in/im-anishraj"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="LinkedIn"
+                >
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                      d="M20.447 20.452H16.89V14.87c0-1.332-.026-3.045-1.854-3.045-1.854 0-2.137 1.447-2.137 2.946v5.68H9.343V9h3.414v1.561h.049c.476-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.063 2.063 0 11.001-4.126 2.063 2.063 0 01-.001 4.126zM7.119 20.452H3.556V9H7.12v11.452z"
+                    />
+                  </svg>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span
+            >© 2026 Anish Raj.
+            <a href="about.html#license">Apache License 2.0</a>.</span
+          ><span><a href="docs.html#migration">Migrating from V1</a></span>
+        </div>
+      </div>
+    </footer>
+    <script src="js/main.js?v=a13b46f7" defer></script>
+    <script src="js/code.js?v=c1308cc2" defer></script>
+    <script src="js/search.js?v=2bbc985a" defer></script>
+
+    <script src="js/challenge.js?v=1" defer></script>
+  </body>
+</html>
