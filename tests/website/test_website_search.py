@@ -50,6 +50,6 @@ def test_content_pages_declare_their_own_canonical_url():
             assert 'name="robots" content="noindex"' in content
             continue
         slug = "" if path.name == "index.html" else path.name
-        url = f"https://arniolib.vercel.app/{slug}"
+        url = f"https://arnio.site/{slug}"
         assert f'rel="canonical" href="{url}"' in content
         assert f'property="og:url" content="{url}"' in content

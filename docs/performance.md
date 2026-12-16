@@ -117,4 +117,4 @@ Each worker compares its result with pandas on a fresh fixture and checks the pr
 
 ---
 
-[Arnio — Trust every DataFrame.](https://arniolib.vercel.app/) · [Documentation](https://arniolib.vercel.app/docs.html)
+[Arnio — Trust every DataFrame.](https://arnio.site/) · [Documentation](https://arnio.site/docs.html)

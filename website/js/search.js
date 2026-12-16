@@ -68,9 +68,10 @@ if (searchInput && resultsBox) {
       keywords: 'disable update-check upgrade',
     },
     {
-      title: 'Preview a merge',
+      title: 'Preview a pandas merge',
       page: 'docs.html#merge-preview',
-      keywords: 'pandas join',
+      keywords:
+        'join validate m:1 many-to-one case insensitive lower lowercase wrong customer changed matches',
     },
     {
       title: 'preview_merge, diff and inspect',

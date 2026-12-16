@@ -7,7 +7,7 @@
 
 # Arnio — Trust every DataFrame.
 
-Catch duplicate IDs, validate schemas, and preview how pandas joins and cleaning steps will change your data.
+Preview a pandas merge before it assigns an order to the wrong customer. Arnio also checks CSVs for duplicate IDs, validates schemas and detects drift between imports.
 
 [![PyPI version](https://img.shields.io/pypi/v/arnio?color=087f73)](https://pypi.org/project/arnio/)
 [![Total PyPI downloads](https://img.shields.io/pepy/dt/arnio?label=PyPI%20downloads&color=6851e0)](https://pepy.tech/projects/arnio)
@@ -16,7 +16,7 @@ Catch duplicate IDs, validate schemas, and preview how pandas joins and cleaning
 [![CI](https://img.shields.io/github/actions/workflow/status/im-anishraj/arnio/ci.yml?branch=main&label=tests)](https://github.com/im-anishraj/arnio/actions/workflows/ci.yml)
 [![Apache License 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](https://github.com/im-anishraj/arnio/blob/main/LICENSE)
 
-[Try the merge playground](https://arniolib.vercel.app/#merge-playground) · [Quick start](#quick-start) · [Data Doctor](#data-doctor) · [Arnio Guard](#arnio-guard) · [Benchmarks](#benchmarks) · [CLI](#command-line) · [API](https://arniolib.vercel.app/api.html) · [Release notes](https://github.com/im-anishraj/arnio/releases) · [Contributors](#contributors)
+[Try the merge playground](https://arnio.site/#merge-playground) · [Quick start](#quick-start) · [Data Doctor](#data-doctor) · [Arnio Guard](#arnio-guard) · [Benchmarks](#benchmarks) · [CLI](#command-line) · [API](https://arnio.site/api.html) · [Release notes](https://github.com/im-anishraj/arnio/releases) · [Contributors](#contributors)
 
 ## Three orders. Same total. Wrong customer.
 
@@ -36,11 +36,11 @@ Arnio finds the exact step and the affected rows. You can review the matches loc
 Use Python 3.10 or newer. Try the three-order example in your terminal with the built-in offline demo.
 
 ```bash
-python -m pip install --upgrade "arnio>=2.6"
-arnio demo
+python -m pip install --upgrade "arnio>=2.6,<3"
+python -m arnio demo
 ```
 
-The demo runs Data Doctor, compares two actual joins and asks whether you trust the result. Use `arnio demo --no-input` to skip the question or `arnio demo --json` for the computed results. It needs no files or network connection.
+If you have several Python installations, check the active one with `python -m arnio --version`. The demo runs Data Doctor, compares two actual joins and asks whether you trust the result. Use `arnio demo --no-input` to skip the question or `arnio demo --json` for the computed results. It needs no files or network connection.
 
 ```python
 import pandas as pd
@@ -84,7 +84,7 @@ joined = safe.apply(orders, customers, confirm=True)
 assert joined["name"].tolist() == ["Asha", "Ira", "Dev"]
 ```
 
-[Run the complete example](https://github.com/im-anishraj/arnio/blob/v2.4.0/examples/protect_orders.py) · [Explore all 16 combinations in the browser](https://arniolib.vercel.app/#merge-playground)
+[Run the complete example](https://github.com/im-anishraj/arnio/blob/v2.4.0/examples/protect_orders.py) · [Explore all 16 combinations in the browser](https://arnio.site/#merge-playground)
 
 ## Data Doctor
 
@@ -318,7 +318,7 @@ Add this step after checkout and Python setup. Replace the sample paths with fil
 - Value-level `Issue.row_index` fields are positions. Use `df.iloc[issue.row_index]`. A capped validation result can have hidden errors. Check `passed` before relying on the visible issue count.
 - Integer rules reject fractions and non-finite values. Empty column lists select nothing. Unknown column names raise errors.
 - In 2.3, new JSON pipelines preserve typed replacement keys. Regenerate older pipelines if their numeric keys were converted to strings. Use the 2.3 reader for the new format.
-- For V1 users, see the [migration guide](https://arniolib.vercel.app/docs.html#migration) and [legacy source](https://github.com/im-anishraj/arnio/tree/legacy/native-v1).
+- For V1 users, see the [migration guide](https://arnio.site/docs.html#migration) and [legacy source](https://github.com/im-anishraj/arnio/tree/legacy/native-v1).
 
 ## Contributors
 

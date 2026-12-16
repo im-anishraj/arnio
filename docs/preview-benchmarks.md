@@ -76,4 +76,4 @@ The comparison covers these specific operations. It establishes no claim of feat
 
 ---
 
-[Arnio — Trust every DataFrame.](https://arniolib.vercel.app/) · [Documentation](https://arniolib.vercel.app/docs.html)
+[Arnio — Trust every DataFrame.](https://arnio.site/) · [Documentation](https://arnio.site/docs.html)

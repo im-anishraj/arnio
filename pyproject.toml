@@ -65,8 +65,8 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/im-anishraj/arnio"
-Documentation = "https://arniolib.vercel.app/docs.html"
+Homepage = "https://arnio.site/"
+Documentation = "https://arnio.site/docs.html"
 Repository = "https://github.com/im-anishraj/arnio"
 Issues = "https://github.com/im-anishraj/arnio/issues"
 Changelog = "https://github.com/im-anishraj/arnio/blob/main/CHANGELOG.md"
