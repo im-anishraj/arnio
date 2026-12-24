@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Preview single-key joins with `preview_merge`. Detect changed customer matches, null matches and unexpected row multiplication before allocating the joined table.
+- Protect cleaning steps with `preserve_sum`, `preserve_unique`, `no_new_nulls` and `max_row_loss`.
+- Compare imports by key with `diff` and review findings with `inspect`. Both include offline HTML and JSON reports and pandas accessor methods.
+- Check, inspect and compare local CSV files from the CLI. Use the included composite GitHub Action to run checks in CI.
+- Preview a built-in pandas cleaning pipeline with `arnio.preview`. Inspect changed and removed rows by original position, even after a filter resets the index.
+- Protect a text ID column with `key="id"`. Newly merged IDs block application. Review row or column removals, index resets, new duplicates, new missing values and dtype changes before confirming. A preview keeps input and output snapshots in memory.
+- Use `summary()` for aggregate counts and `report()` for a readable summary. See the [guide](docs/cleaning-preview.md) and [benchmark limitations](docs/preview-benchmarks.md).
+- Run `arnio --version`, `arnio -v`, `arnio --help`, `arnio steps` or `arnio info`. The last two support `--json`. Use `python -m arnio` with the same arguments.
+- Existing `clean` and `preview_keys` calls keep their current behavior. The full cleaning preview is opt-in.
+- Preview text key edits with `preview_keys`. Detect new collisions, identify the first operation responsible and block conflicting edits.
+- Report value errors by zero-based row position, including on duplicate or non-numeric indexes. Use `df.index[issue.row_index]` to retrieve the original label.
+- Keep validation failures visible when limiting the issue count. Check `passed` and `errors_hidden` even when `max_errors=0`.
+- Reject fractional integers and non-finite numbers consistently. Handle braces in regex diagnostics.
+- Preserve non-string values when applying text cleaning steps to mixed columns. For text edits, an empty column list selects nothing and unknown columns produce an error.
+- Test source distributions, installed wheels, website examples and the original 2.0.0 package independently.
+
+### Fixed
+
+- Preserve large integer IDs in records with missing values. Keep empty records when dropping the last column and reject duplicate names before converting a table to records.
+- Compare large numbers accurately in bounds and allowed sets. Support integer checks on Arrow-backed floats, nullable booleans and string casts that preserve missing values. Phone numbers now require a digit.
+- Preserve numeric, boolean and null replacement keys in pipeline JSON. Recreate older JSON pipelines from the original mapping if a key was converted to text. String-only mappings keep their existing format.
+- Reject stale previews after changes to time zones, daylight-saving folds or category order. Isolate built-in pipeline parameters from edits to the original or exported dictionaries.
+- Round-trip base fields in saved schemas. Schema equality and `diff_schemas` now cover `strict` and `allow_extra`. Read `policy_changes` for these differences.
+- Preserve distinct frequency labels in profiles and reject duplicate column names. Reports keep Markdown rows intact and use valid JSON for non-finite values. Undefined statistics serialize as `null`.
+- Mark missing fill values in suggestions with `required_params`. Clarify that cleaning a dictionary of columns returns a list of records.
+
 ## [2.6.0] — 2026-12-15
 
 ### Added
@@ -40,42 +68,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Benchmarks
 
 - Added a [reproducible comparison with pandas](https://github.com/im-anishraj/arnio/blob/v2.4.0/docs/performance.md) covering 12 workloads at two sizes and a protected join on 2,964,624 taxi trips. The report includes timings, peak memory, raw samples and the two comparisons that changed winners between runs.
-
-## [2.3.0] — 2026-12-13
-
-### Added
-
-- Preview single-key joins with `preview_merge`. Detect changed customer matches, null matches and unexpected row multiplication before allocating the joined table.
-- Protect cleaning steps with `preserve_sum`, `preserve_unique`, `no_new_nulls` and `max_row_loss`.
-- Compare imports by key with `diff` and review findings with `inspect`. Both include offline HTML and JSON reports and pandas accessor methods.
-- Check, inspect and compare local CSV files from the CLI. Use the included composite GitHub Action to run checks in CI.
-
-### Fixed
-
-- Preserve large integer IDs in records with missing values. Keep empty records when dropping the last column and reject duplicate names before converting a table to records.
-- Compare large numbers accurately in bounds and allowed sets. Support integer checks on Arrow-backed floats, nullable booleans and string casts that preserve missing values. Phone numbers now require a digit.
-- Preserve numeric, boolean and null replacement keys in pipeline JSON. Recreate older JSON pipelines from the original mapping if a key was converted to text. String-only mappings keep their existing format.
-- Reject stale previews after changes to time zones, daylight-saving folds or category order. Isolate built-in pipeline parameters from edits to the original or exported dictionaries.
-- Round-trip base fields in saved schemas. Schema equality and `diff_schemas` now cover `strict` and `allow_extra`. Read `policy_changes` for these differences.
-- Preserve distinct frequency labels in profiles and reject duplicate column names. Reports keep Markdown rows intact and use valid JSON for non-finite values. Undefined statistics serialize as `null`.
-- Mark missing fill values in suggestions with `required_params`. Clarify that cleaning a dictionary of columns returns a list of records.
-
-## [2.2.0]
-
-- Preview a built-in pandas cleaning pipeline with `arnio.preview`. Inspect changed and removed rows by original position, even after a filter resets the index.
-- Protect a text ID column with `key="id"`. Newly merged IDs block application. Review row or column removals, index resets, new duplicates, new missing values and dtype changes before confirming. A preview keeps input and output snapshots in memory.
-- Use `summary()` for aggregate counts and `report()` for a readable summary. See the [guide](docs/cleaning-preview.md) and [benchmark limitations](docs/preview-benchmarks.md).
-- Run `arnio --version`, `arnio -v`, `arnio --help`, `arnio steps` or `arnio info`. The last two support `--json`. Use `python -m arnio` with the same arguments.
-- Existing `clean` and `preview_keys` calls keep their current behavior. The full cleaning preview is opt-in.
-
-## [2.1.0]
-
-- Preview text key edits with `preview_keys`. Detect new collisions, identify the first operation responsible and block conflicting edits.
-- Report value errors by zero-based row position, including on duplicate or non-numeric indexes. Use `df.index[issue.row_index]` to retrieve the original label.
-- Keep validation failures visible when limiting the issue count. Check `passed` and `errors_hidden` even when `max_errors=0`.
-- Reject fractional integers and non-finite numbers consistently. Handle braces in regex diagnostics.
-- Preserve non-string values when applying text cleaning steps to mixed columns. For text edits, an empty column list selects nothing and unknown columns produce an error.
-- Test source distributions, installed wheels, website examples and the original 2.0.0 package independently.
 
 ## [2.0.0] — 2026-07-15
 
@@ -130,4 +122,3 @@ Complete architecture rewrite. No backwards compatibility with v1.x.
 ## [1.x] — Legacy
 
 See the [native V1 changelog](https://github.com/im-anishraj/arnio/blob/legacy/native-v1/CHANGELOG.md) for earlier releases.
-
