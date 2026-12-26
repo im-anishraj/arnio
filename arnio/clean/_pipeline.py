@@ -76,6 +76,24 @@ def _fused_case(params: dict[str, Any], following: StepSpec) -> str | None:
     return None
 
 
+def _check_new_names(before: list[str], after: list[str], step: str) -> None:
+    """Reject a rename that gives different columns the same name.
+
+    Names that were already duplicated are left for the caller to resolve.
+    """
+    sources: dict[str, dict[str, None]] = {}
+    for old, new in zip(before, after, strict=True):
+        sources.setdefault(new, {})[old] = None
+    clashes = [
+        f"{list(old)!r} become {new!r}" for new, old in sources.items() if len(old) > 1
+    ]
+    if clashes:
+        raise ValueError(
+            f"{step!r} would create duplicate column names: {'; '.join(clashes)}. "
+            "Use unique names."
+        )
+
+
 def clean(data: Any, steps: list[StepSpec]) -> Any:
     """Apply declarative cleaning operations and return cleaned data.
 
@@ -90,6 +108,10 @@ def clean(data: Any, steps: list[StepSpec]) -> Any:
 
     Returns:
         A cleaned DataFrame or list of records.
+
+    Raises:
+        PipelineError: If a step fails.
+        ValueError: If renaming gives different columns the same name.
     """
     adapter = resolve_adapter(data)
     adapter = adapter.working_copy()
@@ -98,8 +120,12 @@ def clean(data: Any, steps: list[StepSpec]) -> Any:
     for idx, spec in remaining:
         name, params = _normalize_step(spec)
         step_fn = get_step(name)
+        renames = name in ("rename_columns", "slugify_column_names")
+        names: list[str] = []
 
         try:
+            if renames:
+                names = adapter.column_names()
             if (
                 name == "strip_whitespace"
                 and isinstance(adapter, PandasAdapter)
@@ -116,6 +142,9 @@ def clean(data: Any, steps: list[StepSpec]) -> Any:
             adapter = step_fn(adapter, **params)
         except Exception as exc:
             raise PipelineError(name, idx, exc) from exc
+
+        if renames:
+            _check_new_names(names, adapter.column_names(), name)
 
     return adapter.unwrap()
 
