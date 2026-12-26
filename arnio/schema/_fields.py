@@ -12,7 +12,7 @@ from __future__ import annotations
 import math
 import re
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date, datetime, time
 from decimal import Decimal, InvalidOperation
 from numbers import Integral
 from typing import Any
@@ -280,10 +280,13 @@ class Bool(Field):
 
 @dataclass(frozen=True)
 class Date(Field):
-    """Date string field with format validation.
+    """Date field with format validation for strings.
+
+    Native date values, including datetime64 columns, are already parsed, so
+    ``format`` does not apply to them. They must not have a time of day.
 
     Args:
-        format: Expected date format (strftime-compatible).
+        format: Expected date format for strings (strftime-compatible).
                 Defaults to ``"%Y-%m-%d"``.
         nullable: Whether null values are allowed.
         unique: Whether all values must be unique.
@@ -306,6 +309,14 @@ class Date(Field):
         if base is not None:
             return base
         s = str(value)
+        if isinstance(value, datetime):
+            # Timestamps can also carry nanoseconds, which time() omits.
+            nanosecond = getattr(value, "nanosecond", 0)
+            if value.time() != time.min or nanosecond:
+                return f"Value {s!r} has a time of day, expected a date"
+            return None
+        if isinstance(value, date):
+            return None
         try:
             datetime.strptime(s, self.format)
         except ValueError:
@@ -315,10 +326,13 @@ class Date(Field):
 
 @dataclass(frozen=True)
 class DateTime(Field):
-    """DateTime string field with format validation.
+    """DateTime field with format validation for strings.
+
+    Native datetime values, including datetime64 columns, are already parsed,
+    so ``format`` does not apply to them.
 
     Args:
-        format: Expected datetime format (strftime-compatible).
+        format: Expected datetime format for strings (strftime-compatible).
                 Defaults to ``"%Y-%m-%d %H:%M:%S"``.
         nullable: Whether null values are allowed.
         unique: Whether all values must be unique.
@@ -340,6 +354,8 @@ class DateTime(Field):
         base = super().validate_value(value)
         if base is not None:
             return base
+        if isinstance(value, datetime):
+            return None
         s = str(value)
         try:
             datetime.strptime(s, self.format)
