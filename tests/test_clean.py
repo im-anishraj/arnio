@@ -208,3 +208,26 @@ def test_renaming_still_works_when_pandas_disallows_duplicates():
     result = ar.clean(df, [("rename_columns", {"mapping": {"a": "b", "b": "a"}})])
     assert result.to_dict("list") == {"b": [1], "a": [2]}
     assert not result.flags.allows_duplicate_labels
+
+
+@pytest.mark.parametrize("allows_duplicates", [True, False])
+def test_name_clash_is_caught_in_multiindex_columns(allows_duplicates):
+    columns = pd.MultiIndex.from_tuples([("a", "x"), ("b", "x"), ("id", "n")])
+    df = pd.DataFrame([[100, 999, 1]], columns=columns)
+    df = df.set_flags(allows_duplicate_labels=allows_duplicates)
+    rename = ("rename_columns", {"mapping": {"a": "b"}})
+    with pytest.raises(ValueError, match="duplicate column names") as error:
+        ar.clean(df, [rename, ("drop_columns", {"columns": ["b"]})])
+    assert "('a', 'x')" in str(error.value) and "('b', 'x')" in str(error.value)
+    pd.testing.assert_index_equal(df.columns, columns)
+
+    swap = ("rename_columns", {"mapping": {"a": "b", "b": "a"}})
+    result = ar.clean(df, [swap])
+    assert list(result.columns) == [("b", "x"), ("a", "x"), ("id", "n")]
+
+
+def test_name_clash_is_caught_in_dict_input_with_tuple_names():
+    data = {("a", "x"): [100], ("b", "x"): [999], ("id", "n"): [1]}
+    rename = ("rename_columns", {"mapping": {"a": "b"}})
+    with pytest.raises(ValueError, match="duplicate column names"):
+        ar.clean(data, [rename, ("drop_columns", {"columns": ["b"]})])
