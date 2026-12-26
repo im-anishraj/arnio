@@ -5,6 +5,7 @@
   "packages": {
     ".": {
       "release-type": "python",
+      "versioning": "always-bump-patch",
       "changelog-path": "CHANGELOG.md"
     }
   }

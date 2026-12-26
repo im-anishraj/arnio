@@ -1,15 +1,18 @@
 <div align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: no-preference)" srcset="./assets/arnio.gif">
-    <img src="https://raw.githubusercontent.com/im-anishraj/arnio/b9f71915bf230c3612e70258c48e3924b048b2a0/assets/arnio_banner.png" alt="Arnio flags a pandas join that would move an ₹8,000 order from Asha to Ravi without changing the total." width="100%">
-  </picture>
+  <img src="https://raw.githubusercontent.com/im-anishraj/arnio/main/assets/Icon.png" alt="Arnio" width="96">
 </div>
 
 # Arnio — Trust every DataFrame.
 
-A pandas merge can pass `validate="m:1"`, keep every row and still assign an order to the wrong customer. **Arnio shows which matches would change and how much money would move** before you apply the join.
+**Check a pandas join before it changes your results.** Arnio finds missing matches, duplicated rows and IDs that switch records during cleaning. See which rows are affected and measure the impact before you apply a change.
 
-**[Play the pandas merge challenge →](https://arnio.site/challenge.html)** · [Try the playground](https://arnio.site/#merge-playground) · [Quick start](#quick-start) · [Documentation](https://arnio.site/docs.html)
+| Your work | What can go wrong? | Try it |
+| --- | --- | --- |
+| Developers | A deployment log has 1,000 requests, but only 500 link to a known build. | [Check builds](#developers) |
+| Data scientists | Model accuracy looks perfect because the join silently dropped a sample. | [Check predictions](#data-scientists) |
+| Data analysts | A join on user ID alone credits 100 search clicks to a navigation test. | [Check attribution](#data-analysts) |
+
+[Quick start](#quick-start) · [Documentation](https://arnio.site/docs.html) · [Play the pandas merge challenge](https://arnio.site/challenge.html) · [Try the playground](https://arnio.site/#merge-playground)
 
 [![PyPI version](https://img.shields.io/pypi/v/arnio?color=087f73)](https://pypi.org/project/arnio/)
 [![Total PyPI downloads](https://img.shields.io/pepy/dt/arnio?label=PyPI%20downloads&color=6851e0)](https://pepy.tech/projects/arnio)
@@ -20,109 +23,180 @@ A pandas merge can pass `validate="m:1"`, keep every row and still assign an ord
 
 Also check CSVs for duplicate IDs with [Data Doctor](#data-doctor), validate schemas and detect drift with [Arnio Guard](#arnio-guard), or run checks from the [command line](#command-line).
 
-## Three orders. Same total. Wrong customer.
-
-Asha's customer ID is `AC7`. Ravi's is `ac7`. A routine lowercase step before a join moves an ₹8,000 order from Asha to Ravi. The join still passes a many-to-one check.
-
-| What you check | Original IDs | Lowercased order IDs |
-| --- | ---: | ---: |
-| Orders matched | 3 of 3 | 3 of 3 |
-| Sales total | ₹15,000 | ₹15,000 |
-| Customer on order 101 | Asha | **Ravi** |
-| Amount reassigned | ₹0 | **₹8,000** |
-
-Arnio finds the exact step and the affected rows. You can review the matches locally, change the plan and try again without editing either input. The examples use synthetic data.
-
-**Try it without installing anything.** [Track three parcels in your browser](https://arnio.site/challenge.html), [see the pandas and Arnio results side by side](https://gist.github.com/im-anishraj/5ba2c8ef21d1b54e0030eabe9553326c), or [share a synthetic case](https://github.com/im-anishraj/arnio/discussions/3327).
-
 ## Quick start
 
-Use Python 3.10 or newer. Try the three-order example in your terminal with the built-in offline demo.
+Use Python 3.10 or newer. These examples use **Arnio 2.6.1**. To run them from this checkout, install the package from the repository root.
 
 ```bash
-python -m pip install --upgrade "arnio>=2.6,<3"
-python -m arnio demo
+python -m pip install .
+python -m arnio --version
 ```
 
-If you have several Python installations, check the active one with `python -m arnio --version`. The demo runs Data Doctor, compares two actual joins and asks whether you trust the result. Use `arnio demo --no-input` to skip the question or `arnio demo --json` for the computed results. It needs no files or network connection.
+For the current PyPI release, run `python -m pip install --upgrade arnio`. Check the installed version before trying the 2.6.1 examples. Try the built-in offline demo with `python -m arnio demo` or use `python -m arnio demo --no-input` in a script.
+
+The next three examples run independently with small, synthetic inputs. `validate` checks key uniqueness. `require_match` checks whether every row on the selected side has a match. A blocked preview cannot be applied, even with `confirm=True`.
+
+### Developers
+
+**Find deployments with no matching build.** Your deployment dashboard joins traffic to build metadata. Build numbers repeat across services, so matching on the number alone can credit the wrong service. The worker ran build 42, but its latest recorded build is 41.
 
 ```python
 import pandas as pd
 import arnio as ar
 
-orders = pd.DataFrame({
-    "order": [101, 102, 103],
-    "id": ["AC7", "b2", "c3"],
-    "amount": [8000, 5000, 2000],
+traffic = pd.DataFrame({
+    "service": ["api", "api", "worker", "worker"],
+    "build": [42, 42, 42, 42],
+    "requests": [300, 200, 200, 300],
 })
-customers = pd.DataFrame({
-    "id": ["AC7", "ac7", "b2", "c3"],
-    "name": ["Asha", "Ravi", "Ira", "Dev"],
+builds = pd.DataFrame({
+    "service": ["api", "worker"],
+    "build": [42, 41],
+    "commit": ["a2f91e", "b801cc"],
 })
 
 plan = ar.preview_merge(
-    orders, customers, on="id", how="left",
-    steps=["lower"], validate="m:1", protect=["amount"],
+    traffic, builds, on=["service", "build"],
+    validate="m:1", require_match="left", protect=["requests"],
 )
-print(plan.report())
-assert plan.blocked and plan.totals["amount"].reassigned == 8000
+print(plan.blocked, plan.unmatched_left)
+print(plan.totals["requests"].unmatched)
 ```
-
-The report includes these lines.
 
 ```text
-Changed matches: 1   Reassignments: 1
-First change: step 1 (lower), left position 0
-'amount': 15000 -> 15000   Reassigned: 8000
-A left row would switch to a different right match.
-Recommendation: BLOCKED
+True (2, 3)
+500
 ```
 
-**Keep the original spelling.** The revised preview shows one unused customer record. After checking that it belongs to Ravi, you can confirm the join.
+All 1,000 requests survive a left join. The two worker rows account for 500 requests with no commit. Restore the missing worker build in the registry and rerun the check before attributing traffic.
+
+<details>
+<summary>Rerun after recovering the build record</summary>
+
+Continue the example with the worker record recovered from the build log. The older build stays in the registry, so review the unused row before confirming.
 
 ```python
-safe = ar.preview_merge(orders, customers, on="id", validate="m:1", protect=["amount"])
-assert safe.unmatched_right == (1,) and not safe.unmatched_left
-
-joined = safe.apply(orders, customers, confirm=True)
-assert joined["name"].tolist() == ["Asha", "Ira", "Dev"]
+worker = pd.DataFrame({"service": ["worker"], "build": [42], "commit": ["dc52ab"]})
+registry = pd.concat([builds, worker], ignore_index=True)
+fixed = ar.preview_merge(
+    traffic, registry, on=["service", "build"],
+    validate="m:1", require_match="left", protect=["requests"],
+)
+assert not fixed.blocked and fixed.unmatched_right == (1,)
+# The unused build at position 1 is worker 41, outside this traffic window.
+attributed = fixed.apply(traffic, registry, confirm=True)
+assert attributed.groupby("commit").requests.sum()["dc52ab"] == 500
 ```
 
-[Run the complete example](https://github.com/im-anishraj/arnio/blob/v2.4.0/examples/protect_orders.py) · [Explore all 16 combinations in the browser](https://arnio.site/#merge-playground)
+</details>
 
-## Data Doctor
+### Data scientists
 
-Start with an unfamiliar CSV. The HTML report works offline. Toggle errors, warnings and suggestions, then expand a finding to see Python code for reviewing the affected data.
-
-```bash
-arnio doctor orders.csv --key order
-arnio doctor orders.csv --key order --html diagnosis.html
-arnio doctor orders.csv --key order --json --fail-on-error
-```
-
-You can also use `ar.doctor(df)` or `df.arnio.doctor()` in Python.
+**Catch a missing prediction before scoring.** A prediction export contains sample 5 instead of sample 4. Both tables have four unique IDs, so pandas accepts the one-to-one join. Check that every label and every prediction has a partner before reporting accuracy.
 
 ```python
 import pandas as pd
 import arnio as ar
 
-sales = pd.DataFrame({
-    "order": [101, 102, 103, 104, 105],
-    "status": [" paid ", "paid", "paid", "pending", "paid"],
-    "email": ["a@example.org", "bad", None, "b@example.org", "c@example.org"],
-    "amount": [11, 12, 13, 14, 900],
+labels = pd.DataFrame({"sample": [1, 2, 3, 4], "label": [0, 1, 0, 1]})
+scores = pd.DataFrame({"sample": [1, 2, 3, 5], "pred": [0, 1, 0, 0]})
+
+joined = labels.merge(scores, on="sample", validate="1:1")
+print(f"Accuracy: {joined.label.eq(joined.pred).mean():.0%}")
+
+plan = ar.preview_merge(
+    labels, scores, on="sample", how="inner",
+    validate="1:1", require_match="both",
+)
+print(f"Label coverage: {plan.coverage['left']['rate']:.0%}")
+print(plan.summary()["recommendation"])
+```
+
+```text
+Accuracy: 100%
+Label coverage: 75%
+BLOCKED
+```
+
+Only three samples contributed to the score. Check the evaluation split and regenerate the predictions. The missing prediction means the full accuracy is unknown.
+
+### Data analysts
+
+**Keep clicks in the right experiment.** A click report joins events to A/B test assignments by user. User 7 belongs to the navigation test, but there is no search assignment for that user. A join on user alone puts those search clicks into the navigation results.
+
+```python
+import pandas as pd
+import arnio as ar
+
+events = pd.DataFrame({
+    "test": ["nav", "search", "nav", "nav"],
+    "user": [7, 7, 7, 8],
+    "clicks": [1, 100, 3, 2],
 })
-diagnosis = ar.doctor(sales, key="order")
+assignments = pd.DataFrame({
+    "test": ["nav", "nav", "search"],
+    "user": [7, 8, 9],
+    "variant": ["A", "B", "B"],
+})
+
+plan = events.arnio.preview_merge(
+    assignments, on=["test", "user"],
+    validate="m:1", require_match="left", protect=["clicks"],
+)
+print(plan.unmatched_left, plan.totals["clicks"].unmatched)
+```
+
+```text
+(1,) 100
+```
+
+A user-only join would credit variant A with 104 clicks. Just 4 belong to the navigation test. Inspect the 100 search clicks at row position 1 and check the assignment log before publishing the dashboard.
+
+Use `plan.diagnostics()` for zero-based row positions and `plan.to_json(include_coverage=True)` for counts and rates without raw keys or amounts. On composite keys, `steps={"service": ["strip"]}` trims only the left service name. Omit `require_match` to leave unmatched rows for review. Check `plan.blocked` and `plan.requires_review` before calling `plan.apply(left, right)` on the original inputs.
+
+### A match can still point to the wrong record
+
+Lowercasing `AC7` to `ac7` moves an ₹8,000 order to another customer. Every order still matches and the total stays the same. [Try all 16 combinations](https://arnio.site/#merge-playground) or [run the complete example](https://github.com/im-anishraj/arnio/blob/v2.4.0/examples/protect_orders.py).
+
+<details>
+<summary>Watch the customer reassignment demo</summary>
+
+![Arnio catches a changed customer match despite an unchanged total](./assets/arnio.gif)
+
+</details>
+
+## Data Doctor
+
+Check a support ticket export for invalid reporter emails and unusually slow responses. The HTML report works offline.
+
+```bash
+arnio doctor tickets.csv --key ticket_id
+arnio doctor tickets.csv --key ticket_id --html diagnosis.html
+arnio doctor tickets.csv --key ticket_id --json --fail-on-error
+```
+
+```python
+import pandas as pd
+import arnio as ar
+
+tickets = pd.DataFrame({
+    "ticket_id": [101, 102, 103, 104, 105],
+    "queue": [" api ", "web", "api", "web", "api"],
+    "email": ["a@example.org", "bad", None, "b@example.org", "c@example.org"],
+    "response_ms": [11, 12, 13, 14, 900],
+})
+diagnosis = tickets.arnio.doctor(key="ticket_id")
 diagnosis.show()
 assert diagnosis.summary()["invalid_emails"] == 1
 assert diagnosis.summary()["outliers"] == 1
 
-review = diagnosis.preview(sales)
-print(review.report())
-assert sales.loc[0, "status"] == " paid "
+review = diagnosis.preview(tickets)
+assert tickets.loc[0, "queue"] == " api "
+profile = ar.profile(tickets, exclude_columns=["email"])
+assert "email" not in profile.columns
 ```
 
-The preview combines proposed whitespace trimming and duplicate removal. It leaves unusual amounts, email addresses and missing values for you to review. Check `review.blocked` and `review.requires_review` before applying a plan. Use `diagnosis.to_json()` or `diagnosis.to_html()` to share aggregate results. These include column names and counts and omit source rows.
+The preview proposes whitespace trimming and duplicate removal. Investigate the 900 ms observation before deciding whether to exclude it. In 2.6.1, `exclude_columns` keeps the email column out of profiles and suggestions. Duplicate detection still compares complete rows. This option applies to `profile` and `suggest` only.
 
 - **Errors** cover empty datasets, duplicate rows and key problems. The report command exits with 0 when it finishes. Add `--fail-on-error` to return 1 for errors. Invalid input returns 2.
 - **Warnings** include mixed types, blank or missing values and format problems in email-named columns. Data Doctor flags values outside the 1.5 IQR fences for columns with at least five finite measurements. These are review prompts. CSV values stay as text, with temporary parsing for numeric checks. A column with at least 80% numeric text and some failed parses gets a mixed-text warning. The key, common identifier names and zero-padded codes skip numeric checks.
@@ -130,45 +204,46 @@ The preview combines proposed whitespace trimming and duplicate removal. It leav
 
 ## Arnio Guard
 
-**New in 2.6.0.** Keep accepting new orders while catching a change to the customer on an existing order. Learn a contract from a trusted snapshot, review its limits and run it on each import.
+An experiment assignment should stay fixed once a user starts seeing a variant. Learn a contract from an approved snapshot and check the next daily import for unexpected switches.
 
 ```python
 import pandas as pd
 import arnio as ar
 
 approved = pd.DataFrame({
-    "order_id": [101, 102, 103],
-    "customer_id": ["AC7", "b2", "c3"],
-    "amount": [8000, 5000, 2000],
+    "user_id": [101, 102, 103],
+    "variant": ["A", "B", "A"],
+    "sessions": [42, 15, 8],
 })
-contract = ar.learn(approved, key="order_id", immutable=["customer_id"],
-                    impact="amount", drift=ar.DriftConfig(max_null_increase=0.02))
-incoming_orders = approved.assign(customer_id=["ac7", "b2", "c3"])
-result = ar.guard(incoming_orders, contract, baseline=approved)
-result.show()
-assert result.blocked and result.changed == 1 and result.impact_total == 8000
+contract = ar.learn(approved, key="user_id", immutable=["variant"],
+                    impact="sessions", drift=ar.DriftConfig(max_null_increase=0.02))
+today = approved.assign(variant=["B", "B", "A"])
+result = ar.guard(today, contract, baseline=approved)
+assert result.blocked and result.changed == 1 and result.impact_total == 42
 ```
 
-The affected amount is the sum of the original amounts on changed orders. Each affected order counts once. For immutable fields, supply a trusted baseline each time. The contract stores aggregate statistics and rules. It contains no customer mapping.
+User 101 switched variants. Their 42 sessions come from the original snapshot. Keep that baseline for future checks because the contract stores aggregate statistics and rules.
 
 ```bash
-arnio learn approved.csv --key order_id --immutable customer_id --impact amount -o orders.arnio.json
-arnio guard today.csv --contract orders.arnio.json --baseline approved.csv --json
+arnio learn approved.csv --key user_id --immutable variant --impact sessions -o experiment.arnio.json
+arnio guard today.csv --contract experiment.arnio.json --baseline approved.csv --json
 ```
 
 A warning returns **REVIEW**. Add `--fail-on-warning` to fail the job on warnings too. A broken rule returns **BLOCKED** and exit code 1. [Read the Guard guide](https://github.com/im-anishraj/arnio/blob/main/docs/guard.md) or [run the self-contained example](https://github.com/im-anishraj/arnio/blob/main/examples/guard_orders.py).
 
 ## Choose a check
 
+[Explore Arnio’s architecture](https://github.com/im-anishraj/arnio/blob/main/docs/architecture.md) or [trace order 101 through a merge preview](https://arnio.site/architecture.html#order).
+
 | Question | Start with |
 | --- | --- |
 | Can I accept this import under my approved rules? | `ar.guard(today, contract, baseline=approved)` |
 | What needs attention in a new dataset? | `ar.doctor(df).show()` |
-| Could a join duplicate revenue or switch a customer? | `ar.preview_merge(left, right, on="id", protect=["amount"])` |
+| Could a join double-count events? | `ar.preview_merge(left, right, on="id", protect=["clicks"])` |
 | Which step makes two IDs identical? | `ar.preview_keys(df, key="id", steps=["strip", "lower"])` |
-| Will cleaning remove rows or change a total? | `ar.preview(df, steps, protect=[ar.preserve_sum("amount")])` |
-| Which records changed since yesterday? | `ar.diff(yesterday, today, key="order")` |
-| What should I investigate first? | `ar.inspect(df, key="order")` |
+| Will cleaning remove rows or change a total? | `ar.preview(df, steps, protect=[ar.preserve_sum("seconds")])` |
+| Which records changed since yesterday? | `ar.diff(yesterday, today, key="sample")` |
+| What should I investigate first? | `ar.inspect(df, key="sample")` |
 | Does this import satisfy my schema? | `ar.validate(df, schema)` or `ar.check(df, schema)` |
 | How complete and consistent is the data? | `ar.profile(df)` and `ar.suggest(df)` |
 
@@ -205,22 +280,29 @@ We ran each synthetic case seven times in each of two fresh processes on one Win
 
 ## Give cleaning a budget
 
-This import has one missing note. Dropping every row with a missing value would also remove a valid order worth ₹5,000.
+A sensor can have a valid reading even when the technician left no note. Dropping every row with a missing value would discard 30 seconds of observation time.
 
 ```python
-incoming = orders.assign(note=["paid", None, "paid"])
+import pandas as pd
+import arnio as ar
+
+readings = pd.DataFrame({
+    "sample": [101, 102, 103],
+    "station": ["east", "east", "west"],
+    "seconds": [10, 30, 20],
+})
+incoming = readings.assign(note=["ok", None, "ok"])
 rules = ar.protect(
-    ar.preserve_sum("amount"),
-    ar.preserve_unique("order"),
-    ar.no_new_nulls("id"),
+    ar.preserve_sum("seconds"),
+    ar.preserve_unique("sample"),
+    ar.no_new_nulls("station"),
     ar.max_row_loss(0.01),
 )
 review = ar.preview(incoming, ["drop_nulls"], protect=rules)
 assert review.blocked and review.removed_positions == (1,)
 
-# Filter only on fields required to fulfil an order.
 revised = ar.preview(incoming, [
-    ("drop_nulls", {"columns": ["order", "id", "amount"]}),
+    ("drop_nulls", {"columns": ["sample", "station", "seconds"]}),
 ], protect=rules)
 assert not revised.removed_positions
 cleaned = revised.apply(incoming, confirm=True)
@@ -237,14 +319,15 @@ Positions are zero-based and refer to the original rows, even when index labels 
 
 ## Compare imports and inspect a file
 
+Compare the sensor readings above with a corrected export. Sample 102 now covers 35 seconds.
+
 ```python
-today = orders.assign(amount=[8000, 5500, 2000])
-changes = ar.diff(orders, today, key="order")
+today = readings.assign(seconds=[10, 35, 20])
+changes = ar.diff(readings, today, key="sample")
 assert changes.modified_positions == ((1, 1),)
 print(changes.report())
 
-inspection = ar.inspect(incoming, key="order")
-print(inspection.report())
+inspection = ar.inspect(incoming, key="sample")
 html = inspection.to_html()
 ```
 
@@ -252,20 +335,22 @@ Diff aligns records by a unique, nonblank key. Reordering rows does not count as
 
 ## Validate and reuse a pipeline
 
+Enforce the sensor schema and reuse the same station cleanup on the next batch.
+
 ```python
 schema = ar.Schema({
-    "order": ar.Int(nullable=False, unique=True),
-    "id": ar.String(nullable=False, min_length=1),
-    "amount": ar.Float(min=0, nullable=False),
+    "sample": ar.Int(nullable=False, unique=True),
+    "station": ar.String(nullable=False, min_length=1),
+    "seconds": ar.Int(min=1, nullable=False),
 }, strict=True)
 
-result = ar.validate(orders, schema)
+result = ar.validate(readings, schema)
 assert result.passed
-ar.check(orders, schema)  # Raises ValidationError on failure.
+ar.check(readings, schema)  # Raises ValidationError on failure.
 
-pipeline = ar.Pipeline([("strip_whitespace", {"columns": ["id"]})])
+pipeline = ar.Pipeline([("strip_whitespace", {"columns": ["station"]})])
 restored = ar.Pipeline.from_json(pipeline.to_json())
-assert restored.run(orders).equals(orders)
+assert restored.run(readings).equals(readings)
 ```
 
 Use `ar.infer_schema(df)` for a starting point. Review it before enforcing it. Save schemas with `ar.schema_to_json(schema)`. Install `arnio[yaml]` for YAML support.
@@ -273,12 +358,12 @@ Use `ar.infer_schema(df)` for a starting point. Review it before enforcing it. S
 ## Command line
 
 ```bash
-arnio check orders.csv --key order
-arnio check orders.csv --schema orders.json --json
-arnio inspect orders.csv --html inspection.html
-arnio diff yesterday.csv today.csv --key order --fail-on-change
-arnio learn orders.csv --key order
-arnio guard today.csv --contract orders.arnio.json --fail-on-warning
+arnio check readings.csv --key sample
+arnio check readings.csv --schema readings.json --json
+arnio inspect readings.csv --html inspection.html
+arnio diff yesterday.csv today.csv --key sample --fail-on-change
+arnio learn readings.csv --key sample -o readings.arnio.json
+arnio guard today.csv --contract readings.arnio.json --fail-on-warning
 arnio steps
 arnio info
 ```
@@ -302,17 +387,17 @@ The request fetches Arnio's public package listing from PyPI. It sends no filena
 Add this step after checkout and Python setup. Replace the sample paths with files from your repository.
 
 ```yaml
-- name: Check orders
+- name: Check readings
   uses: im-anishraj/arnio@v2.4.0
   with:
-    data: fixtures/orders.csv
-    key: order
-    schema: fixtures/orders.json
+    data: fixtures/readings.csv
+    key: sample
+    schema: fixtures/readings.json
 ```
 
 ## Limits worth knowing
 
-- Merge previews support one shared text or whole-number key and the four standard equality joins. Only the left key is edited. Missing-key matches and many-to-many expansions block application.
+- Merge previews support one or more shared text or whole-number keys and the four standard equality joins. Edits affect only the left table. Missing-key matches and many-to-many expansions block application.
 - Forecasting counts matches without building the joined table. Previews hold input snapshots in memory. Set `max_rows` to cap the proposed output. [Read the benchmark methodology](https://github.com/im-anishraj/arnio/blob/v2.4.0/docs/performance.md#how-the-comparisons-work).
 - Protection applies when you use the preview and its `apply` method. Direct calls to `ar.clean`, `Pipeline.run` and pandas run independently.
 - Validation, profiling and cleaning also accept lists of records and dictionaries of columns. Cleaning either form returns a list of records. Full previews and dataset comparisons require pandas DataFrames.

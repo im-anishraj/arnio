@@ -141,6 +141,85 @@
   color: var(--color-accent);
 }
 
+.workflows {
+  padding-block: clamp(54px, 7vw, 116px) clamp(86px, 10vw, 164px);
+}
+.workflows h2 {
+  margin: 16px 0 clamp(34px, 4vw, 66px);
+  font-size: clamp(2.25rem, 4.6vw, 4.9rem);
+  font-weight: 450;
+  letter-spacing: -0.055em;
+  line-height: 1.07;
+  text-wrap: balance;
+}
+.workflow-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(26px, 4vw, 74px);
+}
+.workflow {
+  --accent: #006e60;
+  display: flex;
+  flex-direction: column;
+  padding-block: 20px 8px;
+  border-top: 2px solid var(--accent);
+  color: var(--ink);
+}
+.workflow:nth-child(2) {
+  --accent: var(--color-accent);
+}
+.workflow:nth-child(3) {
+  --accent: #ad3c14;
+}
+.workflow-role,
+.workflow-link {
+  font-weight: 540;
+  color: var(--accent);
+}
+.workflow h3 {
+  margin: 32px 0 14px;
+  display: grid;
+  gap: 8px;
+  font-size: clamp(3rem, 5vw, 5rem);
+  font-weight: 460;
+  line-height: 1;
+  letter-spacing: -0.06em;
+}
+.workflow h3 span {
+  font-size: clamp(1.12rem, 1.46vw, 1.39rem);
+  letter-spacing: -0.032em;
+  font-weight: 540;
+  line-height: 1.22;
+  text-wrap: balance;
+}
+.workflow p {
+  margin: 0 0 26px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.workflow-link {
+  margin-top: auto;
+}
+.workflow:is(:hover, :focus-visible) .workflow-link {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 820px) {
+  .workflow-grid {
+    grid-template-columns: 1fr;
+  }
+  .workflow h3 {
+    margin-top: 20px;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 16px;
+    font-size: clamp(2.45rem, 9vw, 3.2rem);
+  }
+  .workflow p {
+    margin-bottom: 16px;
+  }
+}
+
 /* An interactive reading of the three rows from the Data Doctor guide. */
 .tour {
   --expand: 1;

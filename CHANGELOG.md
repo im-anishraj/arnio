@@ -2,10 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Compatible updates in the 2.6 series increment the patch number.
 
 ## [Unreleased]
+
+## [2.6.1] — 2026-12-26
+
+### Added
+
+- Preview joins on multiple shared key columns. Specify left-side edits by column and check the full key for collisions, reassignments, missing matches and row expansion.
+- Use `plan.diagnostics()` to locate duplicate keys, extra matches, null matches and unmatched rows by position. Reports show the first changed match and sample unmatched positions.
+- Require every row on the left, right or both sides to match with `require_match`. The default keeps unmatched rows subject to review.
+- Inspect per-side match rates and counts with `plan.coverage`. Opt into coverage in aggregate exports with `include_coverage=True`. Default JSON fields stay unchanged.
+- Measure the original amount on unmatched left rows with `plan.totals[name].unmatched` for each protected numeric column.
+- Pass `exclude_columns` to `profile` and `suggest`, including the pandas accessor, to omit selected columns from metrics and exports. Duplicate checks still compare full rows.
 
 ## [2.6.0] — 2026-12-15
 

@@ -31,7 +31,7 @@
   <meta name="twitter:image" content="https://arnio.site/assets/arnio_banner.png">
   <link rel="stylesheet" href="css/site.css?v=fa13f442">
   <link rel="stylesheet" href="css/motion.css?v=759e28b7">
-  <script defer src="js/site.js?v=bf95070f"></script>
+  <script defer src="js/site.js?v=b4a9d5cc"></script>
 </head>
 <body class="changelog interior">
   <a href="#main-content" class="skip-link">Skip to content</a>
@@ -103,6 +103,7 @@
         <button class="contents-toggle" aria-controls="contents" aria-expanded="false" type="button" hidden>On this page <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
         <div class="sidebar-nav-group" id="contents">
           <div class="sidebar-nav-title">On this page</div>
+          <a href="#v261" class="sidebar-nav-link">Version 2.6.1</a>
           <a href="#v260" class="sidebar-nav-link">Version 2.6.0</a>
           <a href="#v250" class="sidebar-nav-link">Version 2.5.0</a>
           <a href="#v240" class="sidebar-nav-link">Version 2.4.0</a>
@@ -115,10 +116,13 @@
       </aside>
       <article class="docs-content">
         <header class="guide-header">
-          <span class="kicker">PROJECT &nbsp; / &nbsp; v2.6.0</span>
+          <span class="kicker">PROJECT &nbsp; / &nbsp; v2.6.1</span>
           <h1>Changelog</h1>
           <p>Compare versions and check the upgrade notes before changing your environment.</p>
         </header>
+        <h2 id="v261">Version 2.6.1</h2>
+        <p>Preview <a href="api.html#merge">joins on multiple columns</a> and use <code>plan.diagnostics()</code> to find the rows behind extra matches. Pass <code>exclude_columns</code> to <a href="api.html#quality">profile and suggest</a> to omit selected columns while keeping full-row duplicate checks.</p>
+        <p>Require matches on either or both sides of a join, check coverage per input and see the protected amounts on unmatched left rows. Existing joins keep their default review policy.</p>
         <h2 id="v260">Version 2.6.0</h2>
         <p>Use <a href="docs.html#guard">Arnio Guard</a> to learn contracts, detect drift and compare protected fields by key. Try <code>arnio learn</code> and <code>arnio guard</code> on local CSV files. <a href="https://github.com/im-anishraj/arnio/releases/tag/v2.6.0">Release notes</a></p>
         <p>Arnio now uses the <a href="about.html#license">Apache License 2.0</a>. The distribution preserves the original MIT notice for earlier work. Published MIT releases keep their original terms.</p>
@@ -170,6 +174,6 @@
   </footer>
   <script src="js/main.js?v=a13b46f7" defer></script>
   <script src="js/code.js?v=c1308cc2" defer></script>
-  <script src="js/search.js?v=2bbc985a" defer></script>
+  <script src="js/search.js?v=f8e6cf73" defer></script>
 </body>
 </html>

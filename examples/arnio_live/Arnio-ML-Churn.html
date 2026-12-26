@@ -1,0 +1,440 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arnio · Would you deploy a model with 90% accuracy?</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f9f6;color:#162e3c;margin:0;font:17px/1.55 system-ui,sans-serif}
+main{width:min(95%,880px);margin:32px auto 80px}
+header{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0 18px;border-bottom:2px solid #126756}
+header b{font-size:24px;color:#126756}header span{font-size:14px}
+h1{font-size:clamp(32px,5.8vw,56px);line-height:1.08;letter-spacing:-.045em;max-width:720px}
+h2{font-size:clamp(22px,3.4vw,29px);line-height:1.2;margin:48px 0 16px;letter-spacing:-.035em}
+h3{margin:24px 0 8px}a{color:#006753}p{max-width:76ch}code{font-size:.91em;background:#e7eeeb;border-radius:.3em;padding:2px .25em}
+details{margin:10px 0;min-width:0}summary{cursor:pointer;color:#136453;font-weight:600;padding:8px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font:15px/1.6 Consolas,monospace}
+.highlight{padding:14px;border-radius:10px}
+.output{padding:16px 20px;background:white;border-left:4px solid #087563;margin:0 0 12px;border-radius:4px 12px 12px 4px}
+.output pre{font-weight:600;margin:4px 0}img{width:100%;height:auto}
+.scroll{overflow:auto;margin:10px 0}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{border:0;border-bottom:1px solid #cddbd6;text-align:left;padding:8px}thead{background:#e8f0ec}
+.reveal{background:#eaf3ee;padding:6px 18px;border-radius:10px}
+.reveal>summary{font-size:19px}li{margin-bottom:8px}
+@media(max-width:520px){body{font-size:16px}.output{padding:10px}pre,th,td{font-size:13px}th,td{padding:6px}main{width:92%}}
+pre { line-height: 125%; }
+td.linenos .normal { color: #666666; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #666666; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: #ffffcc }
+.highlight { background: #f0f0f0; }
+.highlight .c { color: #60A0B0; font-style: italic } /* Comment */
+.highlight .err { border: 1px solid #F00 } /* Error */
+.highlight .k { color: #007020; font-weight: bold } /* Keyword */
+.highlight .o { color: #666 } /* Operator */
+.highlight .ch { color: #60A0B0; font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: #60A0B0; font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: #007020 } /* Comment.Preproc */
+.highlight .cpf { color: #60A0B0; font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: #60A0B0; font-style: italic } /* Comment.Single */
+.highlight .cs { color: #60A0B0; background-color: #FFF0F0 } /* Comment.Special */
+.highlight .gd { color: #A00000 } /* Generic.Deleted */
+.highlight .ge { font-style: italic } /* Generic.Emph */
+.highlight .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #F00 } /* Generic.Error */
+.highlight .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.highlight .gi { color: #00A000 } /* Generic.Inserted */
+.highlight .go { color: #888 } /* Generic.Output */
+.highlight .gp { color: #C65D09; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.highlight .gt { color: #04D } /* Generic.Traceback */
+.highlight .kc { color: #007020; font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: #007020; font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: #007020; font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: #007020 } /* Keyword.Pseudo */
+.highlight .kr { color: #007020; font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: #902000 } /* Keyword.Type */
+.highlight .m { color: #40A070 } /* Literal.Number */
+.highlight .s { color: #4070A0 } /* Literal.String */
+.highlight .na { color: #4070A0 } /* Name.Attribute */
+.highlight .nb { color: #007020 } /* Name.Builtin */
+.highlight .nc { color: #0E84B5; font-weight: bold } /* Name.Class */
+.highlight .no { color: #60ADD5 } /* Name.Constant */
+.highlight .nd { color: #555; font-weight: bold } /* Name.Decorator */
+.highlight .ni { color: #D55537; font-weight: bold } /* Name.Entity */
+.highlight .ne { color: #007020 } /* Name.Exception */
+.highlight .nf { color: #06287E } /* Name.Function */
+.highlight .nl { color: #002070; font-weight: bold } /* Name.Label */
+.highlight .nn { color: #0E84B5; font-weight: bold } /* Name.Namespace */
+.highlight .nt { color: #062873; font-weight: bold } /* Name.Tag */
+.highlight .nv { color: #BB60D5 } /* Name.Variable */
+.highlight .ow { color: #007020; font-weight: bold } /* Operator.Word */
+.highlight .w { color: #BBB } /* Text.Whitespace */
+.highlight .mb { color: #40A070 } /* Literal.Number.Bin */
+.highlight .mf { color: #40A070 } /* Literal.Number.Float */
+.highlight .mh { color: #40A070 } /* Literal.Number.Hex */
+.highlight .mi { color: #40A070 } /* Literal.Number.Integer */
+.highlight .mo { color: #40A070 } /* Literal.Number.Oct */
+.highlight .sa { color: #4070A0 } /* Literal.String.Affix */
+.highlight .sb { color: #4070A0 } /* Literal.String.Backtick */
+.highlight .sc { color: #4070A0 } /* Literal.String.Char */
+.highlight .dl { color: #4070A0 } /* Literal.String.Delimiter */
+.highlight .sd { color: #4070A0; font-style: italic } /* Literal.String.Doc */
+.highlight .s2 { color: #4070A0 } /* Literal.String.Double */
+.highlight .se { color: #4070A0; font-weight: bold } /* Literal.String.Escape */
+.highlight .sh { color: #4070A0 } /* Literal.String.Heredoc */
+.highlight .si { color: #70A0D0; font-style: italic } /* Literal.String.Interpol */
+.highlight .sx { color: #C65D09 } /* Literal.String.Other */
+.highlight .sr { color: #235388 } /* Literal.String.Regex */
+.highlight .s1 { color: #4070A0 } /* Literal.String.Single */
+.highlight .ss { color: #517918 } /* Literal.String.Symbol */
+.highlight .bp { color: #007020 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #06287E } /* Name.Function.Magic */
+.highlight .vc { color: #BB60D5 } /* Name.Variable.Class */
+.highlight .vg { color: #BB60D5 } /* Name.Variable.Global */
+.highlight .vi { color: #BB60D5 } /* Name.Variable.Instance */
+.highlight .vm { color: #BB60D5 } /* Name.Variable.Magic */
+.highlight .il { color: #40A070 } /* Literal.Number.Integer.Long */</style>
+<main><header><b>Arnio</b><span>Recorded notebook run &nbsp; / &nbsp; Offline edition</span></header><h1>Would you deploy a model with 90% accuracy?</h1>
+<p><strong>Arnio × pandas × scikit-learn</strong>   ·   Recorded experiment   ·   5 minutes</p>
+<p>Imagine you run a subscription app. Your team wants to reach users who might cancel next month. An AI assistant suggests dropping rows with missing values before training. The code runs. The accuracy looks good.</p>
+<p><strong>What would you ask before trusting the model?</strong></p>
+<p>We will train a real decision tree on fictional app records. We will change one cleaning rule and keep the model settings and test users fixed.</p>
+<details><summary>Setup and versions</summary><div class="highlight"><pre><span></span><span class="c1"># @title Install the tools and check the environment { display-mode: &quot;form&quot; }</span>
+<span class="o">%</span><span class="n">pip</span> <span class="n">install</span> <span class="o">-</span><span class="n">q</span> <span class="n">arnio</span><span class="o">==</span><span class="mf">2.6.0</span> <span class="n">scikit</span><span class="o">-</span><span class="n">learn</span> <span class="n">matplotlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">arnio</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ar</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sklearn</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.tree</span><span class="w"> </span><span class="kn">import</span> <span class="n">DecisionTreeClassifier</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">accuracy_score</span><span class="p">,</span> <span class="n">confusion_matrix</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">display</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Arnio </span><span class="si">{</span><span class="n">ar</span><span class="o">.</span><span class="n">__version__</span><span class="si">}</span><span class="s2">   |   pandas </span><span class="si">{</span><span class="n">pd</span><span class="o">.</span><span class="n">__version__</span><span class="si">}</span><span class="s2">   |   scikit-learn </span><span class="si">{</span><span class="n">sklearn</span><span class="o">.</span><span class="n">__version__</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</details><div class="output"><pre>Arnio 2.6.0   |   pandas 2.3.3   |   scikit-learn 1.9.1</pre></div><details><summary>Generate the training and test records</summary><div class="highlight"><pre><span></span><span class="c1"># @title Prepare two separate groups of fictional users { display-mode: &quot;form&quot; }</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">make_users</span><span class="p">(</span><span class="n">prefix</span><span class="p">,</span> <span class="n">groups</span><span class="p">,</span> <span class="n">seed</span><span class="p">):</span>
+    <span class="c1"># Each group gives sessions in the past 30 days, number of users, and cancellations.</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">visits</span><span class="p">,</span> <span class="n">count</span><span class="p">,</span> <span class="n">cancellations</span> <span class="ow">in</span> <span class="n">groups</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">count</span><span class="p">):</span>
+            <span class="c1"># No recent session means no device was recorded in this period.</span>
+            <span class="n">device</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">visits</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="p">(</span><span class="s2">&quot;mobile&quot;</span> <span class="k">if</span> <span class="n">i</span> <span class="o">%</span> <span class="mi">2</span> <span class="k">else</span> <span class="s2">&quot;desktop&quot;</span><span class="p">)</span>
+            <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">visits</span><span class="p">,</span> <span class="n">device</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">i</span> <span class="o">&lt;</span> <span class="n">cancellations</span><span class="p">)))</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;sessions&quot;</span><span class="p">,</span> <span class="s2">&quot;last_device&quot;</span><span class="p">,</span> <span class="s2">&quot;churn&quot;</span><span class="p">])</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">frac</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="n">seed</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">data</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">&quot;user&quot;</span><span class="p">,</span> <span class="p">[</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">i</span><span class="si">:</span><span class="s2">04d</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">))])</span>
+    <span class="k">return</span> <span class="n">data</span>
+
+
+<span class="c1"># Designed teaching data. Group sizes and cancellation counts are fixed in advance.</span>
+<span class="n">train</span> <span class="o">=</span> <span class="n">make_users</span><span class="p">(</span><span class="s2">&quot;train&quot;</span><span class="p">,</span> <span class="p">[(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">800</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">80</span><span class="p">)],</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">test</span> <span class="o">=</span> <span class="n">make_users</span><span class="p">(</span><span class="s2">&quot;test&quot;</span><span class="p">,</span> <span class="p">[(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">16</span><span class="p">)],</span> <span class="n">seed</span><span class="o">=</span><span class="mi">73</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">set</span><span class="p">(</span><span class="n">train</span><span class="p">[</span><span class="s2">&quot;user&quot;</span><span class="p">])</span><span class="o">.</span><span class="n">isdisjoint</span><span class="p">(</span><span class="n">test</span><span class="p">[</span><span class="s2">&quot;user&quot;</span><span class="p">])</span>
+<span class="k">assert</span> <span class="n">train</span><span class="p">[</span><span class="s2">&quot;churn&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">test</span><span class="p">[</span><span class="s2">&quot;churn&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+<span class="n">original_train</span> <span class="o">=</span> <span class="n">train</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">deep</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">original_test</span> <span class="o">=</span> <span class="n">test</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">deep</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">train</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> training users   |   </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">test</span><span class="p">)</span><span class="si">}</span><span class="s2"> separate test users&quot;</span><span class="p">)</span>
+</pre></div>
+</details><div class="output"><pre>1,000 training users   |   200 separate test users</pre></div><h2>1 · What does a blank device mean?</h2>
+<p>Each row describes one user. We know what happened the following month because these are historical examples.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>Column</th>
+  <th>Meaning</th>
+  <th>Used to predict?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>user</code></td>
+  <td>A unique account ID</td>
+  <td>No, used to check that the two groups are separate</td>
+</tr>
+<tr>
+  <td><code>sessions</code></td>
+  <td>Visits in the past 30 days</td>
+  <td>Yes</td>
+</tr>
+<tr>
+  <td><code>last_device</code></td>
+  <td>Device used on the most recent visit in that period</td>
+  <td>No, optional</td>
+</tr>
+<tr>
+  <td><code>churn</code></td>
+  <td>1 if the user left the following month, 0 if they stayed</td>
+  <td>This is the answer the model learns to predict</td>
+</tr>
+</tbody>
+</table></div>
+<p>Someone with zero sessions has no device recorded. <strong>Should that user disappear from the training set?</strong></p>
+<details><summary>Show Python code</summary><div class="highlight"><pre><span></span><span class="n">display</span><span class="p">(</span><span class="n">train</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(</span><span class="s2">&quot;sessions&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">&quot;sessions&quot;</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Missing device records&quot;</span><span class="p">,</span> <span class="n">train</span><span class="p">[</span><span class="s2">&quot;last_device&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+</pre></div>
+</details><div class="output"><div class="scroll"><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>user</th>
+      <th>sessions</th>
+      <th>last_device</th>
+      <th>churn</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>13</th>
+      <td>train-0013</td>
+      <td>0</td>
+      <td>None</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>train-0008</td>
+      <td>2</td>
+      <td>mobile</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>0</th>
+      <td>train-0000</td>
+      <td>12</td>
+      <td>mobile</td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table></div><pre>Missing device records 100</pre></div><h2>2 · Try the one-line cleanup</h2>
+<p>Suppose the suggested code is <code>train.dropna()</code>. By default, pandas removes a row if any column is missing. We try this on a copy and train a tree that can make one split using the number of sessions.</p>
+<details><summary>Show Python code</summary><div class="highlight"><pre><span></span><span class="n">features</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;sessions&quot;</span><span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">train_model</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">DecisionTreeClassifier</span><span class="p">(</span><span class="n">max_depth</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="n">features</span><span class="p">],</span> <span class="n">rows</span><span class="p">[</span><span class="s2">&quot;churn&quot;</span><span class="p">])</span>
+
+<span class="n">naive</span> <span class="o">=</span> <span class="n">train</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
+<span class="n">first_model</span> <span class="o">=</span> <span class="n">train_model</span><span class="p">(</span><span class="n">naive</span><span class="p">)</span>
+<span class="n">first_predictions</span> <span class="o">=</span> <span class="n">first_model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">test</span><span class="p">[</span><span class="n">features</span><span class="p">])</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Training users  </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">naive</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Test accuracy   </span><span class="si">{</span><span class="n">accuracy_score</span><span class="p">(</span><span class="n">test</span><span class="p">[</span><span class="s1">&#39;churn&#39;</span><span class="p">],</span><span class="w"> </span><span class="n">first_predictions</span><span class="p">)</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</details><div class="output"><pre>Training users  900
+Test accuracy   90%</pre></div><h3>Take a vote</h3>
+<p><strong>Of the 20 people who actually left, how many did the model flag?</strong> Ask for a number between 0 and 20 before revealing the result.</p>
+<p>Accuracy counts everyone the model classified correctly. <strong>Recall</strong> tells us what fraction of the people who actually left we identified.</p>
+<details class="reveal"><summary>Reveal the answer</summary><details><summary>Show Python code</summary><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">score</span><span class="p">(</span><span class="n">predictions</span><span class="p">):</span>
+    <span class="n">actual</span> <span class="o">=</span> <span class="n">test</span><span class="p">[</span><span class="s2">&quot;churn&quot;</span><span class="p">]</span>
+    <span class="n">tn</span><span class="p">,</span> <span class="n">fp</span><span class="p">,</span> <span class="n">fn</span><span class="p">,</span> <span class="n">tp</span> <span class="o">=</span> <span class="n">confusion_matrix</span><span class="p">(</span><span class="n">actual</span><span class="p">,</span> <span class="n">predictions</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">&quot;Accuracy&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="p">(</span><span class="n">tn</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">tp</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">actual</span><span class="p">)</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;Recall&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">tp</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="n">tp</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">fn</span><span class="p">)</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;Found&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">tp</span><span class="p">),</span>
+        <span class="s2">&quot;Missed&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">fn</span><span class="p">),</span>
+        <span class="s2">&quot;False alarms&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">fp</span><span class="p">),</span>
+    <span class="p">}</span>
+
+<span class="n">first</span> <span class="o">=</span> <span class="n">score</span><span class="p">(</span><span class="n">first_predictions</span><span class="p">)</span>
+<span class="n">total_left</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">test</span><span class="p">[</span><span class="s2">&quot;churn&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Found </span><span class="si">{</span><span class="n">first</span><span class="p">[</span><span class="s1">&#39;Found&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="n">total_left</span><span class="si">}</span><span class="s2"> users who left.&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Predicted departures  </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">first_predictions</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Recall                </span><span class="si">{</span><span class="n">first</span><span class="p">[</span><span class="s1">&#39;Recall&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Always guessing &#39;stay&#39; would score </span><span class="si">{</span><span class="p">(</span><span class="n">test</span><span class="p">[</span><span class="s1">&#39;churn&#39;</span><span class="p">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2"> accuracy.&quot;</span><span class="p">)</span>
+</pre></div>
+</details><div class="output"><pre>Found 0 of 20 users who left.
+Predicted departures  0
+Recall                0%
+Always guessing &#x27;stay&#x27; would score 90% accuracy.</pre></div></details><h2>3 · Trace the problem back to the data</h2>
+<p>The first model predicted that everyone would stay. Look at which users vanished during cleaning. We can do this directly in pandas.</p>
+<details><summary>Show Python code</summary><div class="highlight"><pre><span></span><span class="n">removed</span> <span class="o">=</span> <span class="n">train</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="o">~</span><span class="n">train</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">naive</span><span class="o">.</span><span class="n">index</span><span class="p">)]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">describe_group</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="s2">&quot;churn&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span> <span class="nb">int</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="s2">&quot;sessions&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())]</span>
+
+<span class="n">display</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+    <span class="p">[</span><span class="n">describe_group</span><span class="p">(</span><span class="n">group</span><span class="p">)</span> <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="p">(</span><span class="n">train</span><span class="p">,</span> <span class="n">naive</span><span class="p">,</span> <span class="n">removed</span><span class="p">)],</span>
+    <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;Original training data&quot;</span><span class="p">,</span> <span class="s2">&quot;Kept by dropna()&quot;</span><span class="p">,</span> <span class="s2">&quot;Removed by dropna()&quot;</span><span class="p">],</span>
+    <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;Users&quot;</span><span class="p">,</span> <span class="s2">&quot;Users who left&quot;</span><span class="p">,</span> <span class="s2">&quot;Users with zero sessions&quot;</span><span class="p">],</span>
+<span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Rows removed                 </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">removed</span><span class="p">)</span><span class="o">/</span><span class="nb">len</span><span class="p">(</span><span class="n">train</span><span class="p">)</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Examples of churn removed    </span><span class="si">{</span><span class="n">removed</span><span class="p">[</span><span class="s1">&#39;churn&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">/</span><span class="n">train</span><span class="p">[</span><span class="s1">&#39;churn&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</details><div class="output"><div class="scroll"><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Users</th>
+      <th>Users who left</th>
+      <th>Users with zero sessions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Original training data</th>
+      <td>1000</td>
+      <td>100</td>
+      <td>100</td>
+    </tr>
+    <tr>
+      <th>Kept by dropna()</th>
+      <td>900</td>
+      <td>20</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>Removed by dropna()</th>
+      <td>100</td>
+      <td>80</td>
+      <td>100</td>
+    </tr>
+  </tbody>
+</table></div><pre>Rows removed                 10%
+Examples of churn removed    80%</pre></div><h2>4 · Move the check before training</h2>
+<p>Start again with the original training table. In this exercise, every user has a valid session count and label. We require every row to survive and the count of positive labels to stay the same. Because <code>churn</code> is 0 or 1, its sum counts the users who left.</p>
+<p><strong>Arnio checks the rules we choose.</strong> The preview examines the proposed cleanup before we train another model.</p>
+<details class="reveal"><summary>Reveal Arnio’s decision</summary><details><summary>Show Python code</summary><div class="highlight"><pre><span></span><span class="n">rules</span> <span class="o">=</span> <span class="p">[</span><span class="n">ar</span><span class="o">.</span><span class="n">preserve_sum</span><span class="p">(</span><span class="s2">&quot;churn&quot;</span><span class="p">),</span> <span class="n">ar</span><span class="o">.</span><span class="n">max_row_loss</span><span class="p">(</span><span class="mi">0</span><span class="p">)]</span>
+<span class="n">plan</span> <span class="o">=</span> <span class="n">ar</span><span class="o">.</span><span class="n">preview</span><span class="p">(</span><span class="n">train</span><span class="p">,</span> <span class="p">[</span><span class="s2">&quot;drop_nulls&quot;</span><span class="p">],</span> <span class="n">protect</span><span class="o">=</span><span class="n">rules</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">plan</span><span class="o">.</span><span class="n">report</span><span class="p">())</span>
+
+<span class="n">flagged</span> <span class="o">=</span> <span class="n">train</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="nb">list</span><span class="p">(</span><span class="n">plan</span><span class="o">.</span><span class="n">removed_positions</span><span class="p">)]</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_frame_equal</span><span class="p">(</span><span class="n">flagged</span><span class="p">,</span> <span class="n">removed</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Training examples of churn at risk  </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">flagged</span><span class="p">[</span><span class="s1">&#39;churn&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</details><div class="output"><pre>Rows analyzed: 1000
+Rows remaining: 900
+Cell edits: 0
+New duplicate rows: 0
+Key collision events: not checked
+Rows removed: 100
+Columns removed: 0
+Columns renamed: 0
+Column type changes: 0
+Index resets: 1
+Rows with new nulls: 0
+Recommendation: BLOCKED
+Step 1 (drop_nulls) · preserve_sum · total changed
+Step 1 (drop_nulls) · max_row_loss · row loss exceeds the limit
+Training examples of churn at risk  80</pre></div></details><h3>Can we force this plan through?</h3>
+<p>Try to apply it. A blocked plan rejects confirmation. Separate pandas operations run independently.</p>
+<details><summary>Show Python code</summary><div class="highlight"><pre><span></span><span class="k">try</span><span class="p">:</span>
+    <span class="n">plan</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">train</span><span class="p">,</span> <span class="n">confirm</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">except</span> <span class="n">ar</span><span class="o">.</span><span class="n">ProtectionError</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;BLOCKED   |   No training data delivered to the model.&quot;</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s2">&quot;The original plan should have failed both checks.&quot;</span><span class="p">)</span>
+</pre></div>
+</details><div class="output"><pre>BLOCKED   |   No training data delivered to the model.</pre></div><h2>5 · Fix the selection rule and retrain</h2>
+<p>Only sessions and the target label are required for training. Leave the optional device field alone. If any required value is missing, our zero-row-loss policy still stops the plan for investigation.</p>
+<details><summary>Show Python code</summary><div class="highlight"><pre><span></span><span class="n">required</span> <span class="o">=</span> <span class="n">features</span> <span class="o">+</span> <span class="p">[</span><span class="s2">&quot;churn&quot;</span><span class="p">]</span>
+<span class="n">steps</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">&quot;drop_nulls&quot;</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;columns&quot;</span><span class="p">:</span> <span class="n">required</span><span class="p">})]</span>
+<span class="n">revised</span> <span class="o">=</span> <span class="n">ar</span><span class="o">.</span><span class="n">preview</span><span class="p">(</span><span class="n">train</span><span class="p">,</span> <span class="n">steps</span><span class="p">,</span> <span class="n">protect</span><span class="o">=</span><span class="n">rules</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Arnio decision &quot;</span><span class="p">,</span> <span class="n">revised</span><span class="o">.</span><span class="n">summary</span><span class="p">()[</span><span class="s2">&quot;recommendation&quot;</span><span class="p">])</span>
+
+<span class="n">kept</span> <span class="o">=</span> <span class="n">revised</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">train</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Training users  </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">kept</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="n">second_model</span> <span class="o">=</span> <span class="n">train_model</span><span class="p">(</span><span class="n">kept</span><span class="p">)</span>
+<span class="n">second_predictions</span> <span class="o">=</span> <span class="n">second_model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">test</span><span class="p">[</span><span class="n">features</span><span class="p">])</span>
+<span class="n">second</span> <span class="o">=</span> <span class="n">score</span><span class="p">(</span><span class="n">second_predictions</span><span class="p">)</span>
+</pre></div>
+</details><div class="output"><pre>Arnio decision  READY
+Training users  1,000</pre></div><h2>6 · Would you deploy either version?</h2>
+<p>Compare both models on the same 200 held-out users. A false alarm means we flagged someone who actually stayed.</p>
+<details class="reveal"><summary>Compare the two models</summary><details><summary>Show Python code</summary><div class="highlight"><pre><span></span><span class="n">comparison</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span><span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="p">],</span> <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;Drop any missing field&quot;</span><span class="p">,</span> <span class="s2">&quot;Require only model fields&quot;</span><span class="p">])</span>
+<span class="n">display</span><span class="p">(</span><span class="n">comparison</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Extra departures caught  </span><span class="si">{</span><span class="n">second</span><span class="p">[</span><span class="s1">&#39;Found&#39;</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">first</span><span class="p">[</span><span class="s1">&#39;Found&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Extra false alarms       </span><span class="si">{</span><span class="n">second</span><span class="p">[</span><span class="s1">&#39;False alarms&#39;</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">first</span><span class="p">[</span><span class="s1">&#39;False alarms&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</details><div class="output"><div class="scroll"><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Accuracy</th>
+      <th>Recall</th>
+      <th>Found</th>
+      <th>Missed</th>
+      <th>False alarms</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Drop any missing field</th>
+      <td>90%</td>
+      <td>0%</td>
+      <td>0</td>
+      <td>20</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>Require only model fields</th>
+      <td>96%</td>
+      <td>80%</td>
+      <td>16</td>
+      <td>4</td>
+      <td>4</td>
+    </tr>
+  </tbody>
+</table></div><pre>Extra departures caught  16
+Extra false alarms       4</pre></div><details><summary>Draw the comparison</summary><div class="highlight"><pre><span></span><span class="c1"># @title Show what happened to the 20 users who left { display-mode: &quot;form&quot; }</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.patches</span><span class="w"> </span><span class="kn">import</span> <span class="n">Patch</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mf">3.25</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s2">&quot;constrained&quot;</span><span class="p">)</span>
+<span class="n">found_color</span><span class="p">,</span> <span class="n">missed_color</span> <span class="o">=</span> <span class="s2">&quot;#087563&quot;</span><span class="p">,</span> <span class="s2">&quot;#DDE4EC&quot;</span>
+<span class="k">for</span> <span class="n">y</span><span class="p">,</span> <span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">metrics</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">([</span>
+    <span class="p">(</span><span class="s2">&quot;Drop any missing field&quot;</span><span class="p">,</span> <span class="n">first</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">&quot;Require only model fields&quot;</span><span class="p">,</span> <span class="n">second</span><span class="p">),</span>
+<span class="p">]):</span>
+    <span class="n">caught</span> <span class="o">=</span> <span class="n">metrics</span><span class="p">[</span><span class="s2">&quot;Found&quot;</span><span class="p">]</span>
+    <span class="n">colors</span> <span class="o">=</span> <span class="p">[</span><span class="n">found_color</span><span class="p">]</span> <span class="o">*</span> <span class="n">caught</span> <span class="o">+</span> <span class="p">[</span><span class="n">missed_color</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">total_left</span> <span class="o">-</span> <span class="n">caught</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">total_left</span><span class="p">),</span> <span class="p">[</span><span class="mf">0.46</span><span class="p">]</span> <span class="o">*</span> <span class="n">total_left</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mf">0.87</span><span class="p">,</span> <span class="n">bottom</span><span class="o">=</span><span class="mi">1</span> <span class="o">-</span> <span class="n">y</span><span class="p">,</span>
+           <span class="n">color</span><span class="o">=</span><span class="n">colors</span><span class="p">,</span> <span class="n">edgecolor</span><span class="o">=</span><span class="s2">&quot;none&quot;</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="o">-</span><span class="mf">0.45</span><span class="p">,</span> <span class="mf">1.57</span> <span class="o">-</span> <span class="n">y</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">11</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#253649&quot;</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="n">total_left</span> <span class="o">-</span> <span class="mf">0.55</span><span class="p">,</span> <span class="mf">1.57</span> <span class="o">-</span> <span class="n">y</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">caught</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="n">total_left</span><span class="si">}</span><span class="s2"> found&quot;</span><span class="p">,</span>
+            <span class="n">ha</span><span class="o">=</span><span class="s2">&quot;right&quot;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">11</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="s2">&quot;bold&quot;</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#253649&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">0.55</span><span class="p">,</span> <span class="n">total_left</span><span class="o">-</span><span class="mf">0.45</span><span class="p">),</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">0.12</span><span class="p">,</span> <span class="mf">1.86</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_axis_off</span><span class="p">()</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Who did the model catch?&quot;</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">&quot;left&quot;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="s2">&quot;bold&quot;</span><span class="p">,</span>
+             <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#172C40&quot;</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">handles</span><span class="o">=</span><span class="p">[</span><span class="n">Patch</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="n">found_color</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Found&quot;</span><span class="p">),</span>
+                   <span class="n">Patch</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="n">missed_color</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Missed&quot;</span><span class="p">)],</span>
+          <span class="n">loc</span><span class="o">=</span><span class="s2">&quot;upper left&quot;</span><span class="p">,</span> <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">ncol</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+          <span class="n">borderaxespad</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">labelcolor</span><span class="o">=</span><span class="s2">&quot;#253649&quot;</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">set_facecolor</span><span class="p">(</span><span class="s2">&quot;white&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fig</span><span class="p">)</span>
+</pre></div>
+</details><div class="output"><img alt="Of 20 departures, the first model caught zero and the revised model caught 16." src="data:image/png;base64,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"></div></details><h2>7 · A user with zero sessions</h2>
+<p>See how the predictions differ. Use the notebook to try 2 or 12 sessions.</p>
+<details class="reveal"><summary>Reveal the predictions</summary><details><summary>Show Python code</summary><div class="highlight"><pre><span></span><span class="n">sessions</span> <span class="o">=</span> <span class="mi">0</span>  <span class="c1"># @param [0, 2, 12] {type:&quot;raw&quot;}</span>
+<span class="k">if</span> <span class="n">sessions</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">12</span><span class="p">):</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Choose 0, 2 or 12 sessions.&quot;</span><span class="p">)</span>
+
+<span class="n">visitor</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">&quot;sessions&quot;</span><span class="p">:</span> <span class="p">[</span><span class="n">sessions</span><span class="p">]})</span>
+<span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">model</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">&quot;First model&quot;</span><span class="p">,</span> <span class="n">first_model</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;Revised model&quot;</span><span class="p">,</span> <span class="n">second_model</span><span class="p">)]:</span>
+    <span class="n">prediction</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">visitor</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">label</span><span class="si">:</span><span class="s2">15</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">&#39;Flag as likely to leave&#39;</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">prediction</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">&#39;Predict stay&#39;</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</details><div class="output"><pre>First model     Predict stay
+Revised model   Flag as likely to leave</pre></div></details><h2>What did Arnio contribute?</h2>
+<p>Pandas performed the cleaning. We chose which fields mattered. Arnio enforced that policy before fitting. Scikit-learn trained both models. The data selection changed the result.</p>
+<p><strong>Can pandas produce the same training data?</strong> Yes. Check the equivalent selection, then verify that both the data and the predictions agree.</p>
+<details><summary>Show Python code</summary><div class="highlight"><pre><span></span><span class="n">manual</span> <span class="o">=</span> <span class="n">train</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="n">required</span><span class="p">)</span>
+<span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">manual</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">train</span><span class="p">)</span> <span class="ow">or</span> <span class="n">manual</span><span class="p">[</span><span class="s2">&quot;churn&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">!=</span> <span class="n">train</span><span class="p">[</span><span class="s2">&quot;churn&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">():</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Training rows or positive labels changed.&quot;</span><span class="p">)</span>
+
+<span class="n">pd</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_frame_equal</span><span class="p">(</span><span class="n">manual</span><span class="p">,</span> <span class="n">kept</span><span class="p">)</span>
+<span class="n">manual_predictions</span> <span class="o">=</span> <span class="n">train_model</span><span class="p">(</span><span class="n">manual</span><span class="p">)</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">test</span><span class="p">[</span><span class="n">features</span><span class="p">])</span>
+<span class="k">assert</span> <span class="p">(</span><span class="n">manual_predictions</span> <span class="o">==</span> <span class="n">second_predictions</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_frame_equal</span><span class="p">(</span><span class="n">train</span><span class="p">,</span> <span class="n">original_train</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_frame_equal</span><span class="p">(</span><span class="n">test</span><span class="p">,</span> <span class="n">original_test</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Same training rows. Same predictions. Original data unchanged.&quot;</span><span class="p">)</span>
+</pre></div>
+</details><div class="output"><pre>Same training rows. Same predictions. Original data unchanged.</pre></div><h3>Before using this pattern on a real project</h3>
+<ul>
+<li>These are deliberately constructed teaching data. The measured improvement applies to this example. Evaluate real models on separate, representative data and keep a final test set for the final evaluation.</li>
+<li>Preserving the positive count alone cannot catch a swap of two labels. Consider stable IDs, label checks and subgroup coverage. Set the row-loss limit according to your own data policy.</li>
+<li>Discuss the four false alarms. Would the cost of contacting those users be acceptable? Accuracy alone cannot answer that question.</li>
+</ul>
+<p><a href="https://arnio.site/docs.html">Arnio guides</a> · <a href="https://arnio.site/challenge.html">Try another data quality challenge</a></p>
+</main></html>

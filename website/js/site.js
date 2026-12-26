@@ -51,19 +51,19 @@ document.querySelectorAll('#toggle-qty').forEach(function (quantityButton) {
     if (copy) copy.disabled = invalid >= 0;
     if (invalid >= 0) {
       verdict.textContent =
-        'Enter a whole number for order ' + (invalid + 1) + '.';
+        'Enter a whole number for service ' + (invalid + 1) + '.';
       code.textContent = '# Enter whole numbers to generate the example.';
       quantityButton.firstChild.textContent = 'Reset example ';
     } else {
       const rows = (failed.length === 1 ? 'Row ' : 'Rows ') + failed.join(', ');
       verdict.textContent = passed
         ? 'All 3 rows passed'
-        : rows + ' failed · Minimum quantity is 1';
+        : rows + ' failed · Minimum worker count is 1';
       quantityButton.firstChild.textContent = passed
         ? 'Reset example '
         : failed.length === 1
-          ? 'Fix quantity '
-          : 'Fix quantities ';
+          ? 'Fix count '
+          : 'Fix counts ';
       code.textContent = original
         .replace(initial, '[' + values.join(', ') + ']')
         .replace('# False', passed ? '# True' : '# False');

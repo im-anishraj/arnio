@@ -6,6 +6,7 @@ This is Arnio's most unique feature — intelligent, profile-driven suggestions.
 
 from __future__ import annotations
 
+from collections.abc import Sequence  # noqa: TC003 - Used by get_type_hints().
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
@@ -95,7 +96,9 @@ def _suggest_from_profiles(
     return suggestions
 
 
-def suggest(data: Any) -> list[dict[str, Any]]:
+def suggest(
+    data: Any, *, exclude_columns: Sequence[str] | None = None
+) -> list[dict[str, Any]]:
     """Auto-suggest cleaning steps based on data profiling.
 
     Profiles the data internally and analyzes the results to recommend
@@ -110,11 +113,13 @@ def suggest(data: Any) -> list[dict[str, Any]]:
 
     Args:
         data: Any supported data type.
+        exclude_columns: Omit these columns from profiling and suggestions.
+            Duplicate detection still compares complete rows.
 
     Returns:
         A list of suggestion dicts, sorted by confidence (highest first).
     """
     from arnio.profile._engine import profile
 
-    report = profile(data)
+    report = profile(data, exclude_columns=exclude_columns)
     return report.suggestions

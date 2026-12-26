@@ -33,8 +33,8 @@
   <meta name="twitter:image" content="https://arnio.site/assets/arnio_banner.png">
   <link rel="stylesheet" href="css/site.css?v=fa13f442">
   <link rel="stylesheet" href="css/motion.css?v=759e28b7">
-  <link rel="stylesheet" href="css/landing.css?v=70652519">
-  <script defer src="js/site.js?v=bf95070f"></script>
+  <link rel="stylesheet" href="css/landing.css?v=f837d4c8">
+  <script defer src="js/site.js?v=b4a9d5cc"></script>
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -46,7 +46,7 @@
   "logo": "https://arnio.site/assets/Icon.png",
   "codeRepository": "https://github.com/im-anishraj/arnio",
   "license": "https://github.com/im-anishraj/arnio/blob/main/LICENSE",
-  "version": "2.6.0",
+  "version": "2.6.1",
   "softwareRequirements": "Python 3.10+"
 }
   </script>
@@ -128,7 +128,7 @@
           <div class="hero-lockup" aria-hidden="true"><img src="assets/Icon.png" width="478" height="324" alt=""><span>Arnio</span></div>
           <script src="js/page-transition.js?v=078d6eba"></script>
           <h1>Trust every DataFrame.</h1>
-          <p>Catch duplicate IDs, find missing values and preview pandas joins before they change your data.</p>
+          <p>Check pandas joins before missing builds, skipped predictions or misplaced clicks change your results.</p>
           <div class="hero-actions">
             <a href="docs.html#install" class="btn btn-primary">Get started <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
             <a href="docs.html" class="btn btn-secondary"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v14M3 4q5-1.5 9 2 4-3.5 9-2v15q-5-2-9 1-4-3-9-1Z"/></svg> Read the docs</a>
@@ -146,10 +146,35 @@ See https://arnio.site/docs.html for the documentation.</template>
       </div>
     </section>
 
+    <section class="workflows container" id="workflows" aria-labelledby="workflow-title">
+      <span class="kicker">PYTHON EXAMPLES &nbsp; / &nbsp; 2.6.1</span>
+      <h2 id="workflow-title">What did the join miss?</h2>
+      <div class="workflow-grid">
+        <a class="workflow" href="docs.html#deployments">
+          <span class="workflow-role">Developers</span>
+          <h3>500 <span>requests with no matching build</span></h3>
+          <p>Build 42 exists for the API. The worker uses the same number, but its build record is missing.</p>
+          <span class="workflow-link">Deployment checks <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="workflow" href="docs.html#model-evaluation">
+          <span class="workflow-role">Data scientists</span>
+          <h3>100% <span>accuracy on only 3 of 4 samples</span></h3>
+          <p>An inner join silently drops the fourth label. The remaining predictions all look correct.</p>
+          <span class="workflow-link">Model evaluation <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="workflow" href="docs.html#experiment-attribution">
+          <span class="workflow-role">Data analysts</span>
+          <h3>100 <span>clicks credited to the wrong test</span></h3>
+          <p>A join on user ID alone counts search clicks in a navigation test. Match on the experiment too.</p>
+          <span class="workflow-link">A/B test attribution <span aria-hidden="true">→</span></span>
+        </a>
+      </div>
+    </section>
+
     <section id="tour" class="tour" aria-label="Data Doctor walkthrough">
       <div class="tour-window" data-step="0">
-        <div class="tour-title"><img src="assets/Icon.png" width="27" height="18" alt=""> Data Doctor <span>orders.csv</span></div>
-        <table aria-label="Three sample orders">
+        <div class="tour-title"><img src="assets/Icon.png" width="27" height="18" alt=""> Data Doctor <span>accounts.csv</span></div>
+        <table aria-label="Three sample accounts">
           <thead><tr><th scope="col">Row</th><th scope="col">ID</th><th scope="col">Email</th></tr></thead>
           <tbody>
             <tr><th scope="row">1</th><td>101</td><td>a@example.org</td></tr>
@@ -157,12 +182,12 @@ See https://arnio.site/docs.html for the documentation.</template>
             <tr><th scope="row">3</th><td>102</td><td><em>Missing</em></td></tr>
           </tbody>
         </table>
-        <div class="tour-command"><code>ar.doctor(orders, key="id")</code></div>
+        <div class="tour-command"><code>ar.doctor(accounts, key="id")</code></div>
       </div>
       <div class="tour-controls">
         <div class="tour-description" aria-live="polite" aria-atomic="true">
           <strong>Three rows. Three findings.</strong>
-          <p>See what Arnio spots in a table of orders.</p>
+          <p>Check an account export before importing it.</p>
         </div>
         <div class="tour-buttons" hidden>
           <button class="tour-play" type="button"><span aria-hidden="true">▶</span> Play demo</button>
@@ -225,22 +250,22 @@ See https://arnio.site/docs.html for the documentation.</template>
         <div class="code-block"><div class="code-block-header">validate.py</div><pre><code class="language-python" data-example="published-validate">import pandas as pd
 import arnio as ar
 
-orders = pd.DataFrame({"quantity": [2, -1, 4]})
-schema = ar.Schema({"quantity": ar.Int(min=1)})
+services = pd.DataFrame({"workers": [2, -1, 4]})
+schema = ar.Schema({"workers": ar.Int(min=1)})
 
-result = ar.validate(orders, schema)
+result = ar.validate(services, schema)
 print(result.passed)  # False</code></pre></div>
         <div class="lab-copy">
           <span class="kicker">ARNIO 2.0+</span>
-          <h2>Catch a bad order</h2>
-          <p>Each order needs at least one item. Edit a quantity to see the Python code and result update together.</p>
-          <div class="qty" role="group" aria-label="Order quantities">
-            <label>Order 1<input type="number" step="1" value="2" required disabled></label>
-            <label>Order 2<input type="number" step="1" value="-1" required disabled aria-invalid="true"></label>
-            <label>Order 3<input type="number" step="1" value="4" required disabled></label>
+          <h2>Check worker counts</h2>
+          <p>Each service needs at least one running worker. Change a count to see the validation result update.</p>
+          <div class="qty" role="group" aria-label="Workers per service">
+            <label>Service 1<input type="number" step="1" value="2" required disabled></label>
+            <label>Service 2<input type="number" step="1" value="-1" required disabled aria-invalid="true"></label>
+            <label>Service 3<input type="number" step="1" value="4" required disabled></label>
           </div>
-          <div class="verdict" id="qty-result" aria-live="polite">Row 2 failed · Minimum quantity is 1</div>
-          <button type="button" id="toggle-qty" hidden>Fix quantity <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+          <div class="verdict" id="qty-result" aria-live="polite">Row 2 failed · Minimum worker count is 1</div>
+          <button type="button" id="toggle-qty" hidden>Fix count <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
           <a class="text-link" href="docs.html#quickstart">Validate guide <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
         </div>
       </article>
@@ -263,11 +288,11 @@ print(ar.profile(cleaned).quality_score)</code></pre></div>
         <div class="code-block"><div class="code-block-header">doctor.py</div><pre><code class="language-python" data-example="doctor">import pandas as pd
 import arnio as ar
 
-orders = pd.DataFrame({
+accounts = pd.DataFrame({
     "id": [101, 102, 102],
     "email": ["a@example.org", "bad", None],
 })
-report = ar.doctor(orders, key="id")
+report = ar.doctor(accounts, key="id")
 report.show()</code></pre></div>
         <div class="lab-copy">
           <span class="kicker">ARNIO 2.5+</span>
@@ -405,9 +430,9 @@ else:
   </footer>
   <script src="js/main.js?v=a13b46f7" defer></script>
   <script src="js/code.js?v=c1308cc2" defer></script>
-  <script src="js/search.js?v=2bbc985a" defer></script>
+  <script src="js/search.js?v=f8e6cf73" defer></script>
   <script src="js/data-wave.js?v=1bf90d7a" defer></script>
-  <script src="js/home.js?v=c930a9e6" defer></script>
+  <script src="js/home.js?v=ad882962" defer></script>
   <script src="js/merge-preview.js" defer></script>
 </body>
 </html>

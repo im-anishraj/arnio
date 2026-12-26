@@ -101,9 +101,9 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
         assert "[2, 1, 4]" in fixed and "# True" in fixed
         page.locator("#toggle-qty").click()
         expect(page.locator("#qty-result")).to_contain_text("failed")
-        page.get_by_role("spinbutton", name="Order 1").fill("0")
+        page.get_by_role("spinbutton", name="Service 1").fill("0")
         expect(page.locator("#qty-result")).to_contain_text("Rows 1, 2 failed")
-        page.get_by_role("spinbutton", name="Order 2").fill("2.5")
+        page.get_by_role("spinbutton", name="Service 2").fill("2.5")
         expect(page.locator("#validate .copy-btn")).to_be_disabled()
         page.locator("#toggle-qty").click()
         expect(page.locator("#validate .copy-btn")).to_be_enabled()
@@ -216,7 +216,25 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
         copied = page.evaluate("navigator.clipboard.readText()")
         assert copied.replace("\r\n", "\n") == snippet.text_content()
         page.set_viewport_size({"width": 1600, "height": 960})
-        assert 'orders = pd.DataFrame({"quantity": [2, -1, 4]})' in copied
+        assert 'services = pd.DataFrame({"workers": [2, -1, 4]})' in copied
+
+        for role, target in (
+            ("Developers", "deployments"),
+            ("Data scientists", "model-evaluation"),
+            ("Data analysts", "experiment-attribution"),
+        ):
+            page.goto(origin + "/index.html#workflows")
+            page.locator(".workflow").filter(has_text=role).click()
+            page.wait_for_url(f"**/docs.html#{target}")
+            snippet = page.locator(f'[data-example="{target}"]')
+            expect(snippet).to_be_visible()
+            snippet.locator("..").locator(".copy-btn").click()
+            expect(snippet.locator("..").locator(".copy-btn")).to_have_text("Copied!")
+            copied = page.evaluate("navigator.clipboard.readText()")
+            assert copied.replace("\r\n", "\n") == snippet.text_content()
+            assert "require_match=" in copied
+            expect(page.locator(f'[data-output="{target}"]')).to_be_visible()
+        print("Developer, model evaluation and experiment guides linked and copied.")
 
         page.goto(origin + "/index.html#merge-playground")
         merge = page.locator("#merge-playground")

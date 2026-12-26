@@ -173,6 +173,53 @@ def test_discovery_links_share_the_public_domain():
         assert "arniolib.vercel.app" not in read(name)
 
 
+@pytest.mark.parametrize(
+    "name, checks",
+    [
+        ("deployments", """assert plan.blocked and plan.unmatched_left == (2, 3)
+assert plan.totals["requests"].unmatched == 500
+assert plan.totals["requests"].before == plan.totals["requests"].after == 1000
+assert plan.coverage["left"]["rate"] == 0.5"""),
+        ("model-evaluation", """assert plan.blocked and plan.unmatched_left == plan.unmatched_right == (3,)
+assert len(joined) == 3 and joined.label.eq(joined.pred).all()
+assert plan.coverage["left"]["matched"] == 3
+assert plan.coverage["right"]["rate"] == 0.75"""),
+        ("experiment-attribution", """assert plan.blocked and plan.unmatched_left == (1,)
+assert plan.totals["clicks"].unmatched == 100
+naive = events.merge(assignments, on="user", validate="m:1")
+assert naive.groupby("variant").clicks.sum()["A"] == 104
+attributed = events.merge(assignments, on=["test", "user"], validate="m:1")
+assert attributed.groupby("variant").clicks.sum()["A"] == 4"""),
+    ],
+)
+def test_workflow_examples_match_readme_and_run_independently(name, checks):
+    source = example("docs.html", name)
+    (output,) = re.findall(rf'<samp data-output="{name}">(.*?)</samp>', read("docs.html"), re.S)
+    assert f"```python\n{source}\n```\n\n```text\n{output}\n```" in read("../README.md")
+    for page in ("index.html", "js/search.js", "llms.txt"):
+        assert f"docs.html#{name}" in read(page)
+    result = subprocess.run(
+        [sys.executable, "-I", "-c", source + "\n" + checks],
+        capture_output=True, text=True, check=True, timeout=45,
+    )
+    assert result.stdout.splitlines() == output.splitlines()
+
+
+def test_deployment_recovery_uses_the_original_inputs():
+    original = example("docs.html", "deployments")
+    recovery = example("docs.html", "deployments-repaired")
+    assert f"```python\n{recovery}\n```" in read("../README.md")
+    checks = """
+assert len(attributed) == 4 and attributed.requests.sum() == 1000
+assert fixed.coverage["left"]["rate"] == 1
+assert len(builds) == 2
+"""
+    subprocess.run(
+        [sys.executable, "-I", "-c", original + "\n" + recovery + checks],
+        check=True, timeout=45,
+    )
+
+
 def test_doctor_examples_match_visible_findings():
     source = example("docs.html", "doctor")
     for page in ("index.html", "agents.html", "api.html"):
@@ -185,7 +232,7 @@ assert summary["missing_values"] == summary["invalid_emails"] == 1
 assert {f["issue"]: f["count"] for f in summary["findings"]} == {
     "Repeated key": 2, "Invalid email format": 1, "Missing values": 1
 }
-pd.testing.assert_frame_equal(orders, pd.DataFrame({
+pd.testing.assert_frame_equal(accounts, pd.DataFrame({
     "id": [101, 102, 102],
     "email": ["a@example.org", "bad", None],
 }))
@@ -196,20 +243,20 @@ pd.testing.assert_frame_equal(orders, pd.DataFrame({
     assert "a@example.org" not in report
 
 
-def test_guard_example_blocks_a_customer_switch():
+def test_guard_example_blocks_an_experiment_reassignment():
     source = example("docs.html", "guard")
     checks = """
-assert result.blocked and result.impact_total == 8000
-assert result.changed == 1 and approved.customer_id.tolist() == ["AC7", "b2", "c3"]
+assert result.blocked and result.impact_total == 42
+assert result.changed == 1 and approved.variant.tolist() == ["A", "B", "A"]
 """
     subprocess.run([sys.executable, "-I", "-c", source + checks], check=True, timeout=45)
 
 
 def test_guard_commands_match_the_documented_decision(tmp_path):
-    approved = "order_id,customer_id,amount\n101,AC7,8000\n102,b2,5000\n103,c3,2000\n"
+    approved = "user_id,variant,sessions\n101,A,42\n102,B,15\n103,A,8\n"
     (tmp_path / "approved.csv").write_text(approved, encoding="utf-8")
     (tmp_path / "today.csv").write_text(
-        approved.replace("AC7", "ac7"), encoding="utf-8"
+        approved.replace("101,A", "101,B"), encoding="utf-8"
     )
     learn, guard = example("docs.html", "guard-cli").splitlines()
     for command, code in ((learn, 0), (guard, 1)):
@@ -225,7 +272,7 @@ def test_guard_commands_match_the_documented_decision(tmp_path):
         assert result.returncode == code, result.stderr
     data = json.loads(result.stdout)
     assert data["status"] == "BLOCKED" and data["changed"] == 1
-    assert data["impact_total"] == "8000"
+    assert data["impact_total"] == "42"
 
 
 def test_site_discovery():

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+from collections.abc import Sequence
 from typing import Any
 
 from arnio.adapt._detect import resolve_adapter
@@ -16,7 +17,7 @@ from arnio.profile._report import ColumnProfile, ProfileReport
 from arnio.profile._suggest import _suggest_from_profiles
 
 
-def profile(data: Any) -> ProfileReport:
+def profile(data: Any, *, exclude_columns: Sequence[str] | None = None) -> ProfileReport:
     """Profile data quality and return a comprehensive report.
 
     Computes per-column metrics (null rate, unique ratio, value counts,
@@ -25,19 +26,37 @@ def profile(data: Any) -> ProfileReport:
 
     Args:
         data: Any supported data type (pandas DataFrame, list of dicts, etc.)
+        exclude_columns: Skip these columns in metrics, reports and suggestions.
+            Duplicate detection still compares complete rows.
 
     Returns:
         A ProfileReport with quality score, column profiles, and suggestions.
     """
-    return _profile(data, include_details=True)
+    return _profile(data, include_details=True, exclude_columns=exclude_columns)
 
 
-def _profile(data: Any, *, include_details: bool) -> ProfileReport:
+def _profile(
+    data: Any, *, include_details: bool, exclude_columns: Sequence[str] | None = None
+) -> ProfileReport:
     """Inspection only needs aggregate counts and the same quality score."""
     adapter = resolve_adapter(data)
     names = adapter.column_names()
     if len(set(names)) != len(names):
         raise ValueError("Duplicate column names make profiles ambiguous")
+    if exclude_columns is not None:
+        if (
+            isinstance(exclude_columns, (str, bytes))
+            or not isinstance(exclude_columns, Sequence)
+            or not all(isinstance(name, str) for name in exclude_columns)
+        ):
+            raise TypeError("Pass exclude_columns as a sequence of column names")
+        excluded = set(exclude_columns)
+        unknown = excluded.difference(names)
+        if unknown:
+            raise ValueError(f"Unknown columns in exclude_columns: {sorted(unknown)!r}")
+        names = [name for name in names if name not in excluded]
+        if excluded and not names:
+            raise ValueError("exclude_columns must leave at least one column to profile")
     columns: dict[str, ColumnProfile] = {}
 
     for col in names:
@@ -100,6 +119,7 @@ def _profile(data: Any, *, include_details: bool) -> ProfileReport:
     # Compute dataset-level metrics
     row_count = adapter.row_count()
     column_count = len(names)
+    # A hidden identifier can distinguish otherwise identical rows.
     duplicate_count = adapter.duplicate_count()
 
     # Compute quality score

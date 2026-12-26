@@ -4,18 +4,51 @@ from __future__ import annotations
 
 import json
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from decimal import Decimal
-from typing import Any, Literal
+from heapq import nlargest
+from typing import Any, Literal, TypedDict
 
 import numpy as np
 import pandas as pd
 
 from arnio._guard import _EDITS
-from arnio._matching import Key, _groups, _key_column, _paired_keys
+from arnio._matching import Key, _groups, _key_column, _keys, _paired_keys
 from arnio._protection import ProtectionError, _total
 from arnio.clean._preview import _snapshot, _unchanged
+
+_JoinKey = tuple[Key, ...]
+_Steps = Sequence[str] | Mapping[str, Sequence[str]]
+_MatchRequirement = Literal["left", "right", "both"]
+
+
+class _SideCoverage(TypedDict):
+    total: int
+    matched: int
+    unmatched: int
+    rate: float | None
+
+
+def _coverage(total: int, unmatched: int) -> _SideCoverage:
+    matched = total - unmatched
+    return {
+        "total": total,
+        "matched": matched,
+        "unmatched": unmatched,
+        "rate": matched / total if total else None,
+    }
+
+
+def _format_coverage(side: _SideCoverage) -> str:
+    rate = side["rate"]
+    percentage = "N/A" if rate is None else f"{rate:.2%}"
+    # Rounding must never hide a small number of matches or misses.
+    if percentage == "100.00%" and side["unmatched"]:
+        percentage = ">99.99%"
+    elif percentage == "0.00%" and side["matched"]:
+        percentage = "<0.01%"
+    return f"{side['matched']:,}/{side['total']:,} ({percentage})"
 
 
 @dataclass(frozen=True)
@@ -27,6 +60,7 @@ class MatchChange:
     left_position: int
     before: tuple[int, ...]
     after: tuple[int, ...]
+    column: str | None = field(default=None, repr=False)
 
     @property
     def kind(self) -> str:
@@ -37,18 +71,19 @@ class MatchChange:
 
 @dataclass(frozen=True)
 class MergeTotal:
-    """Weighted left-column totals and the amount on reassigned source rows."""
+    """Weighted totals and original amounts on reassigned or unmatched left rows."""
 
     before: Decimal
     after: Decimal
     reassigned: Decimal
+    unmatched: Decimal = field(default=Decimal(0), repr=False)
 
 
 @dataclass(frozen=True, eq=False)
 class MergePreview:
     """An auditable join plan. Positions refer to the two original DataFrames."""
 
-    on: str
+    on: str | tuple[str, ...]
     how: Literal["left", "inner", "right", "outer"]
     expected_rows: int
     unmatched_left: tuple[int, ...] = field(repr=False)
@@ -61,12 +96,21 @@ class MergePreview:
     _totals: tuple[tuple[str, MergeTotal], ...] = field(repr=False)
     _left: pd.DataFrame = field(repr=False)
     _right: pd.DataFrame = field(repr=False)
-    _edited: pd.Series | None = field(repr=False)
+    _edited: dict[str, pd.Series] | None = field(repr=False)
     _integers: bool = field(default=False, repr=False)
+    require_match: _MatchRequirement | None = field(default=None, repr=False)
 
     @property
     def totals(self) -> dict[str, MergeTotal]:
         return dict(self._totals)
+
+    @property
+    def coverage(self) -> dict[str, _SideCoverage]:
+        """Per-side input rows with a match after edits. Empty sides have no rate."""
+        return {
+            "left": _coverage(len(self._left), len(self.unmatched_left)),
+            "right": _coverage(len(self._right), len(self.unmatched_right)),
+        }
 
     @property
     def reassignments(self) -> tuple[MatchChange, ...]:
@@ -87,9 +131,9 @@ class MergePreview:
             or self._edited is not None
         )
 
-    def summary(self) -> dict[str, Any]:
-        """Aggregate diagnostics only. Access totals and changes separately."""
-        return {
+    def summary(self, *, include_coverage: bool = False) -> dict[str, Any]:
+        """Aggregate diagnostics only. Opt in to match rates and the match policy."""
+        summary: dict[str, Any] = {
             "left_rows": len(self._left),
             "right_rows": len(self._right),
             "expected_rows": self.expected_rows,
@@ -107,29 +151,115 @@ class MergePreview:
             if self.requires_review
             else "READY",
         }
+        if include_coverage:
+            summary["coverage"] = self.coverage
+            summary["require_match"] = self.require_match
+        return summary
 
-    def to_json(self) -> str:
-        return json.dumps(self.summary(), indent=2)
+    def to_json(self, *, include_coverage: bool = False) -> str:
+        return json.dumps(self.summary(include_coverage=include_coverage), indent=2)
+
+    def diagnostics(self, *, limit: int = 5) -> dict[str, Any]:
+        """Show the largest problem groups using original zero-based positions.
+
+        Build indexes only on request. The limit bounds both groups per issue
+        and positions per side. Counts always describe the complete group.
+        """
+        if type(limit) is not int or limit < 1:
+            raise ValueError("limit must be a positive integer")
+        names = (self.on,) if isinstance(self.on, str) else self.on
+        edits = self._edited or {}
+        left = _groups(
+            zip(*(_keys(edits.get(c, self._left[c])) for c in names), strict=True)
+        )
+        right = _groups(zip(*(_keys(self._right[c]) for c in names), strict=True))
+
+        def sample(key: _JoinKey) -> dict[str, Any]:
+            a, b = left.get(key, ()), right.get(key, ())
+            return {
+                "left_positions": a[:limit],
+                "right_positions": b[:limit],
+                "left_count": len(a),
+                "right_count": len(b),
+                "matched_rows": len(a) * len(b),
+                "extra_rows": len(a) * max(0, len(b) - 1),
+            }
+
+        def duplicates(groups: dict[_JoinKey, tuple[int, ...]]) -> list[dict[str, Any]]:
+            keys = (k for k, rows in groups.items() if len(rows) > 1)
+            return [
+                sample(k) for k in nlargest(limit, keys, key=lambda k: len(groups[k]))
+            ]
+
+        def expansions(*, many: bool) -> list[dict[str, Any]]:
+            keys = (
+                k
+                for k, rows in left.items()
+                if (not many or len(rows) > 1) and len(right.get(k, ())) > 1
+            )
+            largest = nlargest(
+                limit, keys, key=lambda k: len(left[k]) * (len(right[k]) - 1)
+            )
+            return [sample(k) for k in largest]
+
+        missing = (k for k in left if None in k and k in right)
+        return {
+            "coverage": self.coverage,
+            "unmatched_left": self.unmatched_left[:limit],
+            "unmatched_right": self.unmatched_right[:limit],
+            "duplicate_left": duplicates(left),
+            "duplicate_right": duplicates(right),
+            "expansions": expansions(many=False),
+            "many_to_many": expansions(many=True) if self.many_to_many_keys else [],
+            "null_matches": [
+                sample(k)
+                for k in nlargest(
+                    limit, missing, key=lambda k: len(left[k]) * len(right[k])
+                )
+            ],
+        }
 
     def report(self) -> str:
         """Include amounts for explicitly protected columns, never raw keys."""
         counts = self.summary()
+        coverage = self.coverage
         lines = [
             f"Left rows: {len(self._left):,}   Right rows: {len(self._right):,}",
+            f"Match coverage: left {_format_coverage(coverage['left'])}   right {_format_coverage(coverage['right'])}",
             f"Expected rows: {self.expected_rows:,}   Extra matches: {self.expanded_rows:,}",
             f"Unmatched left: {len(self.unmatched_left):,}   Unmatched right: {len(self.unmatched_right):,}",
             f"Null matches: {self.null_matches:,}   Many-to-many keys: {self.many_to_many_keys:,}",
             f"Changed matches: {len(self.changes):,}   Reassignments: {counts['reassignments']:,}",
         ]
+        if self.require_match is not None:
+            lines.append(f"Required matches: {self.require_match}")
         if self.changes:
             first = self.changes[0]
+            target = f" on {first.column!r}" if first.column is not None else ""
             lines.append(
-                f"First change: step {first.step} ({first.operation}), left position {first.left_position}"
+                f"First change: step {first.step} ({first.operation}{target}), left position {first.left_position}"
+            )
+            lines.append(
+                f"Right positions ({first.kind}, first 5): {first.before[:5]} -> {first.after[:5]}"
+            )
+        if self.unmatched_left:
+            lines.append(
+                f"Unmatched left positions (first 5): {self.unmatched_left[:5]}"
+            )
+        if self.unmatched_right:
+            lines.append(
+                f"Unmatched right positions (first 5): {self.unmatched_right[:5]}"
+            )
+        if self.expanded_rows or self.null_matches or self.blocked:
+            lines.append(
+                "Use plan.diagnostics() for unmatched rows, duplicates, expansions and null matches."
             )
         for column, total in self._totals:
             lines.append(
                 f"{column!r}: {total.before} -> {total.after}   Reassigned: {total.reassigned}"
             )
+            if self.unmatched_left:
+                lines.append(f"Unmatched left total for {column!r}: {total.unmatched}")
         lines.extend(self.blocked_reasons)
         lines.append(f"Recommendation: {counts['recommendation']}")
         return "\n".join(lines)
@@ -155,8 +285,10 @@ class MergePreview:
             prepared = self._left
             if self._edited is not None:
                 prepared = _snapshot(prepared)
-                prepared[self.on] = self._edited
-            result = prepared.merge(self._right, on=self.on, how=self.how)
+                for name, values in self._edited.items():
+                    prepared[name] = values
+            on = self.on if isinstance(self.on, str) else list(self.on)
+            result = prepared.merge(self._right, on=on, how=self.how)
         if len(result) != self.expected_rows:
             raise ProtectionError("Actual row count differs from the preview")
         for column, total in self._totals:
@@ -168,7 +300,8 @@ class MergePreview:
         """Gather a fully matched integer lookup in verified left-row order."""
         left, right = self._left, self._right
         if (
-            self.how != "left"
+            not isinstance(self.on, str)
+            or self.how != "left"
             or self._edited is not None
             or self.unmatched_left
             or self.expanded_rows
@@ -256,46 +389,96 @@ _RELATIONSHIPS = {
 }
 
 
+def _key_names(on: str | Sequence[str]) -> tuple[str, ...]:
+    if isinstance(on, str):
+        return (on,)
+    if not isinstance(on, Sequence) or isinstance(on, bytes):
+        raise TypeError("Pass on as a column name or sequence of column names")
+    names = tuple(on)
+    if not names or any(not isinstance(name, str) or not name for name in names):
+        raise ValueError("Give one or more nonempty key column names")
+    if len(set(names)) != len(names):
+        raise ValueError("Merge key column names must be distinct")
+    return names
+
+
+def _edit_steps(names: tuple[str, ...], steps: _Steps) -> list[tuple[str, str]]:
+    if isinstance(steps, Mapping):
+        selected = steps
+    else:
+        if isinstance(steps, (str, bytes)) or not isinstance(steps, Sequence):
+            raise TypeError(
+                "Pass steps as a sequence or a mapping of key columns to edits"
+            )
+        if len(names) > 1 and steps:
+            raise ValueError("Specify steps by column for composite merge keys")
+        selected = {names[0]: steps}
+    edits = []
+    for name, operations in selected.items():
+        if name not in names:
+            raise ValueError(f"Edit column {name!r} must be a merge key")
+        if isinstance(operations, (str, bytes)) or not isinstance(operations, Sequence):
+            raise TypeError("Pass steps for each key as a sequence of edits")
+        for op in operations:
+            if not isinstance(op, str) or op not in _EDITS:
+                raise ValueError(
+                    "Use strip, lower, casefold or unpad_digits for merge keys"
+                )
+            edits.append((name, op))
+    return edits
+
+
 def _edit_keys(
-    series: pd.Series,
-    keys: list[Key],
-    right: dict[Key, tuple[int, ...]],
-    steps: Sequence[str],
-) -> tuple[list[Key], pd.Series | None, tuple[MatchChange, ...], bool]:
+    frame: pd.DataFrame,
+    names: tuple[str, ...],
+    keys: list[_JoinKey],
+    right: dict[_JoinKey, tuple[int, ...]],
+    steps: list[tuple[str, str]],
+) -> tuple[list[_JoinKey], dict[str, pd.Series] | None, tuple[MatchChange, ...], bool]:
     changes: list[MatchChange] = []
     current = keys
     collision = False
-    for number, op in enumerate(steps, 1):
-        if not isinstance(op, str) or op not in _EDITS:
-            raise ValueError(
-                "Use strip, lower, casefold or unpad_digits for merge keys"
-            )
-        updated: list[Key] = []
-        for pos, value in enumerate(current):
+    for number, (name, op) in enumerate(steps, 1):
+        index = names.index(name)
+        updated: list[_JoinKey] = []
+        for pos, key in enumerate(current):
+            value = key[index]
             if value is None:
-                updated.append(None)
+                updated.append(key)
                 continue
             if not isinstance(value, str) or not value.strip():
                 raise ValueError("Key edits require nonblank text or missing values")
             new = _EDITS[op](value)
-            updated.append(new)
-            if value != new:
-                old_rows, new_rows = right.get(value, ()), right.get(new, ())
-                if old_rows or new_rows:
-                    changes.append(MatchChange(number, op, pos, old_rows, new_rows))
+            if value == new:
+                updated.append(key)
+                continue
+            changed = (*key[:index], new, *key[index + 1 :])
+            updated.append(changed)
+            old_rows, new_rows = right.get(key, ()), right.get(changed, ())
+            if old_rows or new_rows:
+                column = name if len(names) > 1 else None
+                changes.append(MatchChange(number, op, pos, old_rows, new_rows, column))
+        # Repeated components in different groups are safe. Only combining
+        # distinct complete keys loses identity.
         collision |= len(set(updated)) < len(set(current))
         current = updated
-    edited = None
-    if current != keys:
+    edited = {}
+    for name in dict.fromkeys(name for name, _ in steps):
+        index = names.index(name)
+        if all(a[index] == b[index] for a, b in zip(keys, current, strict=True)):
+            continue
+        series = frame[name]
         if isinstance(series.dtype, pd.CategoricalDtype):
             raise ValueError("Convert categorical keys to strings before editing")
-        edited = series.copy(deep=True)
-        edited.iloc[:] = [
-            v if v is not None else raw for v, raw in zip(current, series, strict=True)
+        values = series.copy(deep=True)
+        values.iloc[:] = [
+            k[index] if k[index] is not None else raw
+            for k, raw in zip(current, series, strict=True)
         ]
-        if edited.dtype != series.dtype:
+        if values.dtype != series.dtype:
             raise ValueError("The key dtype cannot represent this edit")
-    return current, edited, tuple(changes), collision
+        edited[name] = values
+    return current, edited or None, tuple(changes), collision
 
 
 @dataclass
@@ -309,6 +492,63 @@ class _Counts:
     many: int
     # None means every left row contributes exactly once to protected totals.
     weights: list[int] | np.ndarray | None
+
+
+def _paired_rows(
+    left: pd.DataFrame, right: pd.DataFrame, columns: tuple[str, ...]
+) -> tuple[list[_JoinKey], list[_JoinKey], bool, bool]:
+    """Normalize columns independently to avoid coercion across key components."""
+    a_columns: list[list[Key]] = []
+    b_columns: list[list[Key]] = []
+    large_object = False
+    incompatible = False
+    for name in columns:
+        lhs, rhs = left[name], right[name]
+        try:
+            a, b = _paired_keys(lhs, rhs)
+        except ValueError as exc:
+            if len(columns) == 1:
+                raise
+            raise ValueError(f"Merge column {name!r}: {exc}") from exc
+        a_columns.append(a)
+        b_columns.append(b)
+        # Never infer a common numeric dtype. pandas can round large IDs.
+        if lhs.dtype != rhs.dtype and not (
+            lhs.dtype.kind in "OUS"
+            and rhs.dtype.kind in "OUS"
+            and all(
+                v is None or isinstance(v, str) for values in (a, b) for v in values
+            )
+        ):
+            incompatible = True
+        if lhs.dtype.kind == "O" and any(
+            isinstance(v, int) and abs(v) >= 2**53 for v in a
+        ):
+            large_object = True
+    return (
+        list(zip(*a_columns, strict=True)),
+        list(zip(*b_columns, strict=True)),
+        incompatible,
+        large_object,
+    )
+
+
+def _count_rows(
+    keys: list[_JoinKey], right_keys: list[_JoinKey], keep_left: bool, protected: bool
+) -> _Counts:
+    """Weight each source row by the frequency of its complete right key."""
+    left = Counter(keys)
+    right = Counter(right_keys)
+    return _Counts(
+        tuple(i for i, k in enumerate(keys) if k not in right),
+        tuple(i for i, k in enumerate(right_keys) if k not in left),
+        len(left) == len(keys),
+        len(right) == len(right_keys),
+        sum(n * right[k] for k, n in left.items()),
+        sum(n * right[k] for k, n in left.items() if None in k),
+        sum(n > 1 and right[k] > 1 for k, n in left.items()),
+        [right.get(k, int(keep_left)) for k in keys] if protected else None,
+    )
 
 
 def _count_typed(
@@ -413,14 +653,24 @@ def preview_merge(
     left: pd.DataFrame,
     right: pd.DataFrame,
     *,
-    on: str,
+    on: str | Sequence[str],
     how: Literal["left", "inner", "right", "outer"] = "left",
-    steps: Sequence[str] = (),
+    steps: _Steps = (),
     protect: Sequence[str] = (),
     validate: str | None = None,
     max_rows: int | None = None,
+    require_match: _MatchRequirement | None = None,
 ) -> MergePreview:
-    """Forecast a single-column pandas join, editing the left key only.
+    """Forecast a pandas join on one or more shared columns.
+
+    For composite keys, pass left-side edits by column, e.g.
+    ``steps={"sku": ["strip"]}``. Edits run in mapping order. Each step
+    checks the complete key against the original right rows.
+
+    Set ``require_match`` to "left", "right" or "both" to block unmatched
+    input rows on the selected sides, even if the join would drop those rows.
+    The default leaves unmatched rows for review. Coverage counts each input
+    row once. Protected totals include the original value on unmatched left rows.
 
     Protect left numeric columns by name. Null matches, many-to-many matches,
     reassignments, lost matches, key collisions and policy violations block
@@ -432,30 +682,40 @@ def preview_merge(
         raise ValueError("Use a pandas merge relationship such as m:1")
     if max_rows is not None and (type(max_rows) is not int or max_rows < 0):
         raise ValueError("max_rows must be a nonnegative integer")
-    for options in (steps, protect):
-        if isinstance(options, (str, bytes)) or not isinstance(options, Sequence):
-            raise TypeError("Pass steps and protect as sequences of names")
-    lhs, left_ints = _key_column(left, on)
-    rhs, right_ints = _key_column(right, on)
-    overlap = (set(left.columns) & set(right.columns)) - {on}
+    if require_match is not None:
+        if not isinstance(require_match, str):
+            raise TypeError("require_match must be a string or None")
+        if require_match not in ("left", "right", "both"):
+            raise ValueError("Use left, right, both or None for require_match")
+    if isinstance(protect, (str, bytes)) or not isinstance(protect, Sequence):
+        raise TypeError("Pass protect as a sequence of names")
+    columns = _key_names(on)
+    edits = _edit_steps(columns, steps)
+    lhs, left_ints = _key_column(left, columns[0])
+    rhs, right_ints = _key_column(right, columns[0])
+    for name in columns:
+        if name not in left or name not in right:
+            raise KeyError(name)
+        if name in left.index.names or name in right.index.names:
+            raise ValueError("The merge key must not also be an index name")
+    overlap = (set(left.columns) & set(right.columns)) - set(columns)
     names = [c + "_x" if c in overlap else c for c in left.columns]
-    names += [c + "_y" if c in overlap else c for c in right.columns if c != on]
+    names += [
+        c + "_y" if c in overlap else c for c in right.columns if c not in columns
+    ]
     if len(set(names)) != len(names):
         raise ValueError(
             "Merge suffixes would create duplicate columns. Rename the overlapping columns."
         )
-    if on in left.index.names or on in right.index.names:
-        raise ValueError("The merge key must not also be an index name")
-    # pandas versions disagree on how to combine, for example, int64 and
-    # nullable UInt64. Even an apparently successful join can coerce large
-    # integers to floats. Do not guess a common representation for callers.
-    same_dtype = lhs.dtype == rhs.dtype
     keep_left = how in ("left", "outer")
-    changes: tuple[MatchChange, ...]
+    changes: tuple[MatchChange, ...] = ()
+    edited = None
+    collision = False
     reasons = []
     if (
-        not steps
-        and same_dtype
+        len(columns) == 1
+        and not edits
+        and lhs.dtype == rhs.dtype
         and len(left) * len(right) <= np.iinfo(np.intp).max
         and (
             pd.api.types.is_integer_dtype(lhs.dtype)
@@ -463,40 +723,19 @@ def preview_merge(
         )
     ):
         stats = _count_typed(lhs, rhs, keep_left, bool(protect))
-        edited, changes, collision = None, (), False
     else:
-        a, b = _paired_keys(lhs, rhs)
-        groups = _groups(b)
-        keys, edited, changes, collision = _edit_keys(lhs, a, groups, steps)
-        counts = Counter(keys)
-        missing_a = tuple(i for i, k in enumerate(keys) if k not in groups)
-        missing_b = tuple(i for i, k in enumerate(b) if k not in counts)
-        stats = _Counts(
-            missing_a,
-            missing_b,
-            len(counts) == len(keys),
-            len(groups) == len(b),
-            sum(n * len(groups.get(k, ())) for k, n in counts.items()),
-            counts[None] * len(groups.get(None, ())),
-            sum(n > 1 and len(groups.get(k, ())) > 1 for k, n in counts.items()),
-            [len(groups[k]) if k in groups else int(keep_left) for k in keys]
-            if protect
-            else None,
+        keys, right_keys, incompatible, large_object = _paired_rows(
+            left, right, columns
         )
-        if not same_dtype and not (
-            lhs.dtype.kind in "OUS"
-            and rhs.dtype.kind in "OUS"
-            and all(
-                v is None or isinstance(v, str) for values in (a, b) for v in values
+        if edits:
+            keys, edited, changes, collision = _edit_keys(
+                left, columns, keys, _groups(right_keys), edits
             )
-        ):
+        stats = _count_rows(keys, right_keys, keep_left, bool(protect))
+        del keys, right_keys
+        if incompatible:
             reasons.append("Convert both merge keys to the same dtype before joining.")
-        if (
-            how in ("outer", "right")
-            and missing_b
-            and lhs.dtype.kind == "O"
-            and any(isinstance(v, int) and abs(v) >= 2**53 for v in a)
-        ):
+        if how in ("outer", "right") and stats.unmatched_right and large_object:
             reasons.append(
                 "Convert large object IDs to nullable integers or text to avoid rounding."
             )
@@ -517,6 +756,10 @@ def preview_merge(
         reasons.append("A key edit would remove an existing match.")
     if max_rows is not None and expected > max_rows:
         reasons.append("Expected output exceeds max_rows.")
+    if require_match in ("left", "both") and stats.unmatched_left:
+        reasons.append("Every left row must match a right row.")
+    if require_match in ("right", "both") and stats.unmatched_right:
+        reasons.append("Every right row must match a left row.")
     if validate:
         relation = _RELATIONSHIPS[validate]
         if relation.startswith("1") and not stats.left_unique:
@@ -527,20 +770,29 @@ def preview_merge(
     for name in protect:
         if not isinstance(name, str) or name not in left:
             raise KeyError(name)
-        if name == on or name in overlap:
+        if name in columns or name in overlap:
             raise ValueError("Protect a non-key column unique to the left table")
         column = left[name]
         before = _total(column)
+        # Use the original left positions regardless of output order or weighting.
+        unmatched = Decimal(0)
+        if stats.unmatched_left:
+            unmatched = (
+                before
+                if len(stats.unmatched_left) == len(left)
+                else _total(column.take(stats.unmatched_left))
+            )
         total = MergeTotal(
             before,
             before if stats.weights is None else _total(column, stats.weights),
             _total(column.take(sorted(reassigned))) if reassigned else Decimal(0),
+            unmatched=unmatched,
         )
         totals[name] = total
     if any(total.before != total.after for total in totals.values()):
         reasons.append("A protected total would change.")
     return MergePreview(
-        on,
+        columns[0] if len(columns) == 1 else columns,
         how,
         expected,
         stats.unmatched_left,
@@ -555,4 +807,5 @@ def preview_merge(
         _snapshot(right),
         edited,
         left_ints and right_ints,
+        require_match=require_match,
     )

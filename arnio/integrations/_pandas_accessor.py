@@ -5,6 +5,7 @@ Registered automatically when arnio is imported.
 
 from __future__ import annotations
 
+from collections.abc import Sequence  # noqa: TC003 - Used by get_type_hints().
 from typing import Any
 
 import pandas as pd
@@ -48,14 +49,14 @@ class ArnioPandasAccessor:
         from arnio.validate import validate
         return validate(self._df, schema, max_errors=max_errors)
 
-    def profile(self) -> Any:
-        """Profile the DataFrame's data quality.
+    def profile(self, *, exclude_columns: Sequence[str] | None = None) -> Any:
+        """Profile selected columns, comparing full rows for duplicates.
 
         Returns:
             A ProfileReport with quality score and column metrics.
         """
         from arnio.profile import profile
-        return profile(self._df)
+        return profile(self._df, exclude_columns=exclude_columns)
 
     def inspect(self, *, key: str | None = None) -> Any:
         """Rank issues and generate a local inspection report."""
@@ -87,8 +88,14 @@ class ArnioPandasAccessor:
         from arnio.clean._preview import preview
         return preview(self._df, steps, **kwargs)
 
-    def preview_merge(self, right: pd.DataFrame, *, on: str, **kwargs: Any) -> Any:
-        """Forecast a join with another DataFrame."""
+    def preview_merge(
+        self, right: pd.DataFrame, *, on: str | Sequence[str], **kwargs: Any
+    ) -> Any:
+        """Forecast a join and optionally require matches on the left, right or both.
+
+        Pass ``require_match="left"`` to block unmatched DataFrame rows.
+        Inspect ``plan.coverage`` and ``plan.totals[name].unmatched`` before applying.
+        """
         from arnio._merge import preview_merge
         return preview_merge(self._df, right, on=on, **kwargs)
 
@@ -104,14 +111,16 @@ class ArnioPandasAccessor:
         from arnio.clean import clean
         return clean(self._df, steps)  # type: ignore[no-any-return]
 
-    def suggest(self) -> list[dict[str, Any]]:
-        """Suggest cleaning steps based on data profiling.
+    def suggest(
+        self, *, exclude_columns: Sequence[str] | None = None
+    ) -> list[dict[str, Any]]:
+        """Suggest cleaning steps, comparing full rows for duplicates.
 
         Returns:
             A list of suggestion dicts.
         """
         from arnio.profile import suggest
-        return suggest(self._df)
+        return suggest(self._df, exclude_columns=exclude_columns)
 
     def is_valid(self, schema: Any) -> bool:
         """Check if the DataFrame passes validation.

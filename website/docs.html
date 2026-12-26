@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="css/layout.css?v=336e963d">
   <link rel="stylesheet" href="css/components.css?v=aada4c1e">
   <link rel="stylesheet" href="css/pages.css?v=e8d72a2c">
-  <link rel="stylesheet" href="css/preview.css">
+  <link rel="stylesheet" href="css/preview.css?v=e9257c10">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://arnio.site/docs.html">
   <link rel="canonical" href="https://arnio.site/docs.html">
@@ -32,7 +32,7 @@
   <meta name="twitter:image" content="https://arnio.site/assets/arnio_banner.png">
   <link rel="stylesheet" href="css/site.css?v=fa13f442">
   <link rel="stylesheet" href="css/motion.css?v=759e28b7">
-  <script defer src="js/site.js?v=bf95070f"></script>
+  <script defer src="js/site.js?v=b4a9d5cc"></script>
   <link rel="alternate" type="text/plain" title="Arnio for AI agents" href="llms.txt">
 </head>
 <body class="docs interior">
@@ -109,6 +109,10 @@
           <a href="#quickstart" class="sidebar-nav-link">Quick start</a>
           <a href="#doctor" class="sidebar-nav-link">Data Doctor</a>
           <a href="#guard" class="sidebar-nav-link">Arnio Guard</a>
+          <div class="sidebar-nav-title">Python examples</div>
+          <a href="#deployments" class="sidebar-nav-link">Deployment checks</a>
+          <a href="#model-evaluation" class="sidebar-nav-link">Model evaluation</a>
+          <a href="#experiment-attribution" class="sidebar-nav-link">A/B test attribution</a>
           <div class="sidebar-nav-title">Guides</div>
           <a href="#clean" class="sidebar-nav-link">Cleaning and profiling</a>
           <a href="#keys" class="sidebar-nav-link">Preview key collisions</a>
@@ -122,9 +126,9 @@
       </aside>
       <article class="docs-content">
         <header class="guide-header">
-          <span class="kicker">GET STARTED &nbsp; / &nbsp; v2.6.0</span>
+          <span class="kicker">GET STARTED &nbsp; / &nbsp; v2.6.1</span>
           <h1>Documentation</h1>
-          <p><strong>Trust every DataFrame.</strong> Install Arnio, check your data, and preview a pandas join.</p>
+          <p>Check a DataFrame or follow a working example for <a href="#deployments">developers</a>, <a href="#model-evaluation">data scientists</a> or <a href="#experiment-attribution">data analysts</a>.</p>
         </header>
         <h2 id="install">Install Arnio</h2>
         <p>Use Python 3.10 or newer in your project environment. Choose your package manager. Arnio installs pandas for you.</p>
@@ -144,6 +148,7 @@ source .venv/bin/activate</code></pre></div>
           <div data-manager="Poetry"><div class="code-block"><div class="code-block-header">Poetry</div><pre><code class="language-bash" data-example="install-poetry">poetry add "arnio&gt;=2.6,&lt;3"</code></pre></div></div>
         </div>
         <p class="agent-callout"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3c1 6 2 7 8 8-6 1-7 2-8 9-1-7-2-8-8-9 6-1 7-2 8-8ZM19 2v5m-2.5-2.5h5M19 16v5m-2.5-2.5h5"/></svg> <a href="agents.html">Set up with an AI agent <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></p>
+        <p>The deployment, model evaluation and A/B test examples use synthetic data and run independently. They require Arnio 2.6.1. For a local build, run <code>python -m pip install .</code> from the 2.6.1 checkout and verify with <code>python -m arnio --version</code>.</p>
         <h3>Run the demo</h3>
         <p>Check the version and try Data Doctor on built-in sample data. Run these commands from the project directory.</p>
         <noscript>With uv or Poetry, add <code>uv run</code> or <code>poetry run</code> before each command.</noscript>
@@ -152,42 +157,144 @@ python -m arnio demo --no-input</code></pre></div>
         <p>Use <code>arnio demo</code> for the interactive version or <code>arnio demo --json</code> for machine-readable output. Upgrading from the native extension? Read the <a href="#migration">V1 migration notes</a>.</p>
 
         <h2 id="quickstart">Quick start</h2>
-        <p>Require a positive integer quantity for every order. Inspect the issues in the result to find the row that failed.</p>
+        <p>A deployment config needs at least one worker per service. Check the proposed counts before rolling out a change.</p>
         <div class="code-block">
             <div class="code-block-header">Python</div>
             <pre><code class="language-python" data-example="published-validate">import arnio as ar
 import pandas as pd
 
-orders = pd.DataFrame({"quantity": [2, -1, 4]})
-schema = ar.Schema({"quantity": ar.Int(min=1)})
-result = ar.validate(orders, schema)
+services = pd.DataFrame({"workers": [2, -1, 4]})
+schema = ar.Schema({"workers": ar.Int(min=1)})
+result = ar.validate(services, schema)
 print(result.passed)  # False
-print(result.issues)  # The second order has a negative quantity.</code></pre>
+print(result.issues)  # The second service has a negative worker count.</code></pre>
           </div>
-        <p>Change the second quantity to 1 and run the example again. The check now passes. Use <code>ar.check(orders, schema)</code> to raise <code>ar.ValidationError</code> on failure in an automated job.</p>
+        <p>Change the second worker count to 1 and run the example again. The check now passes. Use <code>ar.check(services, schema)</code> to raise <code>ar.ValidationError</code> on failure in an automated job.</p>
 
         <h2 id="doctor">Data Doctor</h2>
         <p>Run a first check on an unfamiliar DataFrame, even before you have a schema. Pass a key to check whether each row has a unique identifier.</p>
         <div class="code-block"><div class="code-block-header">Python</div><pre><code class="language-python" data-example="doctor">import pandas as pd
 import arnio as ar
 
-orders = pd.DataFrame({
+accounts = pd.DataFrame({
     "id": [101, 102, 102],
     "email": ["a@example.org", "bad", None],
 })
-report = ar.doctor(orders, key="id")
+report = ar.doctor(accounts, key="id")
 report.show()</code></pre></div>
         <p>The ID <code>102</code> occurs twice. One address has an invalid format and another is missing. Check the original records before deciding which values to change.</p>
         <details class="report-example">
           <summary>View the Data Doctor report</summary>
-          <iframe src="examples/data-doctor.html" loading="lazy" title="Data Doctor report for three sample orders"></iframe>
+          <iframe src="examples/data-doctor.html" loading="lazy" title="Data Doctor report for three sample accounts"></iframe>
           <p><a href="examples/data-doctor.html" download>Download this offline report</a></p>
         </details>
         <h3>Inspect a CSV</h3>
-        <p>For a local file named <code>orders.csv</code> with an <code>id</code> column, choose a new output path for an offline HTML report.</p>
-        <div class="code-block"><div class="code-block-header">Terminal</div><pre><code class="language-bash" data-example="doctor-html">python -m arnio doctor orders.csv --key id --html diagnosis.html</code></pre></div>
+        <p>For a local file named <code>accounts.csv</code> with an <code>id</code> column, choose a new output path for an offline HTML report.</p>
+        <div class="code-block"><div class="code-block-header">Terminal</div><pre><code class="language-bash" data-example="doctor-html">python -m arnio doctor accounts.csv --key id --html diagnosis.html</code></pre></div>
         <p>Use <code>--json --fail-on-error</code> in CI to return a nonzero exit status for errors. Review how <a href="api.html#doctor">DoctorReport</a> handles warnings and proposed fixes.</p>
 
+        <h2 id="deployments">Deployment checks</h2>
+        <p><strong>Developers · Arnio 2.6.1</strong></p>
+        <p>Your deployment dashboard joins traffic to build metadata. Build numbers repeat across services, so matching on the number alone can credit the wrong service. The worker ran build 42, but its latest recorded build is 41.</p>
+        <div class="code-block">
+          <div class="code-block-header">deployments.py</div>
+          <pre><code class="language-python" data-example="deployments">import pandas as pd
+import arnio as ar
+
+traffic = pd.DataFrame({
+    "service": ["api", "api", "worker", "worker"],
+    "build": [42, 42, 42, 42],
+    "requests": [300, 200, 200, 300],
+})
+builds = pd.DataFrame({
+    "service": ["api", "worker"],
+    "build": [42, 41],
+    "commit": ["a2f91e", "b801cc"],
+})
+
+plan = ar.preview_merge(
+    traffic, builds, on=["service", "build"],
+    validate="m:1", require_match="left", protect=["requests"],
+)
+print(plan.blocked, plan.unmatched_left)
+print(plan.totals["requests"].unmatched)</code></pre>
+        </div>
+        <p>Expected output</p>
+        <pre class="workflow-output"><samp data-output="deployments">True (2, 3)
+500</samp></pre>
+        <p>All 1,000 requests survive a left join. The two worker rows account for 500 requests with no commit. Restore the missing worker build in the registry and rerun the check before attributing traffic.</p>
+        <details class="environment">
+          <summary>Rerun after recovering the build record</summary>
+          <p>Continue the example with the worker record recovered from the build log. The older build stays in the registry, so review the unused row before confirming.</p>
+          <div class="code-block">
+            <div class="code-block-header">Continue deployments.py</div>
+            <pre><code class="language-python" data-example="deployments-repaired">worker = pd.DataFrame({"service": ["worker"], "build": [42], "commit": ["dc52ab"]})
+registry = pd.concat([builds, worker], ignore_index=True)
+fixed = ar.preview_merge(
+    traffic, registry, on=["service", "build"],
+    validate="m:1", require_match="left", protect=["requests"],
+)
+assert not fixed.blocked and fixed.unmatched_right == (1,)
+# The unused build at position 1 is worker 41, outside this traffic window.
+attributed = fixed.apply(traffic, registry, confirm=True)
+assert attributed.groupby("commit").requests.sum()["dc52ab"] == 500</code></pre>
+          </div>
+        </details>
+        <h2 id="model-evaluation">Model evaluation</h2>
+        <p><strong>Data scientists · Arnio 2.6.1</strong></p>
+        <p>A prediction export contains sample 5 instead of sample 4. Both tables have four unique IDs, so pandas accepts the one-to-one join. Check that every label and every prediction has a partner before reporting accuracy.</p>
+        <div class="code-block">
+          <div class="code-block-header">model_evaluation.py</div>
+          <pre><code class="language-python" data-example="model-evaluation">import pandas as pd
+import arnio as ar
+
+labels = pd.DataFrame({"sample": [1, 2, 3, 4], "label": [0, 1, 0, 1]})
+scores = pd.DataFrame({"sample": [1, 2, 3, 5], "pred": [0, 1, 0, 0]})
+
+joined = labels.merge(scores, on="sample", validate="1:1")
+print(f"Accuracy: {joined.label.eq(joined.pred).mean():.0%}")
+
+plan = ar.preview_merge(
+    labels, scores, on="sample", how="inner",
+    validate="1:1", require_match="both",
+)
+print(f"Label coverage: {plan.coverage['left']['rate']:.0%}")
+print(plan.summary()["recommendation"])</code></pre>
+        </div>
+        <p>Expected output</p>
+        <pre class="workflow-output"><samp data-output="model-evaluation">Accuracy: 100%
+Label coverage: 75%
+BLOCKED</samp></pre>
+        <p>Only three samples contributed to the score. Check the evaluation split and regenerate the predictions. The missing prediction means the full accuracy is unknown.</p>
+        <h2 id="experiment-attribution">A/B test attribution</h2>
+        <p><strong>Data analysts · Arnio 2.6.1</strong></p>
+        <p>A click report joins events to A/B test assignments by user. User 7 belongs to the navigation test, but there is no search assignment for that user. A join on user alone puts those search clicks into the navigation results.</p>
+        <div class="code-block">
+          <div class="code-block-header">experiment_attribution.py</div>
+          <pre><code class="language-python" data-example="experiment-attribution">import pandas as pd
+import arnio as ar
+
+events = pd.DataFrame({
+    "test": ["nav", "search", "nav", "nav"],
+    "user": [7, 7, 7, 8],
+    "clicks": [1, 100, 3, 2],
+})
+assignments = pd.DataFrame({
+    "test": ["nav", "nav", "search"],
+    "user": [7, 8, 9],
+    "variant": ["A", "B", "B"],
+})
+
+plan = events.arnio.preview_merge(
+    assignments, on=["test", "user"],
+    validate="m:1", require_match="left", protect=["clicks"],
+)
+print(plan.unmatched_left, plan.totals["clicks"].unmatched)</code></pre>
+        </div>
+        <p>Expected output</p>
+        <pre class="workflow-output"><samp data-output="experiment-attribution">(1,) 100</samp></pre>
+        <p>A user-only join would credit variant A with 104 clicks. Just 4 belong to the navigation test. Inspect the 100 search clicks at row position 1 and check the assignment log before publishing the dashboard.</p>
+        <p>Use <a href="api.html#merge">merge diagnostics</a> to locate mismatches. Positions start at zero. A blocked preview cannot be applied even with <code>confirm=True</code>.</p>
         <h2 id="clean">Cleaning and profiling</h2>
         <p>Order matters. Here the first step removes spaces and the second removes an identical row. Only deduplicate when equal rows represent the same record.</p>
         <div class="code-block">
@@ -200,7 +307,8 @@ cleaned = ar.clean(people, ["strip_whitespace", "drop_duplicates"])
 print(cleaned["name"].tolist())  # ['Ada', 'Lin']
 print(ar.profile(cleaned).quality_score)</code></pre>
           </div>
-        <p>A quality score summarizes the data. A schema expresses the business rules your job needs to enforce.</p>
+        <p>In 2.6.1, use <code>ar.profile(df, exclude_columns=["email"])</code> to omit a column from a report. The same option works with <code>ar.suggest</code>. Duplicate detection still compares full rows.</p>
+          <p>A quality score summarizes the data. A schema expresses the business rules your job needs to enforce.</p>
 
         <h2 id="keys">Preview key collisions</h2>
         <p>Key previews require Arnio 2.1 or newer. <a href="#install">Upgrade Arnio</a> if your version is older.</p>
@@ -284,40 +392,41 @@ print(plan.blocked, plan.totals["amount"].reassigned)</code></pre>
         </div>
         <p>pandas prints <code>['Ravi', 'Ira'] 100</code>. Both orders matched and the total stayed at 100. Arnio prints <code>True 80</code> because the proposed change would move 80 from Asha to Ravi. The preview compares the original matches with the proposed ones and leaves both inputs unchanged.</p>
         <p>If IDs are case-sensitive, keep the original spelling. Remove <code>steps=["lower"]</code> and inspect <code>plan.report()</code> for unused customer records before applying the join. If the IDs should mean the same thing, resolve the conflict in the customer table first.</p>
-        <p><a href="challenge.html">Take the pandas merge challenge</a>, <a href="index.html#merge-playground">try the three-order playground</a> or <a href="api.html#merge">review the merge API</a>. Previews support one shared key. Only the left key is edited.</p>
+        <p><a href="challenge.html">Take the pandas merge challenge</a>, <a href="index.html#merge-playground">try the three-order playground</a> or <a href="api.html#merge">review the merge API</a>. In 2.6.1, pass <code>on=["supplier", "part"]</code> to match both columns. Set <code>steps={"part": ["strip"]}</code> to trim only the left part code. Use <code>plan.diagnostics()["expansions"]</code> to find rows that would multiply.</p>
+        <p>For more ways to catch missing matches, see <a href="#deployments">service builds</a>, <a href="#model-evaluation">model predictions</a> and <a href="#experiment-attribution">A/B test assignments</a>.</p>
         <p>Use <code>ar.diff(before, after, key="id")</code> to compare two imports and <code>ar.inspect(df, key="id")</code> to review data quality. Both reports have <code>to_html()</code> and <code>to_json()</code> methods.</p>
         <h2 id="guard">Arnio Guard</h2>
-        <p><strong>Requires Arnio 2.6+.</strong> Learn a data contract from an approved import. In this example, lowercasing a customer ID changes the owner of an order without changing the total.</p>
+        <p><strong>Requires Arnio 2.6+.</strong> Learn a data contract from an approved import. Check that users in an A/B test stay in their assigned variant when a new snapshot arrives.</p>
         <div class="code-block">
           <div class="code-block-header">Python</div>
           <pre><code class="language-python" data-example="guard">import pandas as pd
 import arnio as ar
 
 approved = pd.DataFrame({
-    "order_id": [101, 102, 103],
-    "customer_id": ["AC7", "b2", "c3"],
-    "amount": [8000, 5000, 2000],
+    "user_id": [101, 102, 103],
+    "variant": ["A", "B", "A"],
+    "sessions": [42, 15, 8],
 })
 contract = ar.learn(
-    approved, key="order_id", immutable=["customer_id"],
-    impact="amount", drift=ar.DriftConfig(max_null_increase=0.02),
+    approved, key="user_id", immutable=["variant"],
+    impact="sessions", drift=ar.DriftConfig(max_null_increase=0.02),
 )
-today = approved.assign(customer_id=["ac7", "b2", "c3"])
+today = approved.assign(variant=["B", "B", "A"])
 result = ar.guard(today, contract, baseline=approved)
 result.show()</code></pre>
         </div>
-        <p>Guard blocks the import. One customer changed and the affected order was worth 8,000. New order IDs are allowed. The original data stays unchanged.</p>
+        <p>Guard blocks the import because user 101 moved from A to B. The original snapshot shows 42 sessions for that user. Review how the experiment assignments were generated before accepting the file.</p>
         <h3>Check a CSV on each run</h3>
         <p>Run the first command once. Review the JSON contract and keep an approved baseline to compare protected fields. Run the second command for each new file.</p>
         <div class="code-block">
           <div class="code-block-header">Shell</div>
-          <pre><code class="language-bash" data-example="guard-cli">arnio learn approved.csv --key order_id --immutable customer_id --impact amount -o orders.arnio.json
-arnio guard today.csv --contract orders.arnio.json --baseline approved.csv --json</code></pre>
+          <pre><code class="language-bash" data-example="guard-cli">arnio learn approved.csv --key user_id --immutable variant --impact sessions -o experiment.arnio.json
+arnio guard today.csv --contract experiment.arnio.json --baseline approved.csv --json</code></pre>
         </div>
         <p>Use <code>--html report.html</code> for a new offline report. Exit code 1 means a blocked import or a warning with <code>--fail-on-warning</code>. Invalid input returns 2. Other completed checks return 0. See <a href="api.html#guard">drift limits and report fields</a>.</p>
         <h2 id="cli">Command line</h2>
         <p>In 2.6, <a href="#guard"><code>arnio learn</code> and <code>arnio guard</code></a> check each CSV against approved rules. On Arnio 2.5+, <code>arnio demo</code> runs a sample workflow, <a href="#doctor"><code>arnio doctor</code></a> diagnoses a CSV and <a href="api.html#updates"><code>arnio update-check</code></a> looks for compatible releases.</p>
-        <p>With Arnio 2.3 or newer, run <code>arnio check orders.csv --key order_id</code>, <code>arnio inspect orders.csv --html report.html</code> or <code>arnio diff old.csv new.csv --key order_id</code>. Use a new output file for each HTML report.</p>
+        <p>With Arnio 2.3 or newer, run <code>arnio check accounts.csv --key id</code>, <code>arnio inspect accounts.csv --html report.html</code> or <code>arnio diff old.csv new.csv --key order_id</code>. Use a new output file for each HTML report.</p>
         <p><strong>Requires Arnio 2.2+.</strong> Run these commands in the environment where you installed Arnio. Use <code>python -m arnio</code> to select a specific interpreter.</p>
         <div class="code-block">
             <div class="code-block-header">Shell</div>
@@ -375,6 +484,6 @@ arnio info</code></pre>
   <script src="js/main.js?v=a13b46f7" defer></script>
   <script src="js/preview.js" defer></script>
   <script src="js/code.js?v=c1308cc2" defer></script>
-  <script src="js/search.js?v=2bbc985a" defer></script>
+  <script src="js/search.js?v=f8e6cf73" defer></script>
 </body>
 </html>

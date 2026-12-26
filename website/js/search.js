@@ -20,6 +20,24 @@ if (searchInput && resultsBox) {
       page: 'about.html#brand',
       keywords: 'download media png',
     },
+    {
+      title: 'Developers · Deployment checks',
+      page: 'docs.html#deployments',
+      keywords:
+        'builds commits service requests traffic CI coverage require_match',
+    },
+    {
+      title: 'Data scientists · Model evaluation',
+      page: 'docs.html#model-evaluation',
+      keywords:
+        'accuracy predictions labels machine learning ML coverage require_match',
+    },
+    {
+      title: 'Data analysts · A/B test attribution',
+      page: 'docs.html#experiment-attribution',
+      keywords:
+        'experiment clicks analytics events variants assignments dashboard',
+    },
     { title: 'Try a cleaning plan · ar.preview', page: 'docs.html#preview' },
     { title: 'CleaningPreview.summary and apply', page: 'api.html#preview' },
     {
@@ -76,7 +94,7 @@ if (searchInput && resultsBox) {
     {
       title: 'preview_merge, diff and inspect',
       page: 'api.html#merge',
-      keywords: 'compare protection join',
+      keywords: 'compare protection join composite keys diagnostics expansions',
     },
     {
       title: 'Merge playground',
@@ -94,8 +112,8 @@ if (searchInput && resultsBox) {
       keywords: 'performance speed',
     },
     {
-      title: 'Changelog · Arnio 2.6.0',
-      page: 'changelog.html#v260',
+      title: 'Changelog · Arnio 2.6.1',
+      page: 'changelog.html#v261',
       keywords: 'release notes',
     },
     {
@@ -119,7 +137,11 @@ if (searchInput && resultsBox) {
     { title: 'DataFrame inputs', page: 'api.html#frame' },
     { title: 'Schema and fields', page: 'api.html#schema' },
     { title: 'validate and check', page: 'api.html#validate' },
-    { title: 'profile and suggest', page: 'api.html#quality' },
+    {
+      title: 'profile and suggest',
+      page: 'api.html#quality',
+      keywords: 'exclude_columns omit columns',
+    },
     { title: 'clean and Pipeline', page: 'api.html#clean' },
     { title: 'preview_keys and KeyPreview', page: 'api.html#keys' },
     { title: 'Exceptions', page: 'api.html#exceptions' },

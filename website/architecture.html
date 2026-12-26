@@ -7,7 +7,7 @@
   <link rel="preload" href="fonts/geist.ttf" as="font" type="font/ttf" crossorigin>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Architecture — Arnio</title>
-  <meta name="description" content="Follow a record from a pandas DataFrame to a validation result.">
+  <meta name="description" content="Follow a DataFrame through Arnio's schema checks, Data Doctor, merge previews and Guard. See why a merge can pass validation and still move an order.">
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
   <link rel="stylesheet" href="css/variables.css?v=bc58b504">
   <link rel="stylesheet" href="css/base.css?v=2d377bfa">
@@ -18,7 +18,7 @@
   <meta property="og:url" content="https://arnio.site/architecture.html">
   <link rel="canonical" href="https://arnio.site/architecture.html">
   <meta property="og:title" content="Architecture — Arnio">
-  <meta property="og:description" content="Follow a record from a pandas DataFrame to a validation result.">
+  <meta property="og:description" content="Explore Arnio's four workflows and trace an order through a protected pandas merge.">
   <meta property="og:image" content="https://arnio.site/assets/arnio_banner.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1776">
@@ -27,11 +27,12 @@
   <meta name="twitter:image:alt" content="Arnio — Trust every DataFrame.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Architecture — Arnio">
-  <meta name="twitter:description" content="Follow a record from a pandas DataFrame to a validation result.">
+  <meta name="twitter:description" content="Explore Arnio's four workflows and trace an order through a protected pandas merge.">
   <meta name="twitter:image" content="https://arnio.site/assets/arnio_banner.png">
   <link rel="stylesheet" href="css/site.css?v=fa13f442">
   <link rel="stylesheet" href="css/motion.css?v=759e28b7">
-  <script defer src="js/site.js?v=bf95070f"></script>
+  <link rel="stylesheet" href="css/architecture.css?v=1">
+  <script defer src="js/site.js?v=b4a9d5cc"></script>
 </head>
 <body class="architecture interior">
   <a href="#main-content" class="skip-link">Skip to content</a>
@@ -103,25 +104,85 @@
         <button class="contents-toggle" aria-controls="contents" aria-expanded="false" type="button" hidden>On this page <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
         <div class="sidebar-nav-group" id="contents">
           <div class="sidebar-nav-title">On this page</div>
-          <a href="#inputs" class="sidebar-nav-link">Inputs</a>
-          <a href="#rules" class="sidebar-nav-link">Rules and results</a>
-          <a href="#plans" class="sidebar-nav-link">Identifier previews</a>
+          <a href="#overview" class="sidebar-nav-link">Overview</a>
+          <a href="#inputs" class="sidebar-nav-link">Python and CSV inputs</a>
+          <a href="#rules" class="sidebar-nav-link">Checks and reports</a>
+          <a href="#plans" class="sidebar-nav-link">Preview and apply</a>
+          <a href="#order" class="sidebar-nav-link">Trace order 101</a>
+          <a href="#guard" class="sidebar-nav-link">Contracts and drift</a>
         </div>
       </aside>
       <article class="docs-content">
-        <header class="guide-header">
-          <span class="kicker">PROJECT &nbsp; / &nbsp; v2.6.0</span>
-          <h1>Architecture</h1>
-          <p>Follow a record from a pandas DataFrame to a validation result.</p>
+        <header class="guide-header" id="overview">
+          <span class="kicker">ENGINEERING &nbsp; / &nbsp; v2.6.1</span>
+          <h1>How Arnio works</h1>
+          <p>Arnio checks data in your Python process. Choose the workflow that fits your task. You can run each one independently.</p>
         </header>
-        <h2 id="inputs">Inputs</h2>
-        <p>Data adapters expose columns and rows from a DataFrame or dictionary input. V2 runs in Python and installs as a platform-independent wheel.</p>
+        <figure class="system-map">
+          <a class="map-image" href="assets/arnio-architecture.svg" aria-label="Open the full-size Arnio architecture diagram">
+            <img src="assets/arnio-architecture.svg" width="1600" height="900" alt="From local data, schema validation returns issues, Data Doctor returns findings, previews return plans, and Guard returns a decision.">
+          </a>
+          <nav class="map-index" aria-label="Choose a workflow">
+            <a href="#rules">Schema validation <span>Check the rules for each field</span></a>
+            <a href="#rules">Data Doctor <span>Find issues and possible fixes</span></a>
+            <a href="#plans">Preview changes <span>Review edits before applying them</span></a>
+            <a href="#guard">Arnio Guard <span>Check a delivery against a contract</span></a>
+          </nav>
+          <figcaption>
+            <a href="assets/arnio-architecture.svg" download>Download diagram (SVG)</a>
+            <a href="#order">Trace an order ↓</a>
+          </figcaption>
+        </figure>
 
-        <h2 id="rules">Rules and results</h2>
-        <p>A schema associates each column with a field. The validation engine checks those rules and collects issues. Profiling summarizes the input independently. Cleaning runs the steps you select.</p><p>Start with the <a href="https://github.com/im-anishraj/arnio/tree/main/arnio">package source</a> and <a href="https://github.com/im-anishraj/arnio/tree/main/tests">behavior tests</a>.</p>
+        <h2 id="inputs">Python and CSV inputs</h2>
+        <p>Call <code>ar.doctor(df)</code> or use the pandas accessor <code>df.arnio.doctor()</code>. Both call the same function. Validation and profiling also accept a list of records or a dictionary of columns through <a href="https://github.com/im-anishraj/arnio/tree/main/arnio/adapt">data adapters</a>.</p>
+        <p>The <a href="docs.html#cli">CSV commands</a> read files into pandas with nonempty values stored as strings. An ID like <code>0017</code> keeps its leading zeros. Empty cells become missing values. Use Python for merge and cleaning previews.</p>
 
-        <h2 id="plans">Identifier previews</h2>
-        <p>Arnio 2.1 groups original keys, tracks how operations change those groups and records the first step that joins distinct keys. Applying an allowed plan checks that the key and index still match the original data. <a href="docs.html#keys">Try the example</a>.</p>
+        <h2 id="rules">Checks and reports</h2>
+        <p><strong>When you know the rules</strong>, pass a schema to <code>ar.validate(data, schema)</code>. The result exposes <code>passed</code> and <code>issues</code>. Use <code>ar.check</code> if you want a failed check to raise an exception.</p>
+        <p><strong>When you’re exploring</strong>, <a href="docs.html#doctor">Data Doctor</a> starts with <code>ar.inspect</code> and adds format, outlier and memory checks. Its report can suggest a cleaning preview. You decide which changes to apply. Use <code>ar.diff</code> to compare two snapshots by key.</p>
+
+        <h2 id="plans">Preview and apply</h2>
+        <p>Previews separate a proposed edit from the DataFrame it would produce. Open a plan to see what Arnio checks before <code>apply()</code> returns a new DataFrame.</p>
+        <div class="plan-list">
+          <details open>
+            <summary>Merge two tables <code>ar.preview_merge</code></summary>
+            <p>Arnio forecasts the joined row count and compares the original matches with the proposed ones. Key edits affect the left table only. A reassignment blocks the merge even if the total stays the same.</p>
+            <p>For an allowed plan, Arnio checks both inputs against their snapshots, uses a lookup when eligible or calls pandas merge, then verifies the row count and any protected totals. <a href="docs.html#merge-preview">See the merge example</a>.</p>
+          </details>
+          <details>
+            <summary>Clean a table <code>ar.preview</code></summary>
+            <p>Arnio runs the selected steps on a copy and tracks their effects. A new key collision or a broken protection rule stops application. Otherwise, Arnio checks the input against its snapshot before returning a copy of the reviewed result. <a href="docs.html#preview">Preview cleaning steps</a>.</p>
+          </details>
+          <details>
+            <summary>Edit an identifier <code>ar.preview_keys</code></summary>
+            <p>Arnio tracks which step first combines distinct identifiers. Collisions block application. An allowed plan rechecks the original key column and index, then copies the supplied frame and updates the key. <a href="docs.html#keys">Check identifiers</a>.</p>
+          </details>
+        </div>
+
+        <h2 id="order">Trace order 101</h2>
+        <p>In this synthetic example, Asha owns <code>AC7</code> and Ravi owns <code>ac7</code>. Switch the proposed edit to see why counting matches alone misses the error.</p>
+        <fieldset class="order-trace">
+          <legend>How should Arnio match the customer ID?</legend>
+          <input type="radio" name="key-edit" id="lower" checked>
+          <label for="lower">Lowercase the customer ID</label>
+          <input type="radio" name="key-edit" id="original">
+          <label for="original">Keep the original case</label>
+          <div class="trace-result changed">
+            <p class="match"><code>AC7</code> → <code>ac7</code> → Ravi</p>
+            <p><strong>Blocked.</strong> All three orders match and sales still total ₹15,000. Order 101 would move ₹8,000 from Asha to Ravi. Confirmation cannot override the block.</p>
+          </div>
+          <div class="trace-result kept">
+            <p class="match"><code>AC7</code> → <code>AC7</code> → Asha</p>
+            <p><strong>Review required.</strong> Asha keeps the ₹8,000 order. Ravi’s directory row is unused. Review it before calling <code>plan.apply(orders, customers, confirm=True)</code>.</p>
+          </div>
+        </fieldset>
+        <p>Run <code>python -m arnio demo --no-input</code> to reproduce both outcomes locally, or read the <a href="https://github.com/im-anishraj/arnio/blob/main/examples/protect_orders.py">Python example</a>.</p>
+
+        <h2 id="guard">Contracts and drift</h2>
+        <p>Use <code>ar.learn</code> on an approved dataset to create a contract. Review it once, then pass that fixed contract to <code>ar.guard</code> for each delivery. Guard checks columns, values and drift limits. To protect an immutable field, supply a key and a trusted baseline so Guard can compare the same records.</p>
+        <p><strong>PASS</strong> means no findings. <strong>REVIEW</strong> means warnings only. <strong>BLOCKED</strong> means an error. The <code>arnio guard</code> command returns exit code 1 for a block. Add <code>--fail-on-warning</code> to stop a CI job on warnings too.</p>
+        <p><a href="docs.html#guard">Set up Guard</a> · <a href="https://github.com/im-anishraj/arnio/blob/main/docs/architecture.md">Explore the source map</a> · <a href="https://github.com/im-anishraj/arnio/tree/main/tests">Browse the tests</a></p>
       </article>
     </div>
   </main>
@@ -152,6 +213,6 @@
   </footer>
   <script src="js/main.js?v=a13b46f7" defer></script>
   <script src="js/code.js?v=c1308cc2" defer></script>
-  <script src="js/search.js?v=2bbc985a" defer></script>
+  <script src="js/search.js?v=f8e6cf73" defer></script>
 </body>
 </html>

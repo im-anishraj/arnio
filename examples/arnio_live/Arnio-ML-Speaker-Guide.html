@@ -1,0 +1,369 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arnio • Churn demo | Presenter notes</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f6;color:#172e39;font:17px/1.55 system-ui, sans-serif}
+main,header,footer{max-width:840px;margin:auto;padding:0 18px}header{padding-top:34px}h1,h2{line-height:1.17;letter-spacing:-.03em;text-wrap:balance}h1{font-size:clamp(29px,6vw,44px);margin:8px 0 14px}h2{font-size:1.4em;margin:9px 0 12px}p{margin:9px 0}a{color:#006653;text-underline-offset:3px}small,.kicker{color:#376071;font-weight:700;font-size:13px;letter-spacing:.07em;text-transform:uppercase}
+nav,.controls{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0}nav a,label{padding:6px 11px;border-radius:9px;border:1px solid #b1c8c9;font-size:14px;text-decoration:none;font-weight:600;color:#164a52;cursor:pointer}nav a:hover, label:hover{background:#dcf2eb}.toggle{position:absolute;width:1px;height:1px;opacity:0}#hi:checked~header [for=hi],#en:checked~header [for=en]{color:white;background:#0d534e}#hi:focus-visible~header [for=hi],#en:focus-visible~header [for=en]{outline:3px solid #ce7100}#hi:checked~main .en,#en:checked~main .hi{display:none}
+.controls{align-items:center;color:#475d67;font-size:.9em}
+section{padding:clamp(16px,3vw,26px);border:1px solid #d2dfe0;border-radius:16px;background:white;margin:18px 0;scroll-margin-top:12px}
+section:target{outline:2px solid #18977d}blockquote{margin:18px 0 12px;background:#e7f6f0;color:#0c4037;border-left:4px solid #087563;padding:14px 17px;border-radius:0 10px 10px 0;font-size:1.12em;font-weight:530}
+blockquote small{color:#176653;display:block;margin-bottom:6px}.cue{font-size:.95em;color:#5f421e;margin:16px 0}.end{display:flex;justify-content:space-between;font-size:.86em;padding-top:14px;border-top:1px solid #e1e8e7;margin-top:14px}details{margin:10px 0}summary{color:#126263;font-weight:600;font-size:.9em;cursor:pointer;padding:3px 0}
+pre{background:#112d3a;color:#eef6f7;padding:15px;overflow:auto;border-radius:9px;font:14px/1.5 Consolas,monospace}img{max-width:100%;height:auto}.table{overflow:auto}table{border-collapse:collapse;font-size:.88em}th,td{padding:6px;border:1px solid #cadbdb;text-align:left}footer{font-size:14px;color:#425967;padding-bottom:36px}
+@media print{body{font:11pt/1.35 Arial,sans-serif;background:white}header{padding-top:0}h1{font-size:18pt}h2{font-size:13pt}nav,.controls,.end,details,footer{display:none}section{break-inside:avoid;margin:8px 0;padding:10px}blockquote{padding:4px 11px;margin:5px 0}.cue{margin:6px 0}}
+</style></head><body>
+<input type="radio" class="toggle" name="lang" id="hi" checked><input type="radio" class="toggle" name="lang" id="en">
+<header id="top"><div class="kicker">Arnio &nbsp; / &nbsp; Speaker notes &nbsp; / &nbsp; 25 cells</div>
+<h1>Would you deploy a model with 90% accuracy?</h1>
+<p>Audience ko English notebook dikhao. Ye notes apne phone ya second screen par rakho. Cell 2 aur 3 pehle run karo. Live demo mein green box ki lines bolo. Baaki explanation revision aur questions ke liye hai.</p>
+<p>Cell numbers mein text aur code dono count hote hain. Colab ke run numbers alag ho sakte hain. <b>Read</b> par sirf samjhao. <b>Run</b> par code chalao. Cell 8 par vote hone tak agla result chhupa kar rakho.</p>
+<div class="controls">Spoken lines <label for="hi">Hinglish</label><label for="en">English</label></div>
+<nav><a href="#live">Live coding + Q&amp;A</a><a href="#cell-1">01 Opening</a><a href="#cell-2">02 Setup</a><a href="#cell-4">04 Data</a><a href="#cell-6">06 First model</a><a href="#cell-10">10 Investigation</a><a href="#cell-12">12 Arnio</a><a href="#cell-16">16 Revised model</a><a href="#cell-18">18 Results</a><a href="#cell-21">21 Live test</a><a href="#cell-23">23 Proof</a><a href="#cell-25">25 Closing</a></nav></header><main><section id="cell-1"><div class="kicker">Cell 01 &nbsp; / &nbsp; Read</div>
+<h2>90% par bharosa karoge?</h2><p>Aap ek subscription app ki team mein ho. Team ko pehle se pata chale ki kaun agle mahine chhod sakta hai, toh woh un users se baat kar sakti hai. Isi ko churn prediction kehte hain.</p><blockquote><small>Stage par bolo</small><span class="hi">“Maan lo ek AI assistant ne data clean karne ke liye ek line suggest ki. Code chal gaya aur model ko 90% accuracy mili. Aap ise live karoge? Kyun?”</span><span class="en">“An AI assistant suggests one line to clean our data. The code runs and our model scores 90% accuracy. Would you put it into production? Why?”</span></blockquote>
+<p class="cue"><b>Demo tip</b> &nbsp; Sirf title dikhao. Do opinions lo. Result abhi reveal mat karo.</p><details><summary>Notebook heading</summary><p>Would you deploy a model with 90% accuracy?</p></details><div class="end"><a href="#top">All sections</a><a href="#cell-2">Next · 02 →</a></div></section><section id="cell-2"><div class="kicker">Cell 02 &nbsp; / &nbsp; Run before demo &nbsp; / &nbsp; Code 01</div>
+<h2>Tools ka kaam</h2><p>Pandas table sambhalta hai. Arnio cleaning plan ko aapke rules se check karta hai. Scikit-learn model train aur evaluate karta hai. Matplotlib chart banata hai. %pip setup karta hai, print installed versions dikhata hai.</p><blockquote><small>Stage par bolo</small><span class="hi">“Table ke liye pandas, cleaning check karne ke liye Arnio aur prediction ke liye scikit-learn use kar raha hoon.”</span><span class="en">“I’m using pandas for the table, Arnio to check the cleanup, and scikit-learn to make predictions.”</span></blockquote>
+<p class="cue"><b>Demo tip</b> &nbsp; Pehle run karo. Screen par Arnio 2.6.0 check karo. Baaki versions alag ho sakte hain.</p><details><summary>Notebook code</summary><pre># @title Install the tools and check the environment { display-mode: &quot;form&quot; }
+%pip install -q arnio==2.6.0 scikit-learn matplotlib
+import pandas as pd
+import arnio as ar
+import sklearn
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import accuracy_score, confusion_matrix
+from IPython.display import display
+import matplotlib.pyplot as plt
+
+print(f&quot;Arnio {ar.__version__}   |   pandas {pd.__version__}   |   scikit-learn {sklearn.__version__}&quot;)</pre></details><details><summary>Verified local output</summary><pre>Note: you may need to restart the kernel to use updated packages.</pre><pre>Arnio 2.6.0   |   pandas 2.3.3   |   scikit-learn 1.9.1</pre></details><div class="end"><a href="#top">All sections</a><a href="#cell-3">Next · 03 →</a></div></section><section id="cell-3"><div class="kicker">Cell 03 &nbsp; / &nbsp; Run before demo &nbsp; / &nbsp; Code 02</div>
+<h2>Practice aur exam</h2><p>make_users fictional records banata hai. (12, 800, 8) ka matlab 800 users ke 12 sessions the aur unmein se 8 ne agle mahine cancel kiya. Seed se shuffle repeat hota hai. assert alag IDs aur 0/1 labels check karta hai. Copies baad mein verify karengi ki input bacha raha.</p><blockquote><small>Stage par bolo</small><span class="hi">“Data humne example ke liye banaya hai. Model 1,000 users se seekhega. Phir dono versions ko wahi 200 alag users ka exam denge.”</span><span class="en">“These are fictional records. We’ll train on 1,000 users and give both versions the same exam on 200 different users.”</span></blockquote>
+<p class="cue"><b>Demo tip</b> &nbsp; Pehle run karo. Yaad rakho ki 1,000 training users aur 200 test users alag hain.</p><details><summary>Notebook code</summary><pre># @title Prepare two separate groups of fictional users { display-mode: &quot;form&quot; }
+def make_users(prefix, groups, seed):
+    # Each group gives sessions in the past 30 days, number of users, and cancellations.
+    rows = []
+    for visits, count, cancellations in groups:
+        for i in range(count):
+            # No recent session means no device was recorded in this period.
+            device = None if visits == 0 else (&quot;mobile&quot; if i % 2 else &quot;desktop&quot;)
+            rows.append((visits, device, int(i &lt; cancellations)))
+    data = pd.DataFrame(rows, columns=[&quot;sessions&quot;, &quot;last_device&quot;, &quot;churn&quot;])
+    data = data.sample(frac=1, random_state=seed).reset_index(drop=True)
+    data.insert(0, &quot;user&quot;, [f&quot;{prefix}-{i:04d}&quot; for i in range(len(data))])
+    return data
+
+
+# Designed teaching data. Group sizes and cancellation counts are fixed in advance.
+train = make_users(&quot;train&quot;, [(12, 800, 8), (2, 100, 12), (0, 100, 80)], seed=42)
+test = make_users(&quot;test&quot;, [(12, 160, 2), (2, 20, 2), (0, 20, 16)], seed=73)
+assert set(train[&quot;user&quot;]).isdisjoint(test[&quot;user&quot;])
+assert train[&quot;churn&quot;].isin([0, 1]).all()
+assert test[&quot;churn&quot;].isin([0, 1]).all()
+original_train = train.copy(deep=True)
+original_test = test.copy(deep=True)
+print(f&quot;{len(train):,} training users   |   {len(test)} separate test users&quot;)</pre></details><details><summary>Verified local output</summary><pre>1,000 training users   |   200 separate test users</pre></details><div class="end"><a href="#top">All sections</a><a href="#cell-4">Next · 04 →</a></div></section><section id="cell-4"><div class="kicker">Cell 04 &nbsp; / &nbsp; Read</div>
+<h2>Ek row ki kahani</h2><p>user pehchaan hai. sessions pichhle 30 din ki visits hain. last_device us waqt ka device hai. churn actual result hai, jahan 1 matlab agle mahine chhod diya aur 0 matlab ruk gaya. Model prediction ke liye sirf sessions dekhta hai.</p><blockquote><small>Stage par bolo</small><span class="hi">“Agar maine poore mahine app khola hi nahi, toh mera device kya record hoga? Khaali. Kya meri row hata deni chahiye?”</span><span class="en">“If I never opened the app this month, which device would you record for me? None. Should my whole row disappear?”</span></blockquote>
+<p class="cue"><b>Demo tip</b> &nbsp; sessions ko input aur churn ko answer batao. Zero visits ek valid number hai.</p><details><summary>Notebook heading</summary><p>1 · What does a blank device mean?</p></details><div class="end"><a href="#top">All sections</a><a href="#cell-5">Next · 05 →</a></div></section><section id="cell-5"><div class="kicker">Cell 05 &nbsp; / &nbsp; Run &nbsp; / &nbsp; Code 03</div>
+<h2>Zero aur missing ka farq</h2><p>drop_duplicates(&#x27;sessions&#x27;) yahan sirf display ke liye har session group ka ek example chunta hai. sort_values unhe order mein rakhta hai. isna().sum() poori training table mein khaali devices ginta hai. train mein abhi bhi 1,000 rows hain.</p><blockquote><small>Stage par bolo</small><span class="hi">“Yahan 0 ka matlab hai ki user aaya hi nahi. None ka matlab hai ki device record nahi hua. Aise 100 users hain.”</span><span class="en">“Zero means we observed no visits. None means no device was recorded. There are 100 users with a blank device.”</span></blockquote>
+<p class="cue"><b>Demo tip</b> &nbsp; Pehli row mein 0 aur None saath dikhao. Ye teen sample rows hain.</p><details><summary>Notebook code</summary><pre>display(train.drop_duplicates(&quot;sessions&quot;).sort_values(&quot;sessions&quot;))
+print(&quot;Missing device records&quot;, train[&quot;last_device&quot;].isna().sum())</pre></details><details><summary>Verified local output</summary><div class="table"><table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>user</th>
+<th>sessions</th>
+<th>last_device</th>
+<th>churn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>13</th>
+<td>train-0013</td>
+<td>0</td>
+<td>None</td>
+<td>1</td>
+</tr>
+<tr>
+<th>8</th>
+<td>train-0008</td>
+<td>2</td>
+<td>mobile</td>
+<td>0</td>
+</tr>
+<tr>
+<th>0</th>
+<td>train-0000</td>
+<td>12</td>
+<td>mobile</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div><pre>Missing device records 100</pre></details><div class="end"><a href="#top">All sections</a><a href="#cell-6">Next · 06 →</a></div></section><section id="cell-6"><div class="kicker">Cell 06 &nbsp; / &nbsp; Read</div>
+<h2>Ek line ka faisla</h2><p>train.dropna() default mein kisi bhi column mein missing value milne par poori row ko result se nikal deta hai. Original train waisa hi rehta hai.</p><blockquote><small>Stage par bolo</small><span class="hi">“Chaliye AI ka suggestion try karte hain. Agar sirf device khaali hai toh bhi ye line poora user training se hata degi.”</span><span class="en">“Let’s try the suggested cleanup. Even if only the device is blank, this line leaves the whole user out of training.”</span></blockquote>
+<p class="cue"><b>Demo tip</b> &nbsp; Agli cell mein naive = train.dropna() par point karo.</p><details><summary>Notebook heading</summary><p>2 · Try the one-line cleanup</p></details><div class="end"><a href="#top">All sections</a><a href="#cell-7">Next · 07 →</a></div></section><section id="cell-7"><div class="kicker">Cell 07 &nbsp; / &nbsp; Run &nbsp; / &nbsp; Code 04</div>
+<h2>Pehla model</h2><p>features mein sirf sessions hai. fit examples aur answers se pattern seekhta hai. max_depth=1 wala decision tree bas ek haan-ya-na wala sawaal pooch sakta hai. predict ko test users ke sessions milte hain. accuracy_score predictions ko asli answers se milata hai.</p><blockquote><small>Stage par bolo</small><span class="hi">“900 users bache. Model ne test ke 200 mein se 180 answers sahi diye. 90% accuracy. Ab aap is result se khush ho?”</span><span class="en">“We have 900 training users left. The model got 180 of 200 test cases right. That’s 90% accuracy. Are you happy with that?”</span></blockquote>
+<p class="cue"><b>Demo tip</b> &nbsp; 90% par ruko. Cell 9 ka output abhi mat dikhao.</p><details><summary>Notebook code</summary><pre>features = [&quot;sessions&quot;]
+
+def train_model(rows):
+    model = DecisionTreeClassifier(max_depth=1, random_state=42)
+    return model.fit(rows[features], rows[&quot;churn&quot;])
+
+naive = train.dropna()
+first_model = train_model(naive)
+first_predictions = first_model.predict(test[features])
+
+print(f&quot;Training users  {len(naive):,}&quot;)
+print(f&quot;Test accuracy   {accuracy_score(test[&#x27;churn&#x27;], first_predictions):.0%}&quot;)</pre></details><details><summary>Verified local output</summary><pre>Training users  900</pre><pre>Test accuracy   90%</pre></details><div class="end"><a href="#top">All sections</a><a href="#cell-8">Next · 08 →</a></div></section><section id="cell-8"><div class="kicker">Cell 08 &nbsp; / &nbsp; Read</div>
+<h2>Audience vote</h2><p>Accuracy sabhi users mein sahi predictions ka hissa hai. Churn recall un users mein sahi pakde gaye cases ka hissa hai jo sach mein chhod gaye. Dono sawaalon mein total alag hai.</p><blockquote><small>Stage par bolo</small><span class="hi">“200 mein se 20 log sach mein chale gaye the. Aapke hisaab se model ne un 20 mein se kitno ko pehchana? Ek number bolo.”</span><span class="en">“Twenty of the 200 people actually left. How many of those 20 do you think the model spotted? Give me a number.”</span></blockquote>
+<p class="cue"><b>Demo tip</b> &nbsp; 5 seconds rukna. Koi 18 bole toh usse poochna ki usne kaise calculate kiya.</p><details><summary>Notebook heading</summary><p>Take a vote</p></details><div class="end"><a href="#top">All sections</a><a href="#cell-9">Next · 09 →</a></div></section><section id="cell-9"><div class="kicker">Cell 09 &nbsp; / &nbsp; Run &nbsp; / &nbsp; Code 05</div>
+<h2>90% ke peeche zero</h2><p>score() ki confusion matrix chaar ginti deti hai. 180 stay sahi, 0 galat alerts, 20 jaane wale miss, 0 jaane wale sahi. Accuracy 180/200 hai. Recall 0/20 hai. Is model ne dono branches mein stay hi kaha.</p><blockquote><small>Stage par bolo</small><span class="hi">“Jawab hai zero. Model ne sabke liye bola ki ye rukenge. 180 waise bhi ruk gaye, toh 90% mil gaya. Jinko humein contact karna tha, woh saare miss ho gaye.”</span><span class="en">“Zero. The model predicted everyone would stay. Since 180 people stayed, it scored 90% while missing every person we wanted to reach.”</span></blockquote>
+<p class="cue"><b>Demo tip</b> &nbsp; Found 0 of 20 aur Recall 0% par point karo. Ek second ruko.</p><details><summary>Notebook code</summary><pre>def score(predictions):
+    actual = test[&quot;churn&quot;]
+    tn, fp, fn, tp = confusion_matrix(actual, predictions, labels=[0, 1]).ravel()
+    return {
+        &quot;Accuracy&quot;: f&quot;{(tn + tp) / len(actual):.0%}&quot;,
+        &quot;Recall&quot;: f&quot;{tp / (tp + fn):.0%}&quot;,
+        &quot;Found&quot;: int(tp),
+        &quot;Missed&quot;: int(fn),
+        &quot;False alarms&quot;: int(fp),
+    }
+
+first = score(first_predictions)
+total_left = int(test[&quot;churn&quot;].sum())
+print(f&quot;Found {first[&#x27;Found&#x27;]} of {total_left} users who left.&quot;)
+print(f&quot;Predicted departures  {int(first_predictions.sum())}&quot;)
+print(f&quot;Recall                {first[&#x27;Recall&#x27;]}&quot;)
+print(f&quot;Always guessing &#x27;stay&#x27; would score {(test[&#x27;churn&#x27;] == 0).mean():.0%} accuracy.&quot;)</pre></details><details><summary>Verified local output</summary><pre>Found 0 of 20 users who left.
+Predicted departures  0
+Recall                0%
+Always guessing &#x27;stay&#x27; would score 90% accuracy.</pre></details><div class="end"><a href="#top">All sections</a><a href="#cell-10">Next · 10 →</a></div></section><section id="cell-10"><div class="kicker">Cell 10 &nbsp; / &nbsp; Read</div>
+<h2>Galti kahan hui?</h2><p>Ab training data par wapas jaate hain. Pehle pata lagana hai ki cleaning mein kis type ke users gaye. Is investigation ke liye pandas kaafi hai.</p><blockquote><small>Stage par bolo</small><span class="hi">“Model badalne se pehle training table check karte hain. Humne seekhne ke liye diye gaye examples mein se kisko hata diya?”</span><span class="en">“Before changing the model, let’s look at the training table. Which examples did we take away from it?”</span></blockquote>
+<p class="cue"><b>Demo tip</b> &nbsp; Ab tak model ko Arnio ne check nahi kiya. Agli cell pandas se jaanch karti hai.</p><details><summary>Notebook heading</summary><p>3 · Trace the problem back to the data</p></details><div class="end"><a href="#top">All sections</a><a href="#cell-11">Next · 11 →</a></div></section><section id="cell-11"><div class="kicker">Cell 11 &nbsp; / &nbsp; Run &nbsp; / &nbsp; Code 06</div>
+<h2>10% rows mein 80% cancellations</h2><p>isin se pata chalta hai ki original row ka index cleaned table mein bacha ya nahi. ~ se chhuti hui rows milti hain. churn mein 1 jodne se cancellations ginte hain. Zero sessions wale 100 mein se 80 ne cancel kiya. Bache hue groups mein sirf 12/100 aur 8/800 ne cancel kiya, isliye dono mein stay majority hai.</p><blockquote><small>Stage par bolo</small><span class="hi">“Humne 1,000 mein se sirf 100 rows hatayi. Lekin training mein jo 100 cancellation examples the, unmein se 80 isi group mein the. Model ne sabse important group dekha hi nahi.”</span><span class="en">“We removed 100 of 1,000 rows. Those rows contained 80 of our 100 training cancellations. The model never saw the group most likely to leave.”</span></blockquote>
+<p class="cue"><b>Demo tip</b> &nbsp; Original, kept, removed ki Users who left column mein 100 → 20 bache aur 80 gaye. Ye training counts hain.</p><details><summary>Notebook code</summary><pre>removed = train.loc[~train.index.isin(naive.index)]
+
+def describe_group(rows):
+    return [len(rows), int(rows[&quot;churn&quot;].sum()), int(rows[&quot;sessions&quot;].eq(0).sum())]
+
+display(pd.DataFrame(
+    [describe_group(group) for group in (train, naive, removed)],
+    index=[&quot;Original training data&quot;, &quot;Kept by dropna()&quot;, &quot;Removed by dropna()&quot;],
+    columns=[&quot;Users&quot;, &quot;Users who left&quot;, &quot;Users with zero sessions&quot;],
+))
+print(f&quot;Rows removed                 {len(removed)/len(train):.0%}&quot;)
+print(f&quot;Examples of churn removed    {removed[&#x27;churn&#x27;].sum()/train[&#x27;churn&#x27;].sum():.0%}&quot;)</pre></details><details><summary>Verified local output</summary><div class="table"><table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Users</th>
+<th>Users who left</th>
+<th>Users with zero sessions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>Original training data</th>
+<td>1000</td>
+<td>100</td>
+<td>100</td>
+</tr>
+<tr>
+<th>Kept by dropna()</th>
+<td>900</td>
+<td>20</td>
+<td>0</td>
+</tr>
+<tr>
+<th>Removed by dropna()</th>
+<td>100</td>
+<td>80</td>
+<td>100</td>
+</tr>
+</tbody>
+</table></div><pre>Rows removed                 10%
+Examples of churn removed    80%</pre></details><div class="end"><a href="#top">All sections</a><a href="#cell-12">Next · 12 →</a></div></section><section id="cell-12"><div class="kicker">Cell 12 &nbsp; / &nbsp; Read</div>
+<h2>Cleaning se pehle shartein</h2><p>Is example mein sabke sessions aur churn valid hain. Hum poori row bachana chahte hain aur cancellations ka total bhi. Ye shartein developer choose karta hai. Arnio ko apne aap business context pata nahi hota.</p><blockquote><small>Stage par bolo</small><span class="hi">“Ab main pehle hi do shartein rakhunga. Koi user delete na ho aur cancellations ki ginti same rahe. Cleaning se pehle hi dekhte hain kya hoga.”</span><span class="en">“Let’s set two rules before cleaning. Keep every user and preserve the number of cancellations. Now let’s preview the effect.”</span></blockquote>
+<p class="cue"><b>Demo tip</b> &nbsp; Original train se shuru karo. Zero row loss is demo ke liye chuna gaya hai.</p><details><summary>Notebook heading</summary><p>4 · Move the check before training</p></details><div class="end"><a href="#top">All sections</a><a href="#cell-13">Next · 13 →</a></div></section><section id="cell-13"><div class="kicker">Cell 13 &nbsp; / &nbsp; Run &nbsp; / &nbsp; Code 07</div>
+<h2>Arnio ka preview</h2><p>preserve_sum(&#x27;churn&#x27;) 0/1 wale column ka total bachata hai. max_row_loss(0) ek bhi row hatne nahi deta. preview plan ka asar dikhata hai. removed_positions se rows milti hain. assert_frame_equal verify karta hai ki pandas ne bhi yahi rows nikali thi. 80 wala number notebook ne un rows se gina hai.</p><blockquote><small>Stage par bolo</small><span class="hi">“Agar ye cleanup laga, 100 users hatenge aur 80 cancellation examples chale jayenge. Dono rules toot rahe hain, isliye Arnio ne plan BLOCKED dikhaya.”</span><span class="en">“This cleanup would drop 100 users, including 80 cancellation examples. Both rules fail, so Arnio marks the plan as blocked.”</span></blockquote>
+<p class="cue"><b>Demo tip</b> &nbsp; Rows remaining 900 preview ka result hai. Original mein abhi bhi 1,000 hain. BLOCKED aur dono reasons dikhao.</p><details><summary>Notebook code</summary><pre>rules = [ar.preserve_sum(&quot;churn&quot;), ar.max_row_loss(0)]
+plan = ar.preview(train, [&quot;drop_nulls&quot;], protect=rules)
+print(plan.report())
+
+flagged = train.iloc[list(plan.removed_positions)]
+pd.testing.assert_frame_equal(flagged, removed)
+print(f&quot;Training examples of churn at risk  {int(flagged[&#x27;churn&#x27;].sum())}&quot;)</pre></details><details><summary>Verified local output</summary><pre>Rows analyzed: 1000
+Rows remaining: 900
+Cell edits: 0
+New duplicate rows: 0
+Key collision events: not checked
+Rows removed: 100
+Columns removed: 0
+Columns renamed: 0
+Column type changes: 0
+Index resets: 1
+Rows with new nulls: 0
+Recommendation: BLOCKED
+Step 1 (drop_nulls) · preserve_sum · total changed
+Step 1 (drop_nulls) · max_row_loss · row loss exceeds the limit
+Training examples of churn at risk  80</pre></details><div class="end"><a href="#top">All sections</a><a href="#cell-14">Next · 14 →</a></div></section><section id="cell-14"><div class="kicker">Cell 14 &nbsp; / &nbsp; Read</div>
+<h2>Confirm karne par kya hoga?</h2><p>Arnio ke andar is plan ko apply karne ki koshish karenge. Ye alag se likhe pandas code aur poore Python session ko control nahi karta.</p><blockquote><small>Stage par bolo</small><span class="hi">“Agar main phir bhi confirm kar doon toh kya ye plan chal jayega? Chalo dekhte hain.”</span><span class="en">“What if I confirm anyway? Will this plan run? Let’s try it.”</span></blockquote>
+<p class="cue"><b>Demo tip</b> &nbsp; Jawab lene ke baad hi agli cell chalao.</p><details><summary>Notebook heading</summary><p>Can we force this plan through?</p></details><div class="end"><a href="#top">All sections</a><a href="#cell-15">Next · 15 →</a></div></section><section id="cell-15"><div class="kicker">Cell 15 &nbsp; / &nbsp; Run &nbsp; / &nbsp; Code 08</div>
+<h2>Block ko test karo</h2><p>plan.apply(train, confirm=True) par ProtectionError aata hai. try/except us expected error ko pakad kar friendly message dikhata hai. Agar plan chal jaata toh else mein test fail hota. Pehla model pehle hi train ho chuka tha.</p><blockquote><small>Stage par bolo</small><span class="hi">“Confirm karne par bhi is plan se cleaned table nahi mili. Agar rows hatana sahi decision hai, toh main rule ya step badal kar dobara preview kar sakta hoon.”</span><span class="en">“Even with confirmation, this plan returned no cleaned table. If removing rows is intentional, I can revise the policy or the cleanup and preview it again.”</span></blockquote>
+<p class="cue"><b>Demo tip</b> &nbsp; BLOCKED yahan expected result hai. Arnio sirf is protected plan ko rokta hai.</p><details><summary>Notebook code</summary><pre>try:
+    plan.apply(train, confirm=True)
+except ar.ProtectionError:
+    print(&quot;BLOCKED   |   No training data delivered to the model.&quot;)
+else:
+    raise AssertionError(&quot;The original plan should have failed both checks.&quot;)</pre></details><details><summary>Verified local output</summary><pre>BLOCKED   |   No training data delivered to the model.</pre></details><div class="end"><a href="#top">All sections</a><a href="#cell-16">Next · 16 →</a></div></section><section id="cell-16"><div class="kicker">Cell 16 &nbsp; / &nbsp; Read</div>
+<h2>Kaunse fields chahiye?</h2><p>Training ke liye sessions input hai aur churn answer. last_device optional hai. Agar required field missing hui aur row hatne lagi toh pehle wala zero-loss rule phir block karega.</p><blockquote><small>Stage par bolo</small><span class="hi">“Training ke liye mujhe visits aur actual result chahiye. Dono available hain. Device khaali hone ki wajah se main valid example kyun hataun?”</span><span class="en">“For training I need visits and the actual outcome. We have both. Why throw away a useful example just because the device is blank?”</span></blockquote>
+<p class="cue"><b>Demo tip</b> &nbsp; Aap cleaning ki condition badal rahe ho. Protection ke rules same hain.</p><details><summary>Notebook heading</summary><p>5 · Fix the selection rule and retrain</p></details><div class="end"><a href="#top">All sections</a><a href="#cell-17">Next · 17 →</a></div></section><section id="cell-17"><div class="kicker">Cell 17 &nbsp; / &nbsp; Run &nbsp; / &nbsp; Code 09</div>
+<h2>Sahi selection se retrain</h2><p>required mein sessions aur churn hain. drop_nulls ab sirf in do columns ko dekhta hai. Sabhi 1,000 rows pass hoti hain. revised.apply se table milti hai. Wahi train_model function ek naya tree sikhata hai. Predictions wahi 200 users par li jaati hain.</p><blockquote><small>Stage par bolo</small><span class="hi">“Ab Arnio READY bol raha hai. Saare 1,000 users bache hain. Wahi algorithm, wahi settings, wahi test users. Sirf training examples ka selection badla hai.”</span><span class="en">“Arnio says ready. We kept all 1,000 users. Same algorithm, same settings, same test users. We changed which training examples were kept.”</span></blockquote>
+<p class="cue"><b>Demo tip</b> &nbsp; READY ka matlab plan rules par pass hua. Model ki quality agle step mein check hogi.</p><details><summary>Notebook code</summary><pre>required = features + [&quot;churn&quot;]
+steps = [(&quot;drop_nulls&quot;, {&quot;columns&quot;: required})]
+revised = ar.preview(train, steps, protect=rules)
+print(&quot;Arnio decision &quot;, revised.summary()[&quot;recommendation&quot;])
+
+kept = revised.apply(train)
+print(f&quot;Training users  {len(kept):,}&quot;)
+second_model = train_model(kept)
+second_predictions = second_model.predict(test[features])
+second = score(second_predictions)</pre></details><details><summary>Verified local output</summary><pre>Arnio decision  READY
+Training users  1,000</pre></details><div class="end"><a href="#top">All sections</a><a href="#cell-18">Next · 18 →</a></div></section><section id="cell-18"><div class="kicker">Cell 18 &nbsp; / &nbsp; Read</div>
+<h2>Kis galti ka kya cost hai?</h2><p>Miss matlab jaane wala user pehchaan mein nahi aaya. False alarm matlab jo ruk gaya use bhi risk par bata diya. Agar har alert par discount dena hai toh galat alert ka kharcha hoga.</p><blockquote><small>Stage par bolo</small><span class="hi">“Socho har alert par hum discount denge. Jo customer waise hi rukta use bhi discount mil gaya, toh extra cost hogi. Kitne galat alerts acceptable honge?”</span><span class="en">“Imagine every alert triggers a discount. What would it cost to offer one to a customer who would have stayed anyway?”</span></blockquote>
+<p class="cue"><b>Demo tip</b> &nbsp; Pehle business cost ka sawaal rakho, phir comparison dikhao.</p><details><summary>Notebook heading</summary><p>6 · Would you deploy either version?</p></details><div class="end"><a href="#top">All sections</a><a href="#cell-19">Next · 19 →</a></div></section><section id="cell-19"><div class="kicker">Cell 19 &nbsp; / &nbsp; Run &nbsp; / &nbsp; Code 10</div>
+<h2>Dono models ka score</h2><p>Pehle model ne 20 mein se 0 ko pehchana. Doosre ne 16 ko pehchana aur 4 miss kiye. Alag se 4 rukne walon par galat alert aaya. Sahi predictions 176 stay + 16 leave = 192. Accuracy 192/200 = 96%. Recall 16/20 = 80%.</p><blockquote><small>Stage par bolo</small><span class="hi">“Ab hum 20 mein se 16 jaane wale users ko pehchaan paaye. 4 chhoot gaye aur 4 doosre users par galat alert aaya. Kya ye trade-off hamare liye theek hai?”</span><span class="en">“This time we spotted 16 of 20 departures. We missed four and raised four false alarms on other users. Is that trade-off acceptable?”</span></blockquote>
+<p class="cue"><b>Demo tip</b> &nbsp; Found, Missed aur False alarms padho. Flag karne se ye prove nahi hota ki koi customer bach gaya.</p><details><summary>Notebook code</summary><pre>comparison = pd.DataFrame([first, second], index=[&quot;Drop any missing field&quot;, &quot;Require only model fields&quot;])
+display(comparison)
+print(f&quot;Extra departures caught  {second[&#x27;Found&#x27;] - first[&#x27;Found&#x27;]}&quot;)
+print(f&quot;Extra false alarms       {second[&#x27;False alarms&#x27;] - first[&#x27;False alarms&#x27;]}&quot;)</pre></details><details><summary>Verified local output</summary><div class="table"><table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Accuracy</th>
+<th>Recall</th>
+<th>Found</th>
+<th>Missed</th>
+<th>False alarms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>Drop any missing field</th>
+<td>90%</td>
+<td>0%</td>
+<td>0</td>
+<td>20</td>
+<td>0</td>
+</tr>
+<tr>
+<th>Require only model fields</th>
+<td>96%</td>
+<td>80%</td>
+<td>16</td>
+<td>4</td>
+<td>4</td>
+</tr>
+</tbody>
+</table></div><pre>Extra departures caught  16
+Extra false alarms       4</pre></details><div class="end"><a href="#top">All sections</a><a href="#cell-20">Next · 20 →</a></div></section><section id="cell-20"><div class="kicker">Cell 20 &nbsp; / &nbsp; Run &nbsp; / &nbsp; Code 11</div>
+<h2>Chart ko kaise padhein</h2><p>Matplotlib har line mein 20 blocks dikhata hai. Har block sach mein chhodne wale ek user ko represent karta hai. Hara matlab pehchana, grey matlab miss. Rukne wale log aur false alarms is chart ke bahar hain.</p><blockquote><small>Stage par bolo</small><span class="hi">“Upar saare 20 grey hain. Neeche 16 green hain. Ye wahi 20 log hain jin tak humein pahunchna tha.”</span><span class="en">“All 20 blocks on top are grey. The second row has 16 green blocks. These are the same 20 people we wanted to reach.”</span></blockquote>
+<p class="cue"><b>Demo tip</b> &nbsp; Chart par point karo. Plot banane ka code explain karna optional hai.</p><details><summary>Notebook code</summary><pre># @title Show what happened to the 20 users who left { display-mode: &quot;form&quot; }
+from matplotlib.patches import Patch
+
+fig, ax = plt.subplots(figsize=(10, 3.25), layout=&quot;constrained&quot;)
+found_color, missed_color = &quot;#087563&quot;, &quot;#DDE4EC&quot;
+for y, (label, metrics) in enumerate([
+    (&quot;Drop any missing field&quot;, first),
+    (&quot;Require only model fields&quot;, second),
+]):
+    caught = metrics[&quot;Found&quot;]
+    colors = [found_color] * caught + [missed_color] * (total_left - caught)
+    ax.bar(range(total_left), [0.46] * total_left, width=0.87, bottom=1 - y,
+           color=colors, edgecolor=&quot;none&quot;)
+    ax.text(-0.45, 1.57 - y, label, fontsize=11, color=&quot;#253649&quot;)
+    ax.text(total_left - 0.55, 1.57 - y, f&quot;{caught} / {total_left} found&quot;,
+            ha=&quot;right&quot;, fontsize=11, weight=&quot;bold&quot;, color=&quot;#253649&quot;)
+ax.set(xlim=(-0.55, total_left-0.45), ylim=(-0.12, 1.86))
+ax.set_axis_off()
+ax.set_title(&quot;Who did the model catch?&quot;, loc=&quot;left&quot;, fontsize=15, weight=&quot;bold&quot;,
+             color=&quot;#172C40&quot;, pad=10)
+ax.legend(handles=[Patch(color=found_color, label=&quot;Found&quot;),
+                   Patch(color=missed_color, label=&quot;Missed&quot;)],
+          loc=&quot;upper left&quot;, bbox_to_anchor=(0, 0), ncol=2, frameon=False,
+          borderaxespad=0, labelcolor=&quot;#253649&quot;)
+fig.set_facecolor(&quot;white&quot;)
+plt.show()
+plt.close(fig)</pre></details><details><summary>Verified local output</summary><img alt="Among 20 departures the first model identified zero and the revised model identified sixteen." src="data:image/png;base64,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"></details><div class="end"><a href="#top">All sections</a><a href="#cell-21">Next · 21 →</a></div></section><section id="cell-21"><div class="kicker">Cell 21 &nbsp; / &nbsp; Read</div>
+<h2>Audience ko control do</h2><p>Kisi ek naye visitor ki sessions value dono models ko denge. Is prediction ke liye device aur churn dene ki zaroorat nahi hai.</p><blockquote><small>Stage par bolo</small><span class="hi">“Ek customer choose karo. Pichhle 30 din mein usne app 0 baar, 2 baar ya 12 baar khola. Dono models kya bolenge?”</span><span class="en">“Pick a customer who opened the app zero, two, or twelve times. What do you think each model will say?”</span></blockquote>
+<p class="cue"><b>Demo tip</b> &nbsp; Audience ka choice lo. Farq dikhane ke liye 0 ko zaroor try karna.</p><details><summary>Notebook heading</summary><p>7 · Let the audience choose a user</p></details><div class="end"><a href="#top">All sections</a><a href="#cell-22">Next · 22 →</a></div></section><section id="cell-22"><div class="kicker">Cell 22 &nbsp; / &nbsp; Run &nbsp; / &nbsp; Code 12</div>
+<h2>Live prediction</h2><p>visitor ek row ki table hai. predict dono models ka guess nikalta hai. Pehle tree ki dono branches stay bolti hain. Doosra tree sessions ≤ 1 par likely to leave bolta hai. Demo ke teen inputs mein sirf 0 is condition ko match karta hai.</p><blockquote><small>Stage par bolo</small><span class="hi">“Zero visits par pehla model bolta hai user rukega. Doosra risk flag karta hai. Ab 2 visits try karte hain. Is baar dono stay bolte hain. Ye prediction hai, guarantee nahi.”</span><span class="en">“At zero visits the first model predicts stay and the second flags a risk. Try two visits. Now they both predict stay. These are predictions, not guarantees.”</span></blockquote>
+<p class="cue"><b>Demo tip</b> &nbsp; 0 → stay / flag. 2 → stay / stay. 12 → stay / stay. Sirf isi cell ko rerun karo. Dropdown na dikhe toh sessions ki value badlo.</p><details><summary>Notebook code</summary><pre>sessions = 0  # @param [0, 2, 12] {type:&quot;raw&quot;}
+if sessions not in (0, 2, 12):
+    raise ValueError(&quot;Choose 0, 2 or 12 sessions.&quot;)
+
+visitor = pd.DataFrame({&quot;sessions&quot;: [sessions]})
+for label, model in [(&quot;First model&quot;, first_model), (&quot;Revised model&quot;, second_model)]:
+    prediction = model.predict(visitor)[0]
+    print(f&quot;{label:15} {&#x27;Flag as likely to leave&#x27; if prediction else &#x27;Predict stay&#x27;}&quot;)</pre></details><details><summary>Verified local output</summary><pre>First model     Predict stay
+Revised model   Flag as likely to leave</pre></details><div class="end"><a href="#top">All sections</a><a href="#cell-23">Next · 23 →</a></div></section><section id="cell-23"><div class="kicker">Cell 23 &nbsp; / &nbsp; Read</div>
+<h2>Pandas bhi kar sakta hai?</h2><p>Pandas se selective dropna aur manual checks likh sakte hain. Arnio ke preview mein isi policy ko reuse kar sakte hain, impact report dekh sakte hain aur rules fail hone par apply rok sakte hain.</p><blockquote><small>Stage par bolo</small><span class="hi">“Ab ek fair sawaal. Kya main pandas se bhi wahi result la sakta hoon? Haan. Chaliye guess karne ke bajay verify karte hain.”</span><span class="en">“Could we get the same result with pandas alone? Yes. Let’s verify that with the same rows and the same model settings.”</span></blockquote>
+<p class="cue"><b>Demo tip</b> &nbsp; Audience ko dono approaches ka purpose clear karo.</p><details><summary>Notebook heading</summary><p>What did Arnio contribute?</p></details><div class="end"><a href="#top">All sections</a><a href="#cell-24">Next · 24 →</a></div></section><section id="cell-24"><div class="kicker">Cell 24 &nbsp; / &nbsp; Run &nbsp; / &nbsp; Code 13</div>
+<h2>Pandas se proof</h2><p>dropna(subset=required) sirf zaroori values check karta hai. if se hum dono rules khud check karte hain. assert_frame_equal se same training table aur original tables verify hoti hain. .all() check karta hai ki saari 200 predictions same hain.</p><blockquote><small>Stage par bolo</small><span class="hi">“Dekho, same rows aur same predictions. Result sahi data choose karne se sudhra. Arnio ka kaam hai training se pehle hamare rules check karna aur galat plan rokna.”</span><span class="en">“Same rows, same predictions. Choosing the right data improved the result. Arnio checks our rules and blocks a failing cleanup before we train.”</span></blockquote>
+<p class="cue"><b>Demo tip</b> &nbsp; Last print padho. Yahan speed measure nahi ki gayi hai.</p><details><summary>Notebook code</summary><pre>manual = train.dropna(subset=required)
+if len(manual) != len(train) or manual[&quot;churn&quot;].sum() != train[&quot;churn&quot;].sum():
+    raise ValueError(&quot;Training rows or positive labels changed.&quot;)
+
+pd.testing.assert_frame_equal(manual, kept)
+manual_predictions = train_model(manual).predict(test[features])
+assert (manual_predictions == second_predictions).all()
+pd.testing.assert_frame_equal(train, original_train)
+pd.testing.assert_frame_equal(test, original_test)
+print(&quot;Same training rows. Same predictions. Original data unchanged.&quot;)</pre></details><details><summary>Verified local output</summary><pre>Same training rows. Same predictions. Original data unchanged.</pre></details><div class="end"><a href="#top">All sections</a><a href="#cell-25">Next · 25 →</a></div></section><section id="cell-25"><div class="kicker">Cell 25 &nbsp; / &nbsp; Read</div>
+<h2>Closing</h2><p>Data jaan-boojh kar teaching ke liye banaya hai. Real project mein representative data aur final test set alag rakho. Do users ke 0 aur 1 swap ho jaayen toh sum aur row count dono same rahenge. Aise cases ke liye user ID ke saath label bhi check karna hoga.</p><blockquote><small>Stage par bolo</small><span class="hi">“Mera takeaway simple hai. Model ki accuracy dekhne se pehle dekho ki cleaning mein kaun gayab ho gaya. Aapke project mein kaunse examples khona sabse mehenga padega?”</span><span class="en">“Before trusting a model’s accuracy, ask who disappeared during cleaning. Which examples would be most costly to lose in your project?”</span></blockquote>
+<p class="cue"><b>Demo tip</b> &nbsp; Ye demo specific result hai. Real data par 96% ki guarantee nahi hai. Ab audience ke questions lo.</p><details><summary>Notebook heading</summary><p>Before using this pattern on a real project</p></details><div class="end"><a href="#top">All sections</a></div></section><article id="live"><h2>Live coding + Q&amp;A</h2><p>Cell 2 pehle run karo. Phir notebook ke end mein nayi code cell kholo. Q1 se Q4 tak ek hi session mein order se likho. Q5 pandas ka short answer hai. Q6 aur Q7 ke liye original notebook ki cells 2 aur 3 chali honi chahiye.</p><p>Blank ho jao toh ye order yaad rakho <b>Table → Problem → Rule → Fix</b>. Code likhne se pehle audience se poochho ki unhe kya lagta hai, kitni rows bachengi.</p><div style="background:white;padding:16px;margin:12px 0;border-radius:12px"><small>Q1 · Mini example</small><pre>import pandas as pd
+import arnio as ar
+
+df = pd.DataFrame({
+    &quot;sessions&quot;: [0, 0, 2, 12],
+    &quot;last_device&quot;: [None, None, &quot;mobile&quot;, &quot;web&quot;],
+    &quot;churn&quot;: [1, 1, 0, 0]
+})
+print(df)</pre><p class="hi">Pehle do users ne app nahi khola aur baad mein cancel kiya. Dono ke device missing hain.</p><p class="en">The first two users never opened the app and later cancelled. Both have a missing device.</p><details><summary>Verified local output</summary><pre>sessions last_device  churn
+0         0        None      1
+1         0        None      1
+2         2      mobile      0
+3        12         web      0</pre></details><a href="#top">All sections</a></div><div style="background:white;padding:16px;margin:12px 0;border-radius:12px"><small>Q2 · Pandas cleanup</small><pre>bad = df.dropna()
+print(bad)
+print(df[&quot;churn&quot;].sum(), bad[&quot;churn&quot;].sum())</pre><p class="hi">Pehle do cancellations the. Ab zero dikh rahe hain. Dono important rows device ki wajah se gayi.</p><p class="en">We had two cancellation examples. Now we have zero. Both rows disappeared because the device field was blank.</p><details><summary>Verified local output</summary><pre>sessions last_device  churn
+2         2      mobile      0
+3        12         web      0
+2 0</pre></details><a href="#top">All sections</a></div><div style="background:white;padding:16px;margin:12px 0;border-radius:12px"><small>Q3 · Arnio preview</small><pre>rules = [ar.preserve_sum(&quot;churn&quot;)]
+plan = ar.preview(df, [&quot;drop_nulls&quot;], protect=rules)
+print(plan.report())</pre><p class="hi">Mera rule hai ki cancellations ka total same rahe. Ye plan 2 ko 0 kar dega, isliye BLOCKED hai.</p><p class="en">My rule says the cancellation count must stay the same. This cleanup would change two to zero, so the plan is blocked.</p><details><summary>Verified local output</summary><pre>Rows analyzed: 4
+Rows remaining: 2
+Cell edits: 0
+New duplicate rows: 0
+Key collision events: not checked
+Rows removed: 2
+Columns removed: 0
+Columns renamed: 0
+Column type changes: 0
+Index resets: 1
+Rows with new nulls: 0
+Recommendation: BLOCKED
+Step 1 (drop_nulls) · preserve_sum · total changed</pre></details><a href="#top">All sections</a></div><div style="background:white;padding:16px;margin:12px 0;border-radius:12px"><small>Q4 · Arnio fix</small><pre>required = [&quot;sessions&quot;, &quot;churn&quot;]
+steps = [(&quot;drop_nulls&quot;, {&quot;columns&quot;: required})]
+fixed = ar.preview(df, steps, protect=rules)
+print(fixed.summary()[&quot;recommendation&quot;])
+print(fixed.apply(df))</pre><p class="hi">Ab sirf training ke liye zaroori columns check ho rahe hain. READY aaya aur chaaron rows bach gayi.</p><p class="en">Now only the fields required for training are checked. The plan is ready and we keep all four rows.</p><details><summary>Verified local output</summary><pre>READY
+   sessions last_device  churn
+0         0        None      1
+1         0        None      1
+2         2      mobile      0
+3        12         web      0</pre></details><a href="#top">All sections</a></div><div style="background:white;padding:16px;margin:12px 0;border-radius:12px"><small>Q5 · Pandas mein bhi?</small><pre>print(df.dropna(subset=[&quot;sessions&quot;, &quot;churn&quot;]))</pre><p class="hi">Pandas mein subset se bhi wahi rows milti hain. Arnio ke plan mein humne total ko bachane ka rule bhi lagaya tha.</p><p class="en">Using subset in pandas keeps the same rows. Our Arnio plan also checked a rule to preserve the total.</p><details><summary>Verified local output</summary><pre>sessions last_device  churn
+0         0        None      1
+1         0        None      1
+2         2      mobile      0
+3        12         web      0</pre></details><a href="#top">All sections</a></div><div style="background:white;padding:16px;margin:12px 0;border-radius:12px"><small>Q6 · Zero visits ka kya signal hai?</small><pre>print(train.groupby(&quot;sessions&quot;)[&quot;churn&quot;].agg([&quot;size&quot;, &quot;sum&quot;, &quot;mean&quot;]))</pre><p class="hi">size sab users ginta hai, sum cancellations aur mean unka fraction. Zero visits wale group mein 100 mein se 80 ne cancel kiya.</p><p class="en">Size counts users, sum counts cancellations and mean gives the cancellation rate. Among users with zero visits, 80 out of 100 cancelled.</p><details><summary>Verified local output</summary><pre>size  sum  mean
+sessions
+0          100   80  0.80
+2          100   12  0.12
+12         800    8  0.01</pre></details><a href="#top">All sections</a></div><div style="background:white;padding:16px;margin:12px 0;border-radius:12px"><small>Q7 · Model bhi train karo</small><pre>model = DecisionTreeClassifier(max_depth=1, random_state=42)
+model.fit(train[[&quot;sessions&quot;]], train[&quot;churn&quot;])
+print(model.predict(pd.DataFrame({&quot;sessions&quot;: [0, 2, 12]})))</pre><p class="hi">fit se model seekhta hai. predict teen users par guess karta hai. [1 0 0] mein pehla user risk par hai. Chaar rows ka mini example sirf cleaning ke liye tha.</p><p class="en">Fit trains the tree. Predict scores three users. The first is flagged as likely to leave. The four-row example was only for cleaning.</p><details><summary>Verified local output</summary><pre>[1 0 0]</pre></details><a href="#top">All sections</a></div></article></main><footer>Arnio-ML-Churn.ipynb &nbsp; · &nbsp; Synthetic data &nbsp; · &nbsp; Local run with Arnio 2.6.0 &nbsp; · &nbsp; Offline reference</footer></body></html>

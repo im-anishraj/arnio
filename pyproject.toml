@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "arnio"
-version = "2.6.0"
+version = "2.6.1"
 description = "Trust every DataFrame. Catch duplicate IDs, validate schemas, and preview how pandas joins and cleaning steps will change your data."
 readme = "README.md"
 # Earlier MIT-licensed material is included in the Apache 2.0 distribution.

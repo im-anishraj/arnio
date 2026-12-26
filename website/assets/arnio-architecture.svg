@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title description">
+  <title id="title">Arnio architecture</title>
+  <desc id="description">Four independent paths from local data. Schema validation returns issues. Data Doctor returns findings. Previews of cleaning, key edits and joins produce plans that can stop unsafe changes. Guard compares incoming data with a contract and returns PASS, REVIEW or BLOCKED. The command line supports selected checks on CSV files.</desc>
+  <defs>
+    <style>
+      text { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; fill: #151729 }
+      .head { font-size: 52px; font-weight: 650; letter-spacing: -1.7px }
+      .label { font-size: 20px; font-weight: 650; letter-spacing: 2.8px; fill: #525873 }
+      .name { font-size: 32px; font-weight: 650; letter-spacing: -.65px }
+      .sub { font-size: 24px; fill: #424a61 }
+      .code { font: 23px Consolas, "Liberation Mono", monospace }
+      .icon { fill: none; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round }
+    </style>
+    <linearGradient id="base" x2="1" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#f5f5fc"/>
+    </linearGradient>
+    <linearGradient id="edge" x2=".9" y2=".2">
+      <stop stop-color="#7042d6"/><stop offset=".5" stop-color="#4a24a4"/><stop offset="1" stop-color="#9164f7"/>
+    </linearGradient>
+    <linearGradient id="lid" x2=".7" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#e9e4ff"/>
+    </linearGradient>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.35" fill="#cbc3e9"/>
+    </pattern>
+    <radialGradient id="shadow">
+      <stop stop-color="#7653e5" stop-opacity=".26"/><stop offset="1" stop-color="#7653e5" stop-opacity="0"/>
+    </radialGradient>
+    <g id="plate" stroke-linejoin="round">
+      <path d="M-142 0v15q0 5 10 10L-14 88q14 7 28 0l118-63q10-5 10-10V0Z" fill="url(#edge)"/>
+      <path d="M-132-8-14-72Q0-79 14-72L132-8Q152 2 132 12L14 76Q0 83-14 76L-132 12Q-152 2-132-8Z" fill="url(#lid)" stroke="#b2a1f6" stroke-width="2"/>
+    </g>
+    <g id="branch" fill="none" stroke="#858ba4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 0h62m-10-10L63 0 52 10"/>
+    </g>
+    <g id="brand">
+      <path fill="#00baaa" d="M0 0h112v81H0zM252 82h112v80H252z"/>
+      <path fill="#5c29ae" d="M183 0h112v81H183zM69 81h112v81H69z"/>
+      <path fill="#f14e24" d="M366 0h112v81H366zM323 163h111v80H323zM209 244h111v80H209z"/>
+    </g>
+  </defs>
+  <rect width="1600" height="900" fill="url(#base)"/>
+  <use href="#brand" transform="translate(72 57) scale(.16)"/>
+  <text x="172" y="101" class="head">Arnio architecture</text>
+  <text x="1528" y="95" text-anchor="end" class="sub">Python  3.10+   /   Arnio  2.6</text>
+  <path d="M72 148H1528M72 778H1528" stroke="#dcdfea" stroke-width="2"/>
+  <g>
+    <text x="72" y="205" class="label">LOCAL INPUT</text>
+    <text x="502" y="205" class="label">CHOOSE A WORKFLOW</text>
+    <text x="1110" y="205" class="label">RESULT</text>
+  </g>
+  <!-- The branches are alternatives. No workflow depends on the preceding row. -->
+  <g fill="none" stroke="#858ba4" stroke-width="3">
+    <path d="M355 491H407M423 294Q407 294 407 310V672Q407 688 423 688M407 441Q407 425 423 425M407 541Q407 557 423 557"/>
+    <circle cx="407" cy="491" r="6" fill="#fff"/>
+  </g>
+  <g transform="translate(214 396)">
+    <rect x="-156" y="-132" width="312" height="318" fill="url(#dots)" opacity=".62"/>
+    <ellipse cy="152" rx="175" ry="54" fill="url(#shadow)"/>
+    <use href="#plate" y="69"/>
+    <use href="#plate" y="27"/>
+    <use href="#plate" y="-15"/>
+    <g transform="matrix(.49 .264 -.49 .264 0 -12)">
+      <rect x="-121" y="-121" width="242" height="242" rx="13" fill="white" stroke="#c3b1ff" stroke-width="4"/>
+      <path fill="#6940c8" d="M-119-77v-31q0-11 11-11h216q11 0 11 11v31Z"/>
+      <path fill="#ccfff6" d="M-119-73h77v191h-66q-11 0-11-11Z"/>
+      <path fill="#ffd9ca" d="M-40-8h80v65h-80Z"/>
+      <path fill="#e7dfff" d="M40 57h78v50q0 11-11 11H40Z"/>
+      <path d="M-40-76v195M40-76v195M-119-10h238M-119 55h238" stroke="#bca5ec" stroke-width="4"/>
+    </g>
+  </g>
+  <g text-anchor="middle">
+    <text x="213" y="619" class="name">Your data</text>
+    <text x="213" y="661" class="sub">pandas DataFrames</text>
+    <text x="213" y="696" class="sub">CSV for CLI checks</text>
+  </g>
+  <g transform="translate(0 294)">
+    <use href="#branch" x="423"/>
+    <rect x="502" y="-54" width="502" height="108" rx="17" fill="#e4f8f5" stroke="#addfd9" stroke-width="1.5"/>
+    <g transform="translate(536 -24)" class="icon" stroke="#007d72">
+      <rect x="0" y="0" width="43" height="48" rx="5"/>
+      <path d="M10 14l4 4 7-8m6 5h7M10 32l4 4 7-8m6 5h7"/>
+    </g>
+    <text x="607" y="-5" class="name">Schema validation</text>
+    <text x="607" y="32" class="sub">Check fields against rules.</text>
+    <use href="#branch" x="1023"/>
+    <text x="1110" y="-5" class="name">Validation result</text>
+    <text x="1110" y="32" class="sub">Pass status and individual issues</text>
+  </g>
+  <g transform="translate(0 425)">
+    <use href="#branch" x="423"/>
+    <rect x="502" y="-54" width="502" height="108" rx="17" fill="#ebf2ff" stroke="#bed2f5" stroke-width="1.5"/>
+    <g transform="translate(536 -23)" class="icon" stroke="#265eb4">
+      <circle cx="18" cy="18" r="19"/>
+      <path d="m32 32 13 13M4 18h7l5-9 6 18 4-9h6"/>
+    </g>
+    <text x="607" y="-5" class="name">Data Doctor</text>
+    <text x="607" y="32" class="sub">Find quality and format issues.</text>
+    <use href="#branch" x="1023"/>
+    <text x="1110" y="-5" class="name">Diagnostic report</text>
+    <text x="1110" y="32" class="sub">Findings and suggested fixes</text>
+  </g>
+  <g transform="translate(0 557)">
+    <use href="#branch" x="423"/>
+    <rect x="502" y="-54" width="502" height="108" rx="17" fill="#efeafe" stroke="#cbbaf6" stroke-width="1.5"/>
+    <g transform="translate(537 -22)" class="icon" stroke="#5c29ae">
+      <circle cx="5" cy="6" r="6"/><circle cx="5" cy="38" r="6"/>
+      <path d="M11 6c14 0 7 16 21 16M11 38c14 0 7-16 21-16h13m-9-9 9 9-9 9"/>
+    </g>
+    <text x="607" y="-5" class="name">Preview changes</text>
+    <text x="607" y="32" class="sub">Test cleaning, key edits or joins.</text>
+    <use href="#branch" x="1023"/>
+    <text x="1110" y="-5" class="name">Change plan</text>
+    <text x="1110" y="32" class="sub">Revise or apply an allowed plan</text>
+  </g>
+  <g transform="translate(0 688)">
+    <use href="#branch" x="423"/>
+    <rect x="502" y="-54" width="502" height="108" rx="17" fill="#ffede6" stroke="#f7c6b5" stroke-width="1.5"/>
+    <g transform="translate(536 -25)" class="icon" stroke="#b73e14">
+      <path d="M22 0 43 8v13q0 17-21 29Q1 38 1 21V8Z"/>
+      <path d="m12 23 7 7 13-15"/>
+    </g>
+    <text x="607" y="-5" class="name">Arnio Guard</text>
+    <text x="607" y="32" class="sub">Check contracts and drift limits.</text>
+    <use href="#branch" x="1023"/>
+    <text x="1110" y="-5" class="name">Guard report</text>
+    <text x="1110" y="32" class="code">PASS  /  REVIEW  /  BLOCKED</text>
+  </g>
+  <g class="sub">
+    <text x="72" y="849" class="sub">Python API</text>
+    <text x="213" y="849" class="code">ar.*</text>
+    <text x="389" y="849" class="sub">pandas accessor</text>
+    <text x="605" y="849" class="code">df.arnio.*</text>
+    <text x="867" y="849" class="sub">CLI</text>
+    <text x="937" y="849" class="code">check · doctor · inspect · diff · learn · guard</text>
+  </g>
+</svg>

@@ -100,8 +100,8 @@
   const steps = [
     [title.textContent, explanation.textContent],
     [
-      'A repeated order ID',
-      'Rows 2 and 3 share ID 102. Check the original orders before dropping either row.',
+      'A repeated account ID',
+      'Rows 2 and 3 share ID 102. Check the original accounts before dropping either row.',
     ],
     [
       'An invalid email address',

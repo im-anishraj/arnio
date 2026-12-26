@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from numbers import Integral
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, TypeVar, cast
 
 import numpy as np
 import pandas as pd
@@ -11,9 +11,10 @@ import pandas as pd
 from arnio.clean._preview import _check_frame
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Hashable, Iterable
 
 Key = str | int | float | None
+_K = TypeVar("_K", bound="Hashable")
 
 
 def _key_column(frame: pd.DataFrame, name: str) -> tuple[pd.Series, bool]:
@@ -61,8 +62,8 @@ def _paired_keys(left: pd.Series, right: pd.Series) -> tuple[list[Key], list[Key
     return a, b
 
 
-def _groups(keys: Sequence[Key]) -> dict[Key, tuple[int, ...]]:
-    grouped: dict[Key, list[int]] = {}
+def _groups(keys: Iterable[_K]) -> dict[_K, tuple[int, ...]]:
+    grouped: dict[_K, list[int]] = {}
     for pos, value in enumerate(keys):
         grouped.setdefault(value, []).append(pos)
     return {k: tuple(rows) for k, rows in grouped.items()}

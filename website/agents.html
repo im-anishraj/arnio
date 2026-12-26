@@ -56,7 +56,7 @@
     />
     <link rel="stylesheet" href="css/site.css?v=fa13f442" />
     <link rel="stylesheet" href="css/motion.css?v=759e28b7" />
-    <script defer src="js/site.js?v=bf95070f"></script>
+    <script defer src="js/site.js?v=b4a9d5cc"></script>
     <link
       rel="alternate"
       type="text/plain"
@@ -230,7 +230,7 @@
         </aside>
         <article class="docs-content">
           <header class="guide-header">
-            <span class="kicker">AI SETUP &nbsp; / &nbsp; v2.6.0</span>
+            <span class="kicker">AI SETUP &nbsp; / &nbsp; v2.6.1</span>
             <h1>Set up Arnio with AI</h1>
             <p>
               Give your coding agent the commands to install Arnio, check the
@@ -310,11 +310,11 @@ python -m arnio demo --no-input</code></pre>
             <pre><code class="language-python" data-example="doctor">import pandas as pd
 import arnio as ar
 
-orders = pd.DataFrame({
+accounts = pd.DataFrame({
     "id": [101, 102, 102],
     "email": ["a@example.org", "bad", None],
 })
-report = ar.doctor(orders, key="id")
+report = ar.doctor(accounts, key="id")
 report.show()</code></pre>
           </div>
           <p>
@@ -412,6 +412,6 @@ report.show()</code></pre>
     </footer>
     <script src="js/main.js?v=a13b46f7" defer></script>
     <script src="js/code.js?v=c1308cc2" defer></script>
-    <script src="js/search.js?v=2bbc985a" defer></script>
+    <script src="js/search.js?v=f8e6cf73" defer></script>
   </body>
 </html>

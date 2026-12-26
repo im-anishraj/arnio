@@ -1,6 +1,6 @@
 # Arnio — Trust every DataFrame.
 
-> Arnio 2.6.0 checks pandas DataFrames in Python 3.10+. Import arnio as ar.
+> Arnio 2.6.1 checks pandas DataFrames in Python 3.10+. Import arnio as ar.
 
 ## Installation
 
@@ -15,20 +15,26 @@ Run in the project environment (prepend uv run or poetry run where appropriate).
 python -m arnio --version
 python -m arnio demo --no-input
 
+## Python examples for 2.6.1
+
+- [Developers · Deployment checks](https://arnio.site/docs.html#deployments) — match traffic to builds using service and build number. Check plan.totals["requests"].unmatched.
+- [Data scientists · Model evaluation](https://arnio.site/docs.html#model-evaluation) — require_match="both" prevents a partial join from hiding missing predictions.
+- [Data analysts · A/B test attribution](https://arnio.site/docs.html#experiment-attribution) — join events to assignments using test and user together.
+
 ## Data Doctor
 
 import pandas as pd
 import arnio as ar
 
-orders = pd.DataFrame({
+accounts = pd.DataFrame({
     "id": [101, 102, 102],
     "email": ["a@example.org", "bad", None],
 })
-report = ar.doctor(orders, key="id")
+report = ar.doctor(accounts, key="id")
 report.show()
 
 Expected findings include a repeated key, a missing cell and an invalid email.
-For CI, use python -m arnio doctor orders.csv --key id --json --fail-on-error with an id column.
+For CI, use python -m arnio doctor accounts.csv --key id --json --fail-on-error with an id column.
 Do not overwrite source data. Review cleaning and join previews before applying any changes.
 
 ## Preview a pandas merge (2.3+)
@@ -54,9 +60,15 @@ print(plan.blocked, plan.totals["amount"].reassigned)
 
 The expected final line is True 80. Only the left key changes. Each right key is unique, but the first order would change customers. Inspect plan.report() and revise a blocked plan before applying it.
 
+## Composite joins and column exclusion (2.6.1+)
+
+Use ar.preview_merge(items, catalog, on=["supplier", "part"], steps={"part": ["strip"]}, validate="m:1") to edit only the left part code. Inspect plan.diagnostics() for original row positions behind duplicate, expanded, missing or unmatched keys.
+Use require_match="left", "right" or "both" to block unmatched input rows on those sides. Inspect plan.coverage for counts and rates or export plan.to_json(include_coverage=True). For protected left columns, plan.totals[name].unmatched reports the original signed sum on unmatched rows.
+Pass exclude_columns=["email"] to ar.profile or ar.suggest to omit the column from reports and suggestions. Duplicate checks still compare complete rows.
+
 ## Arnio Guard (2.6+)
 
-Use contract = ar.learn(approved, key="order_id", immutable=["customer_id"], impact="amount") on reviewed data.
+Use contract = ar.learn(approved, key="user_id", immutable=["variant"], impact="sessions") on reviewed data.
 Use report = ar.guard(today, contract, baseline=approved) to compare protected records. Inspect report.status and report.findings.
 Never generate a new baseline from the incoming snapshot during a check.
 For CSV input, use arnio learn and arnio guard. Select --json for automation.

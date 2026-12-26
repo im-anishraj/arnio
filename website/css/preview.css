@@ -1,3 +1,14 @@
+.manual .workflow-output {
+  margin: 10px 0 20px;
+  padding: 14px 18px;
+  background: var(--color-bg-alt);
+  border-left: 3px solid var(--color-accent);
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+.workflow-output samp {
+  font: 0.9rem/1.6 var(--font-mono);
+}
 #clean-demo {
   min-width: 0;
   max-width: 100%;
