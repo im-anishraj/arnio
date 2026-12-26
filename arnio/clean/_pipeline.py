@@ -6,9 +6,11 @@ import json
 from copy import deepcopy
 from typing import Any
 
+import pandas as pd
+
 from arnio.adapt._detect import resolve_adapter
 from arnio.adapt._pandas import PandasAdapter
-from arnio.clean._registry import _BUILTIN_STEPS, get_step
+from arnio.clean._registry import _BUILTIN_STEPS, StepFn, get_step
 from arnio.exceptions import PipelineError
 
 # Step specification types that users can pass:
@@ -76,6 +78,18 @@ def _fused_case(params: dict[str, Any], following: StepSpec) -> str | None:
     return None
 
 
+def _proposed_names(
+    step_fn: StepFn, names: list[str], params: dict[str, Any]
+) -> list[str]:
+    """Run a rename on an empty frame to learn the new names.
+
+    The data keeps its flags, and pandas raises its own error for a frame that
+    disallows duplicate labels. Checking first gives one error in both modes.
+    """
+    probe = PandasAdapter(pd.DataFrame(columns=names))
+    return step_fn(probe, **params).column_names()
+
+
 def _check_new_names(before: list[str], after: list[str], step: str) -> None:
     """Reject a rename that gives different columns the same name.
 
@@ -120,12 +134,16 @@ def clean(data: Any, steps: list[StepSpec]) -> Any:
     for idx, spec in remaining:
         name, params = _normalize_step(spec)
         step_fn = get_step(name)
-        renames = name in ("rename_columns", "slugify_column_names")
-        names: list[str] = []
+
+        if name in ("rename_columns", "slugify_column_names"):
+            try:
+                names = adapter.column_names()
+                proposed = _proposed_names(step_fn, names, params)
+            except Exception as exc:
+                raise PipelineError(name, idx, exc) from exc
+            _check_new_names(names, proposed, name)
 
         try:
-            if renames:
-                names = adapter.column_names()
             if (
                 name == "strip_whitespace"
                 and isinstance(adapter, PandasAdapter)
@@ -142,9 +160,6 @@ def clean(data: Any, steps: list[StepSpec]) -> Any:
             adapter = step_fn(adapter, **params)
         except Exception as exc:
             raise PipelineError(name, idx, exc) from exc
-
-        if renames:
-            _check_new_names(names, adapter.column_names(), name)
 
     return adapter.unwrap()
 

@@ -180,3 +180,31 @@ def test_name_clash_is_caught_before_a_later_step_drops_both_columns():
     for source in (data, pd.DataFrame(data)):
         with pytest.raises(ValueError, match="duplicate column names"):
             ar.clean(source, steps)
+
+
+@pytest.mark.parametrize(
+    "step",
+    [
+        "slugify_column_names",
+        ("rename_columns", {"mapping": {"Total INR": "Total (INR)"}}),
+    ],
+)
+@pytest.mark.parametrize("run", [ar.clean, ar.preview])
+def test_name_clash_error_is_the_same_when_pandas_disallows_duplicates(step, run):
+    df = pd.DataFrame({"Total (INR)": [100], "Total INR": [999]})
+    with pytest.raises(ValueError) as plain:
+        run(df, [step])
+    strict = df.set_flags(allows_duplicate_labels=False)
+    with pytest.raises(ValueError) as error:
+        run(strict, [step])
+    assert type(error.value) is ValueError
+    assert str(error.value) == str(plain.value)
+    assert "Total (INR)" in str(error.value) and "Total INR" in str(error.value)
+    assert list(strict.columns) == ["Total (INR)", "Total INR"]
+
+
+def test_renaming_still_works_when_pandas_disallows_duplicates():
+    df = pd.DataFrame({"a": [1], "b": [2]}).set_flags(allows_duplicate_labels=False)
+    result = ar.clean(df, [("rename_columns", {"mapping": {"a": "b", "b": "a"}})])
+    assert result.to_dict("list") == {"b": [1], "a": [2]}
+    assert not result.flags.allows_duplicate_labels
