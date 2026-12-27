@@ -4,12 +4,18 @@ from __future__ import annotations
 
 import json
 from copy import deepcopy
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+import pandas as pd
 
 from arnio.adapt._detect import resolve_adapter
+from arnio.adapt._dict import DictAdapter
 from arnio.adapt._pandas import PandasAdapter
-from arnio.clean._registry import _BUILTIN_STEPS, get_step
+from arnio.clean._registry import _BUILTIN_STEPS, StepFn, get_step
 from arnio.exceptions import PipelineError
+
+if TYPE_CHECKING:
+    from arnio.adapt._protocol import DataFrameAdapter
 
 # Step specification types that users can pass:
 #   - str:                    "strip_whitespace"
@@ -76,6 +82,44 @@ def _fused_case(params: dict[str, Any], following: StepSpec) -> str | None:
     return None
 
 
+def _proposed_names(
+    step_fn: StepFn, adapter: DataFrameAdapter, params: dict[str, Any]
+) -> list[str]:
+    """Run a rename on an empty frame to learn the new names.
+
+    The data keeps its flags, and pandas raises its own error for a frame that
+    disallows duplicate labels. Checking first gives one error in both modes.
+    """
+    source = adapter._inner if isinstance(adapter, DictAdapter) else adapter
+    # Reuse the index itself. A list of names would flatten a MultiIndex, and
+    # pandas renames each of its levels separately.
+    columns = (
+        source.unwrap().columns
+        if isinstance(source, PandasAdapter)
+        else source.column_names()
+    )
+    probe = PandasAdapter(pd.DataFrame(columns=columns))
+    return step_fn(probe, **params).column_names()
+
+
+def _check_new_names(before: list[str], after: list[str], step: str) -> None:
+    """Reject a rename that gives different columns the same name.
+
+    Names that were already duplicated are left for the caller to resolve.
+    """
+    sources: dict[str, dict[str, None]] = {}
+    for old, new in zip(before, after, strict=True):
+        sources.setdefault(new, {})[old] = None
+    clashes = [
+        f"{list(old)!r} become {new!r}" for new, old in sources.items() if len(old) > 1
+    ]
+    if clashes:
+        raise ValueError(
+            f"{step!r} would create duplicate column names: {'; '.join(clashes)}. "
+            "Use unique names."
+        )
+
+
 def clean(data: Any, steps: list[StepSpec]) -> Any:
     """Apply declarative cleaning operations and return cleaned data.
 
@@ -90,6 +134,10 @@ def clean(data: Any, steps: list[StepSpec]) -> Any:
 
     Returns:
         A cleaned DataFrame or list of records.
+
+    Raises:
+        PipelineError: If a step fails.
+        ValueError: If renaming gives different columns the same name.
     """
     adapter = resolve_adapter(data)
     adapter = adapter.working_copy()
@@ -98,6 +146,14 @@ def clean(data: Any, steps: list[StepSpec]) -> Any:
     for idx, spec in remaining:
         name, params = _normalize_step(spec)
         step_fn = get_step(name)
+
+        if name in ("rename_columns", "slugify_column_names"):
+            try:
+                names = adapter.column_names()
+                proposed = _proposed_names(step_fn, adapter, params)
+            except Exception as exc:
+                raise PipelineError(name, idx, exc) from exc
+            _check_new_names(names, proposed, name)
 
         try:
             if (

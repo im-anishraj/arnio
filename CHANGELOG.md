@@ -7,6 +7,10 @@ Compatible updates in the 2.6 series increment the patch number.
 
 ## [Unreleased]
 
+### Fixed
+
+- `slugify_column_names` and `rename_columns` now raise an error when different columns would end up with the same name. DataFrames previously came back with duplicate columns.
+
 ## [2.6.1] — 2026-12-26
 
 ### Added
