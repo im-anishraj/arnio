@@ -1,6 +1,9 @@
 """Tests for the validation engine."""
 
+from datetime import date, datetime
+
 import pandas as pd
+import pytest
 
 import arnio as ar
 
@@ -179,3 +182,62 @@ class TestValidateWithDicts:
         schema = ar.Schema({"name": ar.String(), "age": ar.Int()})
         result = ar.validate(data, schema)
         assert result.passed
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        pd.to_datetime(["2024-01-01", None, "2024-02-03"]),
+        pd.to_datetime(["2024-01-01", "2024-02-03"]).tz_localize("Asia/Kolkata"),
+        [date(2024, 1, 1), datetime(2024, 2, 3)],
+    ],
+)
+@pytest.mark.parametrize("format", ["%Y-%m-%d", "%d/%m/%Y"])
+def test_date_accepts_native_values(values, format):
+    frame = pd.DataFrame({"day": values})
+    assert ar.validate(frame, {"day": ar.Date(format=format)}).passed
+
+
+@pytest.mark.parametrize("nanoseconds", [1, 1_000, 3_600_000_000_000])
+def test_date_reports_native_values_with_a_time(nanoseconds):
+    day = pd.Timestamp("2024-01-01")
+    frame = pd.DataFrame({"day": [day, day + pd.Timedelta(nanoseconds, unit="ns")]})
+    result = ar.validate(frame, {"day": ar.Date()})
+    assert [issue.row_index for issue in result.issues] == [1]
+    assert "time of day" in result.issues[0].message
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        pd.to_datetime(["2024-01-01 10:00:00.5", None]),
+        pd.to_datetime(["2024-01-01 10:00:00"]).tz_localize("UTC"),
+        [datetime(2024, 1, 1, 10, 0, 0, 5)],
+    ],
+)
+@pytest.mark.parametrize("format", ["%Y-%m-%d %H:%M:%S", "%d/%m/%Y %H:%M"])
+def test_datetime_accepts_native_values(values, format):
+    frame = pd.DataFrame({"at": values})
+    assert ar.validate(frame, {"at": ar.DateTime(format=format)}).passed
+
+
+def test_date_strings_still_follow_the_format():
+    frame = pd.DataFrame({"day": ["2024-01-01", "01/02/2024"]})
+    result = ar.validate(frame, {"day": ar.Date()})
+    assert [issue.row_index for issue in result.issues] == [1]
+
+
+def test_datetime_strings_still_follow_the_format():
+    frame = pd.DataFrame({"at": ["01/02/2024 10:30", "2024-01-01 10:00:00"]})
+    result = ar.validate(frame, {"at": ar.DateTime(format="%d/%m/%Y %H:%M")})
+    assert [issue.row_index for issue in result.issues] == [1]
+
+
+@pytest.mark.parametrize("field", [ar.Date, ar.DateTime])
+def test_nat_follows_nullable(field):
+    frame = pd.DataFrame({"at": pd.to_datetime(["2024-01-01", None])})
+    assert ar.validate(frame, {"at": field()}).passed
+    result = ar.validate(frame, {"at": field(nullable=False)})
+    assert not result.passed
+    assert len(result.issues) == 1
+    assert "null" in result.issues[0].message

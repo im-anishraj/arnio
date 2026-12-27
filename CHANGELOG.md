@@ -10,6 +10,7 @@ Compatible updates in the 2.6 series increment the patch number.
 ### Fixed
 
 - `slugify_column_names` and `rename_columns` now raise an error when different columns would end up with the same name. DataFrames previously came back with duplicate columns.
+- `Date` and `DateTime` fields now accept native date values and datetime64 columns. `Date` previously rejected every value in a datetime64 column, and `DateTime` rejected fractional seconds, time zones and custom formats. `Date` still reports values that have a time of day.
 
 ## [2.6.1] — 2026-12-26
 
