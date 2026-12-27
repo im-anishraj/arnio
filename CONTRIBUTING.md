@@ -2,19 +2,31 @@
 
 Before you start, read the [code of conduct](CODE_OF_CONDUCT.md) and check for an existing issue or pull request. Report vulnerabilities privately through the [security policy](SECURITY.md).
 
+## Find a first contribution
+
+Try the [model data exercise and proposed GSoC 2027 projects](docs/gsoc-2027.md) or the [pandas merge challenge](https://arnio.site/challenge.html). You can contribute throughout the year.
+
+1. Browse [unassigned tasks marked ready](https://github.com/im-anishraj/arnio/issues?q=is%3Aissue%20is%3Aopen%20no%3Aassignee%20label%3Astatus%3Aready). If the list is empty, share a small synthetic example or a question in [Discussions](https://github.com/im-anishraj/arnio/discussions/categories/q-a).
+2. On an existing issue, describe the behavior you expect, the change you have in mind and how you would test it. Check for work in progress and agree on scope before opening a PR. For public API changes, follow the [RFC process](GOVERNANCE.md#major-changes).
+3. Start with the smallest test that shows the behavior. The [architecture guide](docs/architecture.md#where-each-decision-happens) maps features to code and tests. Use synthetic data and leave out customer identifiers, credentials and private files.
+
 ## License for contributions
 
 Unless you explicitly state otherwise, contributions you intentionally submit for inclusion in Arnio are licensed under the [Apache License 2.0](LICENSE) as described in Section 5. Flag any separate terms when submitting a change so maintainers can review them. Preserve the [original MIT notice](NOTICE.txt) and any applicable third-party notices.
 
 ## Development Setup
 
+Use Python 3.10 or newer. If you plan to open a pull request, clone your fork in the first step. On Windows PowerShell, replace the `source` command with `.\.venv\Scripts\Activate.ps1`.
+
 ```bash
 git clone https://github.com/im-anishraj/arnio.git
 cd arnio
 python -m venv .venv
-source .venv/bin/activate  # or .venv\Scripts\activate on Windows
-pip install -e ".[dev]"
+source .venv/bin/activate
+python -m pip install -e ".[dev]"
 ```
+
+For a quick check, run `python -m pytest -q tests/test_public_surface.py`. To ask for setup help, include your operating system, `python --version`, the exact command and a short error excerpt in [Q&A](https://github.com/im-anishraj/arnio/discussions/categories/q-a).
 
 ## Running Tests
 

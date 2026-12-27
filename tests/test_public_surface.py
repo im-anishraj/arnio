@@ -96,3 +96,15 @@ def test_public_names_and_installed_metadata():
 def test_order_example():
     example = Path(__file__).resolve().parents[1] / "examples" / "protect_orders.py"
     runpy.run_path(str(example), run_name="__main__")
+
+
+def test_model_input_example(capsys):
+    example = Path(__file__).resolve().parents[1] / "examples" / "audit_model_inputs.py"
+    runpy.run_path(str(example), run_name="__main__")
+    assert capsys.readouterr().out.splitlines() == [
+        "Test rows with a known order ID = 0/3",
+        "Test rows with a known customer ID = 1/3",
+        "Missing ratings (all) = 25% -> 25%  PASS",
+        "Missing ratings (app) = 0% -> 50%  REVIEW",
+        "Missing ratings (web) = 50% -> 0%  PASS",
+    ]
