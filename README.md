@@ -411,6 +411,8 @@ Add this step after checkout and Python setup. Replace the sample paths with fil
 
 ## Contributors
 
+**New here?** [Try two model data checks](https://github.com/im-anishraj/arnio/blob/main/docs/gsoc-2027.md#try-the-examples) and explore [Arnio's proposed GSoC 2027 projects](https://github.com/im-anishraj/arnio/blob/main/docs/gsoc-2027.md). Contributions are welcome year-round.
+
 <picture>
   <source media="(prefers-reduced-motion: no-preference)" srcset="./assets/contributors.gif">
   <source media="(prefers-reduced-motion: reduce)" srcset="./assets/contributors.png">
