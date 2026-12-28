@@ -612,6 +612,124 @@ def _count_typed(
     )
 
 
+def _encode_key_pair(
+    left: pd.Series, right: pd.Series, n_left: int, size: int
+) -> tuple[np.ndarray, np.ndarray, int, np.ndarray | None, np.ndarray | None]:
+    """Map one matched-dtype column pair into nonnegative integer codes."""
+    dtype = left.dtype
+    if isinstance(dtype, np.dtype) and dtype.kind in "iu":
+        # Read backing arrays directly to avoid copying read-only Series views.
+        a, b = np.asarray(left.array), np.asarray(right.array)
+        low = min(int(a.min(initial=0)), int(b.min(initial=0)))
+        high = max(int(a.max(initial=0)), int(b.max(initial=0)))
+        if low >= 0 and high <= min(size, 1_000_000):
+            return (
+                a.astype(np.int64, copy=False),
+                b.astype(np.int64, copy=False),
+                high + 1,
+                None,
+                None,
+            )
+    codes, distinct = pd.factorize(pd.concat([left, right], ignore_index=True))
+    missing = codes < 0
+    if missing.any():
+        # Reserve zero for missing values so partial-null keys stay distinct.
+        codes += 1
+        packed = codes.astype(np.int64, copy=False)
+        return (
+            packed[:n_left],
+            packed[n_left:],
+            len(distinct) + 1,
+            missing[:n_left],
+            missing[n_left:],
+        )
+    packed = codes.astype(np.int64, copy=False)
+    return packed[:n_left], packed[n_left:], max(1, len(distinct)), None, None
+
+
+def _count_typed_composite(
+    left: pd.DataFrame,
+    right: pd.DataFrame,
+    columns: tuple[str, ...],
+    keep_left: bool,
+    protected: bool,
+) -> _Counts | None:
+    """Count unedited, matched-dtype composite keys without building row tuples."""
+    n_left, n_right = len(left), len(right)
+    size = n_left + n_right
+    if not size:
+        return _Counts((), (), True, True, 0, 0, 0, None)
+    null_a: np.ndarray | None = None
+    null_b: np.ndarray | None = None
+    non_const: list[tuple[np.ndarray, np.ndarray, int]] = []
+    for name in columns:
+        c_a, c_b, radix, miss_a, miss_b = _encode_key_pair(
+            left[name], right[name], n_left, size
+        )
+        if miss_a is not None:
+            null_a = miss_a.copy() if null_a is None else (null_a | miss_a)
+        if miss_b is not None:
+            null_b = miss_b.copy() if null_b is None else (null_b | miss_b)
+        if radix > 1:
+            non_const.append((c_a, c_b, radix))
+    null_mask = (null_a, null_b) if null_a is not None and null_b is not None else None
+    if not non_const:
+        return _histogram(
+            np.zeros(n_left, dtype=np.intp),
+            np.zeros(n_right, dtype=np.intp),
+            1,
+            False,
+            keep_left,
+            protected,
+            null_mask=null_mask,
+        )
+    limit = min(size, 1_000_000)
+    product = 1
+    for _, _, radix in non_const:
+        product *= radix
+        if product > limit:
+            break
+    if product <= limit:
+        acc_a = np.array(non_const[0][0], dtype=np.intp, copy=True)
+        acc_b = np.array(non_const[0][1], dtype=np.intp, copy=True)
+        for c_a, c_b, radix in non_const[1:]:
+            acc_a *= radix
+            acc_a += c_a
+            acc_b *= radix
+            acc_b += c_b
+        return _histogram(
+            acc_a, acc_b, product, False, keep_left, protected, null_mask=null_mask
+        )
+    # Pack multiple columns into int64, compacting via factorize before overflow.
+    acc = np.empty(size, dtype=np.int64)
+    acc[:n_left] = non_const[0][0]
+    acc[n_left:] = non_const[0][1]
+    acc_radix = non_const[0][2]
+    max_int64 = 2**63 - 1
+    for c_a, c_b, radix in non_const[1:]:
+        if acc_radix * radix > max_int64:
+            acc, distinct = pd.factorize(acc)
+            acc = acc.astype(np.int64, copy=False)
+            acc_radix = max(1, len(distinct))
+            if acc_radix * radix > max_int64:
+                return None
+        acc *= radix
+        acc[:n_left] += c_a
+        acc[n_left:] += c_b
+        acc_radix *= radix
+    codes, distinct = pd.factorize(acc)
+    packed = codes.astype(np.intp, copy=False)
+    return _histogram(
+        packed[:n_left],
+        packed[n_left:],
+        max(1, len(distinct)),
+        False,
+        keep_left,
+        protected,
+        null_mask=null_mask,
+    )
+
+
 def _histogram(
     a: np.ndarray,
     b: np.ndarray,
@@ -619,6 +737,8 @@ def _histogram(
     null_bin: bool,
     keep_left: bool,
     protected: bool,
+    *,
+    null_mask: tuple[np.ndarray, np.ndarray] | None = None,
 ) -> _Counts:
     left = np.bincount(a, minlength=bins)
     right = np.bincount(b, minlength=bins)
@@ -630,6 +750,13 @@ def _histogram(
     )
     repeated_left, repeated_right = left > 1, right > 1
     many = int(np.count_nonzero(repeated_left & repeated_right))
+    null_count = int(left[0]) * int(right[0]) if null_bin else 0
+    if null_mask is not None:
+        null_a, null_b = null_mask
+        if null_a.any() and null_b.any():
+            null_bins = np.zeros(bins, dtype=bool)
+            null_bins[a[null_a]] = True
+            null_count = int(left[null_bins] @ right[null_bins])
     weights = None
     if protected and (
         (missing_a and not keep_left) or (repeated_right & ~right_only).any()
@@ -643,7 +770,7 @@ def _histogram(
         not repeated_left.any(),
         not repeated_right.any(),
         int(left @ right),
-        int(left[0]) * int(right[0]) if null_bin else 0,
+        null_count,
         many,
         weights,
     )
@@ -712,18 +839,25 @@ def preview_merge(
     edited = None
     collision = False
     reasons = []
+    stats: _Counts | None = None
     if (
-        len(columns) == 1
-        and not edits
-        and lhs.dtype == rhs.dtype
+        not edits
         and len(left) * len(right) <= np.iinfo(np.intp).max
-        and (
-            pd.api.types.is_integer_dtype(lhs.dtype)
-            or isinstance(lhs.dtype, pd.StringDtype)
+        and all(
+            left[c].dtype == right[c].dtype
+            and (
+                pd.api.types.is_integer_dtype(left[c].dtype)
+                or isinstance(left[c].dtype, pd.StringDtype)
+            )
+            for c in columns
         )
     ):
-        stats = _count_typed(lhs, rhs, keep_left, bool(protect))
-    else:
+        stats = (
+            _count_typed(lhs, rhs, keep_left, bool(protect))
+            if len(columns) == 1
+            else _count_typed_composite(left, right, columns, keep_left, bool(protect))
+        )
+    if stats is None:
         keys, right_keys, incompatible, large_object = _paired_rows(
             left, right, columns
         )
